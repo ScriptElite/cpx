@@ -1,204 +1,124 @@
-<h1>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/cpx-logo-dark.svg">
-    <img src="docs/images/cpx-logo.svg" alt="Cpx" height="48">
-  </picture>
-</h1>
+<h1> <picture> <source media="(prefers-color-scheme: dark)" srcset="docs/images/cpx-logo-dark.svg"> <img src="docs/images/cpx-logo.svg" alt="Cpx" height="48"> </picture> </h1>
 
-**An open-source web hosting control panel for Ubuntu and Debian servers,
-with a first-class toolkit for Laravel applications.**
+**面向 Ubuntu 和 Debian 服务器的开源虚拟主机控制面板，内置一流的 Laravel 应用工具集。**
 
-Cpx runs websites, DNS, mail, databases, certificates and backups for you
-and your customers from one panel, and deploys Laravel applications with
-zero-downtime releases, previews, queues and a command line built in.
+Cpx 在一个面板中为您和您的客户管理网站、DNS、邮件、数据库、SSL 证书和备份，并内置零停机发布、预览环境、队列管理及命令行工具，用于部署 Laravel 应用。
 
-[![Latest release](https://img.shields.io/github/v/release/ScriptElite/cpx)](https://github.com/ScriptElite/cpx/releases/latest)
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
-![Ubuntu 24.04+](https://img.shields.io/badge/Ubuntu-24.04%2B-E95420?logo=ubuntu&logoColor=white)
-![Debian 12+](https://img.shields.io/badge/Debian-12%2B-A81D33?logo=debian&logoColor=white)
+[![最新版本](https://img.shields.io/github/v/release/ScriptElite/cpx)](https://github.com/ScriptElite/cpx/releases/latest) [![开源协议: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE) ![Ubuntu 24.04+](https://img.shields.io/badge/Ubuntu-24.04%2B-E95420?logo=ubuntu&logoColor=white) ![Debian 12+](https://img.shields.io/badge/Debian-12%2B-A81D33?logo=debian&logoColor=white)
 
-[Documentation](docs/README.md) · [Install](docs/installation.md) · [Command line](docs/cli.md) · [API](docs/api.md)
+[文档](docs/README.md) · [安装](docs/installation.md) · [命令行](docs/cli.md) · [API](docs/api.md)
 
-![Cpx overview: problems first, then sites, resources and backups](docs/images/overview-en.png)
+![Cpx 概览：问题优先展示，随后是站点、资源与备份](docs/images/overview-en.png)
 
-> **Status:** Cpx is young (the 0.1 series) and changes quickly. Most
-> features below have real-server tests in CI, but Cpx has not yet run
-> production hosting for long. Try it on a fresh server first; see
-> [Status](#status-and-roadmap).
+> **状态说明：** Cpx 目前尚处于早期阶段（0.1 系列）且迭代迅速。下方列出的大多数功能在 CI 中均有真实服务器测试，但 Cpx 尚未在生产托管环境中长期运行。请先在全新服务器上进行试用；详情请参阅[状态与路线图](#%E7%8A%B6%E6%80%81%E4%B8%8E%E8%B7%AF%E7%BA%BF%E5%9B%BE)。
 
-## Highlights
+## 核心亮点
 
-**Laravel toolkit.** Add an application from a Git repository or start a new
-one (plain Laravel or a React, Vue or Livewire starter kit), and Cpx
-builds each release in its own directory, runs Composer, your front-end build
-and migrations, switches over atomically and checks `/up`. A failed health
-check rolls back on its own. Each application gets:
+**Laravel 工具集。** 可从 Git 仓库添加应用，或直接新建一个应用（纯净版 Laravel，或 React、Vue、Livewire 入门套件）。Cpx 会在独立目录中构建每次发布，执行 Composer 安装、前端构建与数据库迁移，随后原子化切换并检查 `/up`。如果健康检查失败，将自动回滚。每个应用均享有：
 
-- the repository and branch picked from your connected GitHub, GitLab or
-  Bitbucket account, with the deploy key and webhook added for you;
-- deployments from a push webhook or one click, with build hooks and the last
-  five releases kept for rollback;
-- preview environments for pull requests at `pr-<n>.<domain>`;
-- `.env` editing, Artisan / Composer / npm commands with live output, Tinker;
-- queue workers, the scheduler (each task can be paused on its own), Horizon,
-  Octane and Reverb as managed processes;
-- logs, maintenance mode with an IP allowlist, its own backups and its own Redis;
-- per-application access for developers and deploy tokens for CI.
+* 直接从您绑定的 GitHub、GitLab 或 Bitbucket 账号中选择仓库与分支，自动为您添加部署密钥（Deploy key）与 Webhook；
+* 通过推送 Webhook 或一键触发部署，支持构建钩子（Build hooks），并保留最近 5 个版本以便随时回滚；
+* 为 Pull Request 提供 `pr-<n>.<domain>` 形式的预览环境；
+* `.env` 文件编辑、实时输出结果的 Artisan / Composer / npm 命令执行，以及 Tinker；
+* 作为托管进程运行的队列工作进程（Queue workers）、定时任务调度器（每个任务可单独暂停）、Horizon、Octane 和 Reverb；
+* 日志查看、带 IP 白名单的维护模式、独立备份以及独立 Redis 实例；
+* 面向开发者的按应用授权，以及用于 CI 的部署令牌（Deploy tokens）。
 
-**Application templates.** Describe your own Laravel application once, from a
-Git repository or from a release zip that later updates itself, with its
-database, `.env` lines, install questions and first commands. Then install it
-on any site in one step. Templates stay in your panel's database, not in this
-repository.
+**应用模板。** 只需通过 Git 仓库或可后续自动更新的发布压缩包（zip）描述一次您的 Laravel 应用，包含其数据库配置、`.env` 变量、安装向导问题及初始化命令，即可一键将其安装到任意站点。模板保存在您的面板数据库中，而非本代码仓库内。
 
-![A Laravel application's deployments](docs/images/laravel-en.png)
+![Laravel 应用的部署界面](docs/images/laravel-en.png)
 
-**Command line.** `cpx` drives the panel from a server or a laptop:
-sites, domains, DNS, certificates, mail, databases, backups, services,
-customers and Laravel deployments. It signs in through the browser, prints
-`--json` for scripts, and works in CI with an application's token.
+**命令行工具。** `cpx` 可在服务器或本地电脑上直接操控面板：管理站点、域名、DNS、证书、邮件、数据库、备份、服务、客户以及 Laravel 部署。它支持通过浏览器登录、输出适合脚本处理的 `--json` 格式，并可在 CI 中使用应用令牌运行。
 
 ```sh
 cpx login panel.example.com:8443
 cpx deploy -a api.example.com --wait
 ```
 
-![cpx on the command line](docs/images/cli-en.png)
+![命令行中的 cpx](docs/images/cli-en.png)
 
-**A whole hosting panel.**
+**全功能托管面板。**
 
-- **Sites**: each site has its own system user and PHP-FPM pool; Nginx, or
-  Apache behind Nginx, per site; PHP 8.1 to 8.5 side by side; subdomains,
-  aliases, a preferred address (with or without `www.`), redirects, error
-  pages, a file manager, FTP accounts, SSH access (SFTP locked to the site's
-  home folder, or a shell, also as a terminal in the browser), cron jobs, Composer and a Node.js version per site,
-  cache and speed settings, traffic statistics and logs. An address the server
-  does not host gets a "No site at this address" page, never another site.
-- **Staging**: copy a site to `staging.<domain>` with its databases, hidden
-  from search engines; refresh it from the live site, and push it back to live
-  with a backup first and an undo.
-- **Moving in**: bring accounts over from cPanel (a full account backup) or
-  from Plesk (over SSH): sites, databases, mailboxes with their old passwords,
-  DNS zones and certificates, with a preview before anything changes.
-- **WordPress**: one-click install with its own database, or manage one already
-  on the site; updates of WordPress, plugins and themes with a restore point and
-  automatic rollback, one-click sign-in, maintenance mode and hardening rules.
-- **DNS**: its own authoritative DNS server (PowerDNS). Adding a site writes
-  its zone, and mail and certificates fill in their own records. DNSSEC in
-  one click, and secondary DNS servers that pick up new zones on their own
-  (catalog zones).
-- **SSL**: Let's Encrypt for every site and alias, wildcards when the DNS is
-  local, also for names behind Cloudflare's proxy, renewal 30 days ahead,
-  uploads for other certificates.
-- **Email**: Postfix, Dovecot and Rspamd set up in one step, with SPF, DKIM
-  and DMARC written for you, quotas, forwarders, catch-all, and webmail with
-  Roundcube or SnappyMail.
-- **Databases**: MySQL or MariaDB, and PostgreSQL alongside (with pgvector),
-  with users, grants, remote access, one-click phpMyAdmin or Adminer, and
-  upgrades to a new major version with automatic rollback.
-- **Customers and plans**: limits and features per plan, disk quotas the file
-  system enforces, suspension, and a customer panel that shows only their own
-  hosting.
-- **Live monitoring**: which site is using the CPU, memory, PHP workers or
-  database right now, and who is attacking it, with one-click IP blocks and
-  temporary resource limits.
-- **Security**: firewall, ModSecurity WAF, malware and outdated-software
-  scans, Fail2ban, two-factor sign-in, password reset by email, security
-  headers on the panel, SSH settings.
-- **Backups**: whole server or one site, full and incremental, to local disk,
-  S3-compatible storage or SFTP, with selective restore.
-- **Cpx AI**: an assistant that reads the server's state, explains what is
-  wrong and proposes fixes you approve. On its own it may only block an
-  address or limit a site for a while (you can turn that off). It uses your
-  own Claude API key.
-- **Updates** from the panel with a backup first and automatic rollback, an
-  activity log with undo, administrator roles, notifications by email and
-  webhook, a REST API, and Chinese and English throughout.
+* **网站管理**：每个站点拥有独立的系统用户与 PHP-FPM 进程池；可按站点选择 Nginx 或 Nginx 反代 Apache；支持 PHP 8.1 至 8.5 多版本共存；支持子域名、别名、首选地址（带或不带 `www.`）、重定向、错误页面、文件管理器、FTP 账户、SSH 访问（锁定在站点家目录的 SFTP，或支持浏览器终端的 Shell）、计划任务（Cron）、按站点配置 Composer 与 Node.js 版本、缓存与加速设置、流量统计及日志。服务器未托管的访问地址将显示“该地址没有站点”页面，绝不会错配到其他站点。
+* **测试环境（Staging）**：将站点连同数据库一起复制到 `staging.<domain>`，并自动设置禁止搜索引擎抓取；可随时从线上站点同步刷新，也可在自动备份后推送回线上（支持撤销）。
+* **迁移导入**：支持从 cPanel（完整账户备份包）或 Plesk（通过 SSH）迁入账户：涵盖网站、数据库、保留原密码的邮箱、DNS 区域及证书，并在实际变更前提供预览。
+* **WordPress**：一键安装并配置独立数据库，或接管站点上已有的 WordPress；支持核心程序、插件及主题的更新（自动创建还原点并在失败时回滚）、一键免密登录、维护模式及安全加固规则。
+* **DNS 解析**：内置权威 DNS 服务器（PowerDNS）。添加站点时自动生成解析区域，邮件与 SSL 证书会自动填充所需记录。一键开启 DNSSEC，支持通过 Catalog Zones 让从 DNS 服务器自动同步新区域。
+* **SSL 证书**：为每个站点和别名自动签发 Let's Encrypt 证书；本地 DNS 下支持泛域名证书，同样支持 Cloudflare 代理后的域名；提前 30 天自动续期，支持上传第三方证书。
+* **电子邮箱**：一步式安装配置 Postfix、Dovecot 和 Rspamd，自动写入 SPF、DKIM 和 DMARC 记录；支持容量配额、邮件转发、全收邮箱（Catch-all），以及 Roundcube 或 SnappyMail 网页邮箱。
+* **数据库**：支持 MySQL 或 MariaDB，同时支持 PostgreSQL（含 pgvector 扩展）；提供用户、权限、远程访问管理，一键打开 phpMyAdmin 或 Adminer，并支持跨大版本升级（失败自动回滚）。
+* **客户与套餐**：按套餐配置资源限制与功能开关，由文件系统强制执行的磁盘配额，支持账户暂停；提供仅展示客户自身托管资源的独立客户面板。
+* **实时监控**：实时查看当前哪个站点正在占用 CPU、内存、PHP 进程或数据库资源，以及谁正在发起攻击，支持一键封禁 IP 和临时限制资源。
+* **安全防护**：防火墙、ModSecurity WAF、恶意软件与过时软件扫描、Fail2ban、双重身份验证（2FA）、通过邮件重置密码、面板安全响应头以及 SSH 设置。
+* **备份恢复**：支持整机或单站点备份，支持全量与增量备份；可备份至本地磁盘、S3 兼容对象存储或 SFTP，支持选择性恢复。
+* **Cpx AI**：一个能够读取服务器状态、解释故障原因并提出修复建议（经您批准后执行）的智能助手。在无人干预的情况下，它仅被允许临时封禁 IP 或限制站点资源（您可以关闭此权限）。该功能使用您自己的 Claude API 密钥。
+* **其他特性**：面板内在线更新（更新前自动备份、失败自动回滚）、支持撤销的操作日志、管理员角色权限、邮件与 Webhook 通知、REST API，以及全界面中英双语支持。
 
-![A site's tools](docs/images/site-en.png)
+![站点管理工具](docs/images/site-en.png)
 
-![Live monitoring](docs/images/monitor-en.png)
+![实时监控界面](docs/images/monitor-en.png)
 
-## Install
+## 安装教程
 
-On a fresh Ubuntu Server 24.04 / 26.04 LTS or Debian 12 / 13 (or newer), amd64 or arm64, as root:
+在全新的 Ubuntu Server 24.04 / 26.04 LTS 或 Debian 12 / 13（或更高版本）系统上（支持 amd64 或 arm64 架构），以 root 身份执行：
 
 ```sh
 curl -fsSL https://github.com/ScriptElite/cpx/releases/latest/download/install.sh -o install.sh
 sudo bash install.sh
 ```
 
-Add `--lang en` to the last line for an English panel (Chinese is the
-default). It takes a few minutes
-and ends with a one-time setup link. Open it to create the administrator
-account (lost it? `sudo cpx setup-url` prints a new one); a setup wizard
-then walks through the host name, name servers, time zone, the panel's address
-and certificate, notifications, the firewall, defaults and backups. Everything else
-(DNS, mail, database servers, more PHP versions) is installed from the panel
-when you need it. See [Installation](docs/installation.md) for options,
-ports and first steps.
+在最后一行命令后加上 `--lang en` 可将面板设为英文（默认为中文）。安装过程需要几分钟，完成后会输出一个一次性初始化链接。在浏览器中打开该链接即可创建管理员账户（如果链接丢失，运行 `sudo cpx setup-url` 可重新生成）；随后的安装向导将引导您配置主机名、域名服务器、时区、面板地址与证书、通知、防火墙、默认设置及备份。其余组件（DNS、邮件、数据库服务、更多 PHP 版本等）均可在需要时直接从面板内按需安装。有关更多选项、端口及首次配置步骤，请参阅[安装文档](docs/installation.md)。
 
-The command line alone, on Linux or macOS:
+在 Linux 或 macOS 上单独安装命令行工具：
 
 ```sh
 curl -fsSL https://github.com/ScriptElite/cpx/releases/latest/download/install-cli.sh | sh
 ```
 
-## Requirements
+## 环境要求
 
-- A fresh server with Ubuntu Server 24.04 / 26.04 LTS or Debian 12 / 13 (or newer), amd64 or arm64, and
-  root access. Do not install Cpx next to another control panel.
-- A public IPv4 address (IPv6 is used when present) and a host name that
-  resolves to it, for certificates and mail.
-- 2 GB of memory for a small server with mail and a database server; 4 GB or
-  more if you host Laravel applications with queues and builds.
+* 一台全新安装的服务器：Ubuntu Server 24.04 / 26.04 LTS 或 Debian 12 / 13（或更高版本），amd64 或 arm64 架构，并具有 root 权限。请勿将 Cpx 与其他控制面板安装在同一台服务器上。
+* 一个公网 IPv4 地址（如果存在 IPv6 也会自动使用）以及一个解析到该 IP 的主机名（用于签发证书和收发邮件）。
+* 内存建议：运行包含邮件与数据库的小型服务器至少需要 2 GB；如果托管带队列与构建任务的 Laravel 应用，建议 4 GB 或以上。
 
-## How it works
+## 工作原理
 
-Cpx is three programs in this repository:
+Cpx 由本仓库中的三个程序组成：
 
-| Directory | What it is | Runs as |
-|-----------|------------|---------|
-| [`panel/`](panel) | The web panel: Laravel 13 and Livewire 4, with its own PostgreSQL database. | The `cpx` user |
-| [`agent/`](agent) | `cpx-agent`: one static Go binary that does the root-level work (web server, PHP-FPM, DNS, mail, certificates, users, firewall, backups). | `root`, under systemd |
-| [`cli/`](cli) | `cpx`: the command line, a client of the panel's `/api/v1`. | Anyone |
+| 目录 | 说明 | 运行身份 |
+| --- | --- | --- |
+| [`panel/`](panel) | Web 面板：基于 Laravel 13 和 Livewire 4 构建，使用独立的 PostgreSQL 数据库。 | `cpx` 用户 |
+| [`agent/`](agent) | `cpx-agent`：单个静态 Go 二进制文件，负责执行需要 root 权限的操作（Web 服务器、PHP-FPM、DNS、邮件、证书、系统用户、防火墙、备份）。 | systemd 下的 `root` 用户 |
+| [`cli/`](cli) | `cpx`：命令行工具，面板 `/api/v1` 接口的客户端。 | 任意用户 |
 
-The panel never runs as root. It asks the agent for each change over a local
-Unix socket with JSON-RPC 2.0, and the agent only offers narrow,
-validated methods: no "run this command". The panel's own PHP, web server and
-PostgreSQL are kept apart from the ones customer sites use. Read
-[Architecture](docs/architecture.md) for the details.
+面板本身从不以 root 身份运行。它通过本地 Unix Socket 使用 JSON-RPC 2.0 协议向 agent 请求每一项变更，而 agent 仅提供受限且经过严格校验的方法（绝不提供“执行任意命令”的接口）。面板自身使用的 PHP、Web 服务器和 PostgreSQL 与客户站点使用的环境完全隔离。详情请阅读[架构文档](docs/architecture.md)。
 
-## Status and roadmap
+## 状态与路线图
 
-0.1 covers everything a single server needs to host sites, mail and Laravel
-applications for paying customers. Known gaps, planned for later releases:
+0.1 版本已经涵盖了单台服务器为付费客户托管网站、邮件及 Laravel 应用所需的全部核心功能。目前已知的待完善项（计划在后续版本中推出）：
 
-- backing up mailboxes on their own, CalDAV and CardDAV;
-- Slack and Telegram notifications;
-- signed releases (releases are checked with SHA-256 today);
-- more than one server per panel, and distributions other than Ubuntu.
+* 独立备份邮箱数据，以及 CalDAV 和 CardDAV 支持；
+* Slack 和 Telegram 通知渠道；
+* 发布包数字签名（目前使用 SHA-256 校验）；
+* 单面板管理多台服务器，以及支持 Ubuntu/Debian 之外的更多 Linux 发行版。
 
-Bug reports and ideas are welcome in [Issues](https://github.com/ScriptElite/cpx/issues).
+欢迎在 [Issues](https://github.com/ScriptElite/cpx/issues) 中提交 Bug 报告和功能建议。
 
-## Documentation
+## 相关文档
 
-- [Installation and first steps](docs/installation.md)
-- [Administrator guide](docs/README.md#administrator-guide)
-- [Customer guide](docs/customer-guide.md)
-- [Laravel toolkit](docs/laravel.md)
-- [Command line reference](docs/cli.md)
-- [API reference](docs/api.md)
-- [Architecture](docs/architecture.md)
-- [Development](docs/development.md)
+* [安装与入门步骤](docs/installation.md)
+* [管理员指南](docs/README.md#administrator-guide)
+* [客户指南](docs/customer-guide.md)
+* [Laravel 工具集](docs/laravel.md)
+* [命令行参考](docs/cli.md)
+* [API 参考](docs/api.md)
+* [系统架构](docs/architecture.md)
+* [开发指南](docs/development.md)
 
-## Contributing
+## 参与贡献
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [Development](docs/development.md).
-Please report security problems privately, as described in [SECURITY.md](SECURITY.md).
+请参阅 [CONTRIBUTING.md](CONTRIBUTING.md) 和 [开发指南](docs/development.md)。 如发现安全漏洞，请按照 [SECURITY.md](SECURITY.md) 中的说明进行私密报告。
 
-## License
+## 开源协议
 
-Cpx is free software under the [GNU Affero General Public License v3.0](LICENSE).
-If you run a modified Cpx for others, the AGPL asks you to offer them your
-changes.
+Cpx 是基于 [GNU Affero General Public License v3.0](LICENSE) 协议发布的自由软件。 如果您修改了 Cpx 并通过网络向他人提供服务，AGPL 协议要求您向用户提供所做的修改源码。
