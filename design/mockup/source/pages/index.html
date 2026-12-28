@@ -1,0 +1,265 @@
+      <!-- 标题 -->
+      <div class="flex flex-wrap items-end gap-4 justify-between">
+        <div>
+          <h1 class="text-[22px] font-semibold tracking-tight">概览</h1>
+          <p class="mt-1 text-[13px] text-muted">
+            <span class="font-mono text-fg">srv-sh-01</span> · Ubuntu 24.04.1 LTS · 8 核, 32 GB · 已连续运行 <span class="num">41 天</span>
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button class="h-9 px-3.5 rounded-md border border-line bg-surface hover:bg-surface-2 text-[13.5px] font-medium flex items-center gap-2"><i data-lucide="layers" class="w-4 h-4 text-accent"></i>部署 Laravel 应用</button>
+          <button class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i>新建站点</button>
+        </div>
+      </div>
+
+      <!-- 需要关注 -->
+      <section aria-labelledby="attn" class="rounded-xl border border-line bg-surface overflow-hidden">
+        <div class="flex items-center gap-3 px-5 h-12 border-b border-line">
+          <h2 id="attn" class="text-[14.5px] font-semibold">当前需要关注</h2>
+          <span class="text-2xs font-medium px-2 py-0.5 rounded-full bg-crit-soft text-crit num">1 个严重</span>
+          <span class="text-2xs font-medium px-2 py-0.5 rounded-full bg-warn-soft text-warn num">2 个警告</span>
+          <a href="#" class="ml-auto text-[13px] text-accent hover:underline hidden sm:inline">前往实时监控</a>
+        </div>
+
+        <ul class="divide-y divide-line">
+          <li class="relative flex flex-col md:flex-row md:items-center gap-3 md:gap-6 px-5 py-4">
+            <span class="absolute left-0 inset-y-0 w-1 bg-crit"></span>
+            <div class="flex gap-3 min-w-0 flex-1">
+              <i data-lucide="shield-alert" class="w-5 h-5 text-crit shrink-0 mt-0.5"></i>
+              <div class="min-w-0">
+                <p class="font-medium"><span class="font-mono">shoponline.com</span> 正遭受攻击</p>
+                <p class="mt-0.5 text-[13px] text-muted">来自 3 个 IP 地址的请求正以每秒 <b class="text-fg num">1,240</b> 次打到 <span class="font-mono">/wp-login.php</span>。PHP 进程池已满（12/12），站点响应延迟 4.8 秒。</p>
+              </div>
+            </div>
+            <div class="flex gap-2 shrink-0 pl-8 md:pl-0">
+              <button class="h-8 px-3 rounded-md border border-line hover:bg-surface-2 text-[13px]">详情</button>
+              <button data-toast="已封禁 3 个 IP 地址，时长 1 小时。" data-undo="1" class="h-8 px-3 rounded-md bg-crit text-on-crit hover:brightness-110 text-[13px] font-medium flex items-center gap-1.5"><i data-lucide="ban" class="w-3.5 h-3.5"></i>封禁 3 个 IP 1 小时</button>
+            </div>
+          </li>
+          <li class="relative flex flex-col md:flex-row md:items-center gap-3 md:gap-6 px-5 py-4">
+            <span class="absolute left-0 inset-y-0 w-1 bg-warn"></span>
+            <div class="flex gap-3 min-w-0 flex-1">
+              <i data-lucide="cpu" class="w-5 h-5 text-warn shrink-0 mt-0.5"></i>
+              <div class="min-w-0">
+                <p class="font-medium"><span class="font-mono">logistics.example</span> CPU 已达限额的 92%</p>
+                <p class="mt-0.5 text-[13px] text-muted">队列工作进程已连续 18 分钟重试同一个任务：<span class="font-mono">App\Jobs\SendInvoiceJob</span>（已尝试 412 次）。很可能是一个有问题的任务。</p>
+              </div>
+            </div>
+            <div class="flex gap-2 shrink-0 pl-8 md:pl-0">
+              <button data-toast="logistics.example 队列已暂停。" data-undo="1" class="h-8 px-3 rounded-md border border-line hover:bg-surface-2 text-[13px]">暂停队列</button>
+              <button data-toast="已为 logistics.example 设置 30 分钟 CPU 限额：1 核。" data-undo="1" class="h-8 px-3 rounded-md bg-fg text-bg hover:opacity-90 text-[13px] font-medium flex items-center gap-1.5"><i data-lucide="gauge" class="w-3.5 h-3.5"></i>限制 30 分钟</button>
+            </div>
+          </li>
+          <li class="relative flex flex-col md:flex-row md:items-center gap-3 md:gap-6 px-5 py-4">
+            <span class="absolute left-0 inset-y-0 w-1 bg-warn"></span>
+            <div class="flex gap-3 min-w-0 flex-1">
+              <i data-lucide="shield-check" class="w-5 h-5 text-warn shrink-0 mt-0.5"></i>
+              <div class="min-w-0">
+                <p class="font-medium">SSL 证书将在 6 天后到期</p>
+                <p class="mt-0.5 text-[13px] text-muted"><span class="font-mono">old.coffee.example</span> 的 Let's Encrypt 续期失败：该域名已不再指向此服务器（A 记录 104.21.8.17）。</p>
+              </div>
+            </div>
+            <div class="flex gap-2 shrink-0 pl-8 md:pl-0">
+              <button class="h-8 px-3 rounded-md border border-line hover:bg-surface-2 text-[13px]">检查 DNS</button>
+              <button data-toast="已重新尝试续期，结果将显示在通知中。" class="h-8 px-3 rounded-md border border-line hover:bg-surface-2 text-[13px] font-medium">重试</button>
+            </div>
+          </li>
+        </ul>
+
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 bg-accent-soft/60 border-t border-line text-[13px]">
+          <i data-lucide="sparkles" class="w-4 h-4 text-accent shrink-0"></i>
+          <p class="min-w-0 flex-1"><b class="font-medium">Cpx AI</b> 于 23:41 封禁了 <span class="font-mono">185.220.101.47</span>，时长 1 小时。原因：2 分钟内出现 9,300 次登录失败。 <span class="text-muted">您已授权此类操作无需确认。</span></p>
+          <button data-toast="已解除封禁：185.220.101.47" class="text-accent font-medium hover:underline flex items-center gap-1"><i data-lucide="undo-2" class="w-3.5 h-3.5"></i>撤销</button>
+        </div>
+      </section>
+
+      <!-- 服务器资源 -->
+      <section aria-label="服务器资源" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="rounded-xl border border-line bg-surface p-4">
+          <div class="flex items-center gap-2 text-[13px] text-muted"><i data-lucide="cpu" class="w-4 h-4"></i>处理器</div>
+          <div class="mt-2 flex items-baseline gap-2"><span class="text-[26px] font-semibold tracking-tight num">38%</span><span class="text-[12.5px] text-muted num">负载 3.04 · 2.71 · 2.40</span></div>
+          <svg class="spark mt-3 w-full h-12" data-values="22,24,23,27,31,29,26,28,35,41,44,39,36,33,37,42,48,46,40,38" data-color="accent" preserveAspectRatio="none" viewBox="0 0 200 48"></svg>
+          <p class="mt-2 text-2xs text-muted">最近 60 分钟 · 8 核</p>
+        </div>
+        <div class="rounded-xl border border-line bg-surface p-4">
+          <div class="flex items-center gap-2 text-[13px] text-muted"><i data-lucide="memory-stick" class="w-4 h-4"></i>内存</div>
+          <div class="mt-2 flex items-baseline gap-2"><span class="text-[26px] font-semibold tracking-tight num">21.4 GB</span><span class="text-[12.5px] text-muted num">/ 32 GB</span></div>
+          <div class="mt-3 h-12 flex flex-col justify-center gap-2">
+            <div class="h-2.5 rounded-full bg-surface-2 overflow-hidden flex">
+              <span class="h-full bg-accent" style="width:46%" title="站点"></span>
+              <span class="h-full bg-info" style="width:14%" title="数据库"></span>
+              <span class="h-full bg-muted/50" style="width:7%" title="面板"></span>
+            </div>
+            <div class="flex flex-wrap gap-x-3 gap-y-1 text-2xs text-muted">
+              <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-sm bg-accent"></i>站点 14.7</span>
+              <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-sm bg-info"></i>数据库 4.5</span>
+              <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-sm bg-muted/50"></i>面板 2.2</span>
+            </div>
+          </div>
+          <p class="mt-2 text-2xs text-muted">交换分区使用 0 MB</p>
+        </div>
+        <div class="rounded-xl border border-line bg-surface p-4">
+          <div class="flex items-center gap-2 text-[13px] text-muted"><i data-lucide="hard-drive" class="w-4 h-4"></i>磁盘</div>
+          <div class="mt-2 flex items-baseline gap-2"><span class="text-[26px] font-semibold tracking-tight num">312 GB</span><span class="text-[12.5px] text-muted num">/ 480 GB NVMe</span></div>
+          <svg class="spark mt-3 w-full h-12" data-values="281,283,286,288,290,291,295,297,299,301,303,304,306,308,309,312" data-color="info" preserveAspectRatio="none" viewBox="0 0 200 48"></svg>
+          <p class="mt-2 text-2xs text-muted">最近 30 天 · 按此速度 74 天后写满</p>
+        </div>
+        <div class="rounded-xl border border-line bg-surface p-4">
+          <div class="flex items-center gap-2 text-[13px] text-muted"><i data-lucide="arrow-down-up" class="w-4 h-4"></i>网络流量</div>
+          <div class="mt-2 flex items-baseline gap-2"><span class="text-[26px] font-semibold tracking-tight num">84 Mbit/s</span><span class="text-[12.5px] text-muted num">上行 22</span></div>
+          <svg class="spark mt-3 w-full h-12" data-values="31,30,34,29,33,36,35,38,40,52,71,88,94,90,86,84" data-color="warn" preserveAspectRatio="none" viewBox="0 0 200 48"></svg>
+          <p class="mt-2 text-2xs text-muted">最近 60 分钟 · 自 23:30 起持续上升</p>
+        </div>
+      </section>
+
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <!-- 资源占用最多的站点 -->
+        <section aria-labelledby="top" class="xl:col-span-2 rounded-xl border border-line bg-surface min-w-0">
+          <div class="flex flex-wrap items-center gap-3 px-5 h-12 border-b border-line">
+            <h2 id="top" class="text-[14.5px] font-semibold">资源占用最多的站点</h2>
+            <span class="text-2xs text-muted">最近 5 分钟</span>
+            <div class="ml-auto flex rounded-md border border-line p-0.5 text-[12.5px]" role="tablist">
+              <button role="tab" aria-selected="true" class="px-2.5 h-7 rounded bg-surface-2 font-medium">CPU</button>
+              <button role="tab" class="px-2.5 h-7 rounded text-muted hover:text-fg">内存</button>
+              <button role="tab" class="px-2.5 h-7 rounded text-muted hover:text-fg">数据库</button>
+              <button role="tab" class="px-2.5 h-7 rounded text-muted hover:text-fg">邮件</button>
+            </div>
+          </div>
+          <div class="relative overflow-x-auto scroll-thin">
+            <table class="w-full text-[13px] min-w-[720px]">
+              <thead>
+                <tr class="text-left text-2xs uppercase tracking-[.06em] text-muted">
+                  <th class="font-medium px-5 py-2.5">站点</th>
+                  <th class="font-medium px-3 py-2.5 w-40">CPU（占限额）</th>
+                  <th class="font-medium px-3 py-2.5 text-right">内存</th>
+                  <th class="font-medium px-3 py-2.5 text-right">PHP 进程</th>
+                  <th class="font-medium px-3 py-2.5 text-right">查询/秒</th>
+                  <th class="font-medium px-3 py-2.5 text-right">邮件/时</th>
+                  <th class="font-medium px-3 py-2.5">状态</th>
+                  <th class="px-3 py-2.5"><span class="sr-only">操作</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-line num whitespace-nowrap" id="topSites"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 服务 -->
+        <section aria-labelledby="svc" class="rounded-xl border border-line bg-surface">
+          <div class="flex items-center gap-3 px-5 h-12 border-b border-line">
+            <h2 id="svc" class="text-[14.5px] font-semibold">服务</h2>
+            <span class="text-2xs font-medium px-2 py-0.5 rounded-full bg-ok-soft text-ok">11 / 12 正常</span>
+          </div>
+          <div class="px-5 py-3">
+            <p class="text-2xs uppercase tracking-[.06em] text-muted font-medium mb-1">客户服务</p>
+            <ul class="text-[13px] divide-y divide-line" id="svcCustomer"></ul>
+            <p class="text-2xs uppercase tracking-[.06em] text-muted font-medium mt-4 mb-1">面板自身服务</p>
+            <ul class="text-[13px] divide-y divide-line" id="svcPanel"></ul>
+            <p class="mt-3 text-2xs text-muted flex gap-1.5"><i data-lucide="info" class="w-3.5 h-3.5 shrink-0"></i>面板使用自带的 PHP、Nginx、PostgreSQL 和 Redis 副本运行。即使客户服务崩溃，面板仍保持可用。</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <!-- Laravel 应用 -->
+        <section aria-labelledby="lv" class="xl:col-span-2 rounded-xl border border-line bg-surface min-w-0">
+          <div class="flex items-center gap-3 px-5 h-12 border-b border-line">
+            <h2 id="lv" class="text-[14.5px] font-semibold">Laravel 应用</h2>
+            <a href="#" class="ml-auto text-[13px] text-accent hover:underline">全部（7）</a>
+          </div>
+          <ul class="divide-y divide-line" id="apps"></ul>
+        </section>
+
+        <!-- 最近活动 -->
+        <section aria-labelledby="act" class="rounded-xl border border-line bg-surface">
+          <div class="flex items-center gap-3 px-5 h-12 border-b border-line">
+            <h2 id="act" class="text-[14.5px] font-semibold">最近活动</h2>
+            <a href="#" class="ml-auto text-[13px] text-accent hover:underline">活动日志</a>
+          </div>
+          <ol class="px-5 py-4 space-y-4 text-[13px]" id="activity"></ol>
+        </section>
+      </div>
+
+      <p class="text-2xs text-muted pb-4">显示的是示例数据。Cpx 设计稿，2026 年 10 月。</p>
+    
+
+<script>
+  const sites = [
+    { name: 'shoponline.com', kind: 'WordPress 6.8', cpu: 97, mem: '2.1 GB', php: [12, 12], qps: 340, mail: 12, st: ['crit', '遭受攻击'] },
+    { name: 'logistics.example', kind: 'Laravel 12', cpu: 92, mem: '1.6 GB', php: [5, 8], qps: 2870, mail: 0, st: ['warn', 'CPU 过高'] },
+    { name: 'api.fastcargo.example', kind: 'Laravel 12', cpu: 48, mem: '1.4 GB', php: [6, 16], qps: 1120, mail: 0, st: ['ok', '正常'] },
+    { name: 'news.example', kind: 'Laravel 11', cpu: 31, mem: '640 MB', php: [2, 8], qps: 88, mail: 1840, st: ['warn', '批量邮件'] },
+    { name: 'coffee.example', kind: 'WooCommerce', cpu: 22, mem: '860 MB', php: [4, 8], qps: 210, mail: 48, st: ['ok', '正常'] },
+    { name: 'clinic.example', kind: '静态 + PHP 8.4', cpu: 3, mem: '96 MB', php: [1, 4], qps: 4, mail: 2, st: ['ok', '正常'] },
+  ];
+  const tone = { ok: ['bg-ok-soft text-ok', 'bg-ok'], warn: ['bg-warn-soft text-warn', 'bg-warn'], crit: ['bg-crit-soft text-crit', 'bg-crit'] };
+  const fmt = n => n.toLocaleString('zh-CN');
+  document.getElementById('topSites').innerHTML = sites.map(s => {
+    const bar = s.cpu >= 90 ? (s.st[0] === 'crit' ? 'bg-crit' : 'bg-warn') : 'bg-accent';
+    const phpFull = s.php[0] === s.php[1];
+    return `<tr class="hover:bg-surface-2/60">
+      <td class="px-5 py-3"><a href="#" class="font-mono font-medium hover:text-accent">${s.name}</a><div class="text-2xs text-muted mt-0.5 font-sans">${s.kind}</div></td>
+      <td class="px-3 py-3"><div class="flex items-center gap-2"><div class="flex-1 h-1.5 rounded-full bg-surface-2 overflow-hidden"><span class="block h-full ${bar}" style="width:${s.cpu}%"></span></div><span class="w-9 text-right">${s.cpu}%</span></div></td>
+      <td class="px-3 py-3 text-right">${s.mem}</td>
+      <td class="px-3 py-3 text-right ${phpFull ? 'text-crit font-semibold' : ''}">${s.php[0]}/${s.php[1]}</td>
+      <td class="px-3 py-3 text-right">${fmt(s.qps)}</td>
+      <td class="px-3 py-3 text-right ${s.mail > 1000 ? 'text-warn font-semibold' : ''}">${fmt(s.mail)}</td>
+      <td class="px-3 py-3"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full ${tone[s.st[0]][0]}"><i class="w-1.5 h-1.5 rounded-full ${tone[s.st[0]][1]}"></i>${s.st[1]}</span></td>
+      <td class="px-3 py-3 text-right"><button class="p-1.5 rounded hover:bg-surface-2 text-muted" aria-label="${s.name} 的操作"><i data-lucide="ellipsis" class="w-4 h-4"></i></button></td>
+    </tr>`;
+  }).join('');
+
+  const svc = (list) => list.map(([n, v, st, note]) => `<li class="flex items-center gap-2.5 py-2">
+      <i class="w-2 h-2 rounded-full shrink-0 ${st === 'ok' ? 'bg-ok' : 'bg-warn'}"></i>
+      <span class="font-medium">${n}</span><span class="text-muted font-mono text-[12px]">${v}</span>
+      <span class="ml-auto text-2xs ${st === 'ok' ? 'text-muted' : 'text-warn font-medium'}">${note}</span></li>`).join('');
+  document.getElementById('svcCustomer').innerHTML = svc([
+    ['Nginx', '1.26.2', 'ok', '运行中'], ['PHP-FPM', '8.3 · 8.4 · 8.5', 'ok', '3 个版本'],
+    ['MySQL', '8.4.3', 'ok', '运行中'], ['Redis', '7.4.1', 'ok', '运行中'],
+    ['PowerDNS', '4.9.2', 'ok', '61 个区域'], ['Postfix', '3.8.6', 'warn', '队列中 312 封邮件'],
+    ['Dovecot', '2.3.21', 'ok', '148 个邮箱'], ['Rspamd', '3.10', 'ok', '运行中'],
+  ]);
+  document.getElementById('svcPanel').innerHTML = svc([
+    ['Cpx Agent', '1.4.1', 'ok', '已连接'], ['面板 PHP', '8.5.1', 'ok', '运行中'],
+    ['面板 PostgreSQL', '17.2', 'ok', '运行中'], ['面板 Nginx', '1.26.2', 'ok', '运行中'],
+  ]);
+
+  const apps = [
+    { name: 'api.fastcargo.example', branch: 'main', commit: '8f3c2a1', msg: '为快递追踪接口添加缓存', when: '12 分钟前', st: ['ok', '已上线'], q: '4 个进程 · 0 个排队', cron: '调度器 1 分钟前' },
+    { name: 'panel.logistics.example', branch: 'release/2.8', commit: 'c41e9d0', msg: '更新了发票 PDF 模板', when: '刚刚', st: ['run', '部署中 · 3/5 composer install'], q: '2 个进程 · 1,204 个排队', cron: '调度器 1 分钟前' },
+    { name: 'news.example', branch: 'main', commit: '2b77e5f', msg: '十月简报活动', when: '昨天 18:20', st: ['ok', '已上线'], q: '3 个进程 · 6,530 个排队', cron: '调度器 1 分钟前' },
+    { name: 'staging.fastcargo.example', branch: 'develop', commit: 'e90a114', msg: '升级至 Laravel 12.33', when: '2 小时前', st: ['crit', '失败 · migrate 步骤'], q: '1 个进程 · 0 个排队', cron: '旧版本仍在线' },
+  ];
+  const appTone = { ok: 'bg-ok-soft text-ok', run: 'bg-info-soft text-info', crit: 'bg-crit-soft text-crit' };
+  document.getElementById('apps').innerHTML = apps.map(a => `<li class="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center gap-3">
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="#" class="font-mono font-medium hover:text-accent">${a.name}</a>
+          <span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full ${appTone[a.st[0]]}">${a.st[0] === 'run' ? '<i data-lucide="loader-circle" class="w-3 h-3 animate-spin motion-reduce:animate-none"></i>' : ''}${a.st[1]}</span>
+        </div>
+        <p class="mt-1 text-[12.5px] text-muted flex flex-wrap items-center gap-x-3 gap-y-0.5">
+          <span class="flex items-center gap-1"><i data-lucide="git-branch" class="w-3.5 h-3.5"></i><span class="font-mono">${a.branch}</span></span>
+          <span class="truncate max-w-[22rem]"><span class="font-mono">${a.commit}</span> ${a.msg}</span>
+          <span>${a.when}</span>
+        </p>
+        <p class="mt-0.5 text-2xs text-muted">队列：${a.q} · ${a.cron}</p>
+      </div>
+      <div class="flex gap-2 shrink-0">
+        ${a.st[0] === 'crit' ? '<button class="h-8 px-3 rounded-md border border-line hover:bg-surface-2 text-[13px]">打开日志</button>' : '<button class="h-8 px-3 rounded-md border border-line hover:bg-surface-2 text-[13px] flex items-center gap-1.5"><i data-lucide="history" class="w-3.5 h-3.5"></i>回滚</button>'}
+        <button ${a.st[0] === 'run' ? 'disabled' : ''} data-toast="${a.name} 部署已开始。" class="h-8 px-3 rounded-md bg-accent text-accent-fg hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed text-[13px] font-medium flex items-center gap-1.5"><i data-lucide="rocket" class="w-3.5 h-3.5"></i>部署</button>
+      </div>
+    </li>`).join('');
+
+  const acts = [
+    ['sparkles', 'accent', '<b class="font-medium">Cpx AI</b> 封禁了 185.220.101.47，时长 1 小时', '23:41'],
+    ['rocket', 'info', '<b class="font-medium">张伟</b> 部署了 api.fastcargo.example 的新版本', '23:38'],
+    ['network', 'muted', '<b class="font-medium">张伟</b> 修改了 coffee.example 的 MX 记录', '22:15'],
+    ['circle-x', 'crit', 'staging.fastcargo.example 部署失败，上一版本仍在线', '21:47'],
+    ['mail-plus', 'muted', '<b class="font-medium">李娜</b> 创建了 appointment@clinic.example 邮箱', '21:02'],
+    ['archive', 'ok', '夜间备份完成：24 个站点，18.6 GB，14 分钟', '03:00'],
+  ];
+  document.getElementById('activity').innerHTML = acts.map(([ic, c, t, w]) => `<li class="flex gap-3">
+      <span class="w-7 h-7 rounded-full bg-surface-2 grid place-items-center shrink-0 text-${c}"><i data-lucide="${ic}" class="w-3.5 h-3.5"></i></span>
+      <div class="min-w-0 pt-0.5"><p>${t}</p><p class="text-2xs text-muted mt-0.5 num">${w}</p></div></li>`).join('');
+
+</script>

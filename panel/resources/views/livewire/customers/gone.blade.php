@@ -1,0 +1,1 @@
+<div class="text-[13px] text-muted"><x-t text="This customer was deleted. :link"><x-slot:link><a href="{{ route('customers.index') }}" wire:navigate class="text-accent hover:underline">{{ __('Back to customers') }}</a></x-slot:link></x-t></div>

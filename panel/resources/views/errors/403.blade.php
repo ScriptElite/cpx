@@ -1,0 +1,1 @@
+@include('errors.layout', ['code' => 403, 'title' => __('You do not have access to this page'), 'text' => $exception->getMessage() !== '' && $exception->getMessage() !== 'This action is unauthorized.' ? $exception->getMessage() : __('Your account is not allowed to see this page.')])

@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Support;
+
+use Carbon\CarbonInterface;
+
+/**
+ * 实时监控页面中按读者语言显示的数值：英文下如 “97%”、“1,318”、
+ * “0.4”、“3.2 MB/s”、“18 min left”。
+ */
+final class Load
+{
+    /** 以单核百分比表示的 CPU 占用。 */
+    public static function cpu(float $percent): string
+    {
+        return Num::percent($percent, $percent > 0 && $percent < 10 ? 1 : 0);
+    }
+
+    /** 速率，例如每秒请求数。 */
+    public static function rate(float $value): string
+    {
+        if ($value <= 0) {
+            return '0';
+        }
+
+        return self::number($value, $value < 10 ? 1 : 0);
+    }
+
+    /** 每秒字节数；空闲时显示破折号。 */
+    public static function io(float $bytes): string
+    {
+        return $bytes < 1024 ? '—' : __(':size/s', ['size' => Bytes::format((int) $bytes)]);
+    }
+
+    public static function number(float $value, int $decimals = 0): string
+    {
+        $s = Num::format($value, $decimals);
+
+        return $decimals > 0 ? rtrim(rtrim($s, '0'), Num::format(0.5, 1)[1]) : $s;
+    }
+
+    /** 距离 $until 的剩余时间：“18 min left”、“2 h 5 min left”、“3 days left”。 */
+    public static function remaining(?CarbonInterface $until): string
+    {
+        if ($until === null) {
+            return __('Permanent');
+        }
+        $min = max(1, (int) ceil(now()->diffInSeconds($until, false) / 60));
+
+        return match (true) {
+            $min < 60 => __(':m min left', ['m' => $min]),
+            $min < 1440 && $min % 60 > 0 => __(':h h :m min left', ['h' => intdiv($min, 60), 'm' => $min % 60]),
+            $min < 1440 => __(':h h left', ['h' => intdiv($min, 60)]),
+            default => __(':d day left|:d days left', ['d' => intdiv($min, 1440)]),
+        };
+    }
+
+    /** 运行时长：例如 “1 天 12 小时”、“5 小时 3 分”。 */
+    public static function uptime(int $seconds): string
+    {
+        $d = intdiv($seconds, 86400);
+        $h = intdiv($seconds % 86400, 3600);
+        $m = intdiv($seconds % 3600, 60);
+
+        return $d > 0 ? __(':d d :h h', ['d' => $d, 'h' => $h]) : __(':h h :m min', ['h' => $h, 'm' => $m]);
+    }
+}

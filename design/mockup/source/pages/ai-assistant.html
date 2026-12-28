@@ -1,0 +1,111 @@
+      <!-- 标题 -->
+      <div class="flex flex-wrap items-end gap-4 justify-between">
+        <div>
+          <h1 class="text-[22px] font-semibold tracking-tight">Cpx AI</h1>
+          <p class="mt-1 text-[13px] text-muted">向您的服务器提问；所有变更都会在您确认后执行。</p>
+        </div>
+        <button id="newChat" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i>新建对话</button>
+      </div>
+
+      <section class="rounded-xl border border-line bg-surface min-w-0 grid grid-cols-1 md:grid-cols-[240px_1fr] md:h-[calc(100vh-12.5rem)] md:min-h-[560px] overflow-hidden">
+        <!-- 历史对话 -->
+        <nav class="hidden md:flex flex-col border-r border-line min-h-0" aria-label="对话">
+          <p class="px-4 h-11 flex items-center border-b border-line text-2xs uppercase tracking-[.06em] text-muted font-medium">对话</p>
+          <div id="chats" class="flex-1 overflow-y-auto scroll-thin p-2 space-y-0.5 text-[13px]"></div>
+        </nav>
+
+        <!-- 会话 -->
+        <div class="flex flex-col min-w-0 min-h-0">
+          <div class="px-5 h-11 flex items-center gap-2 border-b border-line">
+            <h2 class="text-[14px] font-semibold truncate">shoponline.com 为什么变慢？</h2>
+            <span class="ml-auto text-2xs text-muted num whitespace-nowrap">今天 23:44</span>
+          </div>
+
+          <div id="log" class="flex-1 overflow-y-auto scroll-thin px-5 py-5 space-y-5 text-[13.5px] leading-relaxed">
+            <!-- 用户 -->
+            <div class="flex justify-end">
+              <div class="max-w-[85%] sm:max-w-[70%] rounded-2xl rounded-br-md bg-surface-2 px-4 py-2.5">shoponline.com 为什么这么慢？客户打电话来说结账页面打不开。</div>
+            </div>
+
+            <!-- 回复 -->
+            <div class="flex gap-3 max-w-3xl">
+              <span class="w-7 h-7 rounded-full bg-accent-soft text-accent grid place-items-center shrink-0"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i></span>
+              <div class="min-w-0 space-y-3">
+                <p><span class="font-mono text-[13px]">shoponline.com</span> 的登录页面正在遭受暴力破解攻击，结账页面也受到了影响。从 23:28 起，三个 IP 地址平均每秒向 <span class="font-mono text-[13px]">/wp-login.php</span> 发送 <span class="num">41</span> 次请求。</p>
+                <p>这些请求占满了站点的全部 12 个 PHP 工作进程；包括结账页面在内的真实访客都在排队等待，且经常超时。</p>
+                <div class="rounded-lg border border-line overflow-x-auto scroll-thin">
+                  <table class="w-full text-[13px] min-w-[420px]">
+                    <thead><tr class="text-left text-2xs uppercase tracking-[.06em] text-muted border-b border-line"><th class="font-medium px-3 py-2">IP 地址</th><th class="font-medium px-3 py-2">位置</th><th class="font-medium px-3 py-1.5 text-right">请求数（30 分钟）</th></tr></thead>
+                    <tbody class="divide-y divide-line">
+                      <tr><td class="px-3 py-1.5 font-mono">45.155.205.233</td><td class="px-3 py-1.5 text-muted">荷兰 · AS204428</td><td class="px-3 py-1.5 text-right num">38,420</td></tr>
+                      <tr><td class="px-3 py-1.5 font-mono">193.42.33.117</td><td class="px-3 py-1.5 text-muted">罗马尼亚 · AS48693</td><td class="px-3 py-1.5 text-right num">24,910</td></tr>
+                      <tr><td class="px-3 py-1.5 font-mono">103.153.79.6</td><td class="px-3 py-1.5 text-muted">越南 · AS135905</td><td class="px-3 py-1.5 text-right num">10,380</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p>我已临时封禁这三个地址 1 小时；这是我无需确认即可执行的操作之一。为防止攻击再次出现，长久的解决方案是给登录页面加上速率限制。由于这属于配置变更，我在等待您确认。</p>
+
+                <!-- 确认卡片 -->
+                <div id="card" class="rounded-lg border border-line bg-surface">
+                  <div class="px-4 py-3 flex items-start gap-3">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-accent mt-0.5 shrink-0"></i>
+                    <div class="min-w-0">
+                      <p class="font-medium">为登录页面添加速率限制</p>
+                      <p class="text-[13px] text-muted">每个 IP 每分钟最多 10 次登录尝试。Nginx 将无缝重载，可随时撤销。</p>
+                    </div>
+                  </div>
+                  <div id="cardFoot" class="px-4 py-3 border-t border-line flex items-center gap-2">
+                    <button id="ok" class="h-8 px-3 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13px] font-medium">确认</button>
+                    <button id="no" class="h-8 px-3 rounded-md border border-line bg-surface hover:bg-surface-2 text-[13px]">取消</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 输入区域 -->
+          <div class="border-t border-line px-5 py-4">
+            <div class="flex gap-2 mb-3 overflow-x-auto scroll-thin">
+              <button class="chip shrink-0 whitespace-nowrap h-8 px-3 rounded-full border border-line hover:bg-surface-2 text-[13px]">还有其他原因吗？</button>
+              <button class="chip shrink-0 whitespace-nowrap h-8 px-3 rounded-full border border-line hover:bg-surface-2 text-[13px]">显示已封禁的 IP</button>
+              <button class="chip shrink-0 whitespace-nowrap h-8 px-3 rounded-full border border-line hover:bg-surface-2 text-[13px]">该怎么跟客户解释？</button>
+            </div>
+            <form id="compose" class="flex items-end gap-2 rounded-lg border border-line focus-within:border-accent bg-surface px-3 py-2">
+              <label for="msg" class="sr-only">消息</label>
+              <textarea id="msg" rows="1" placeholder="向 Cpx AI 提问" class="flex-1 min-w-0 resize-none bg-transparent outline-none text-[13.5px] py-1.5"></textarea>
+              <button type="submit" aria-label="发送" class="h-8 w-8 rounded-md bg-accent text-accent-fg hover:brightness-110 grid place-items-center shrink-0"><i data-lucide="arrow-up" class="w-4 h-4"></i></button>
+            </form>
+            <p class="mt-2 text-2xs text-muted">除 IP 封禁和临时限流外，所有操作都需经您确认 · 权限：<a href="security.html" class="text-accent hover:underline">安全 &gt; 设置</a></p>
+          </div>
+        </div>
+      </section>
+
+<script>
+  const chats = ['shoponline.com 为什么慢？', 'staging.fastcargo.example 部署为什么失败？', 'SendInvoiceJob 队列卡住了', 'old.coffee.example 的 SSL 无法续期', '阿特拉斯出版的邮件简报会进垃圾箱吗？', '磁盘使用量为什么增加了？'];
+  const cEl = document.getElementById('chats');
+  cEl.innerHTML = chats.map((t, i) => `<a href="#" class="block px-3 py-1.5 rounded-md truncate ${i ? 'text-muted hover:bg-surface-2 hover:text-fg' : 'bg-surface-2 font-medium'}">${t}</a>`).join('');
+
+  const foot = document.getElementById('cardFoot');
+  const done = (ok) => {
+    foot.innerHTML = ok
+      ? '<span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full bg-ok-soft text-ok"><i class="w-1.5 h-1.5 rounded-full bg-ok"></i>已应用 · 23:51</span><button id="undo" class="ml-auto text-[13px] text-muted hover:text-fg">撤销</button>'
+      : '<span class="text-[13px] text-muted">已取消。未做任何更改。</span>';
+    const u = document.getElementById('undo');
+    if (u) u.onclick = () => { foot.innerHTML = '<span class="text-[13px] text-muted">已撤销。速率限制已移除。</span>'; toast('速率限制已移除。'); };
+    toast(ok ? '已为登录页面添加速率限制。' : '建议已被拒绝。');
+  };
+  document.getElementById('ok').onclick = () => done(true);
+  document.getElementById('no').onclick = () => done(false);
+
+  const msg = document.getElementById('msg'), log = document.getElementById('log');
+  log.scrollTop = log.scrollHeight;
+  document.querySelectorAll('.chip').forEach(c => c.onclick = () => { msg.value = c.textContent; msg.focus(); });
+  document.getElementById('compose').addEventListener('submit', e => {
+    e.preventDefault();
+    const t = msg.value.trim(); if (!t) return;
+    const d = document.createElement('div'); d.className = 'flex justify-end';
+    const b = document.createElement('div'); b.className = 'max-w-[85%] sm:max-w-[70%] rounded-2xl rounded-br-md bg-surface-2 px-4 py-2.5'; b.textContent = t;
+    d.appendChild(b); log.appendChild(d); msg.value = ''; log.scrollTop = log.scrollHeight;
+  });
+  document.getElementById('newChat').onclick = () => toast('已开始新对话。');
+</script>

@@ -1,0 +1,72 @@
+name: 缺陷报告
+description: Cpx 中有功能未按预期工作。
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。请不要在这里报告安全问题；请使用 Security 选项卡。
+        使用中文即可。
+  - type: input
+    id: version
+    attributes:
+      label: Cpx 版本
+      description: 见“工具与设置 → 更新”，或运行 `cpx version`。
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: 服务器
+      description: Ubuntu 版本和架构。
+      placeholder: Ubuntu 24.04, amd64
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 功能区域
+      options:
+        - 安装或更新
+        - 站点、文件、PHP
+        - DNS
+        - SSL
+        - 邮件
+        - 数据库
+        - Laravel
+        - 客户与套餐
+        - 实时监控或 Cpx AI
+        - 安全
+        - 备份
+        - 服务或软件
+        - 设置
+        - 命令行
+        - API
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么
+      description: 你做了什么、期望什么、实际发生了什么？
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开……
+        2. 点击……
+        3. 看到……
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志
+      description: |
+        面板显示的消息，以及 `journalctl -u cpx-agent`、
+        `/var/lib/cpx/panel/storage/logs/laravel.log` 或 `/var/log/cpx/` 中的相关行。
+        请先删除密码、密钥和客户数据。
+      render: text

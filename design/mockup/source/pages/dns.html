@@ -1,0 +1,149 @@
+      <!-- 标题 -->
+      <div>
+        <h1 class="text-[22px] font-semibold tracking-tight">域名与 DNS</h1>
+        <p class="mt-1 text-[13px] text-muted">服务器上托管的域名。点击域名可查看其记录。</p>
+      </div>
+
+      <section class="rounded-xl border border-line bg-surface min-w-0">
+        <div class="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-line">
+          <button id="newDom" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i>添加域名</button>
+          <button id="delSel" disabled class="h-9 px-3.5 rounded-md border border-line bg-surface hover:bg-surface-2 text-[13.5px] disabled:opacity-40 disabled:cursor-not-allowed">删除</button>
+          <div class="ml-auto flex gap-2 w-full sm:w-auto">
+            <select id="fstate" aria-label="状态" class="h-9 px-2.5 rounded-md border border-line bg-surface text-[13.5px]"><option value="">全部</option><option value="warn">有问题</option></select>
+            <label class="relative flex-1 sm:w-60">
+              <span class="sr-only">搜索域名</span>
+              <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="q" type="search" placeholder="搜索域名" class="w-full h-9 pl-9 pr-3 rounded-md bg-surface-2 border border-transparent focus:border-accent focus:bg-surface outline-none text-[13.5px]">
+            </label>
+          </div>
+        </div>
+        <div class="relative overflow-x-auto scroll-thin">
+          <table class="w-full text-[13.5px] min-w-[720px]">
+            <thead>
+              <tr class="text-left text-2xs uppercase tracking-[.06em] text-muted border-b border-line">
+                <th class="w-10 pl-5 py-2.5"><input id="all" type="checkbox" aria-label="全选" class="w-4 h-4 accent-[rgb(var(--accent))]"></th>
+                <th class="font-medium px-3 py-2.5">域名</th>
+                <th class="font-medium px-3 py-2.5">客户</th>
+                <th class="font-medium px-3 py-2.5 text-right">记录</th>
+                <th class="font-medium px-3 py-2.5">DNS 状态</th>
+                <th class="font-medium px-3 py-2.5">DNSSEC</th>
+                <th class="font-medium px-3 py-2.5">最后修改</th>
+              </tr>
+            </thead>
+            <tbody id="rows" class="divide-y divide-line"></tbody>
+          </table>
+        </div>
+        <div class="flex items-center gap-3 px-5 py-3 border-t border-line text-[13px]">
+          <span class="text-2xs text-muted num" id="count"></span>
+          <div class="ml-auto flex gap-2">
+            <button disabled class="h-8 px-3 rounded-md border border-line text-[13px] disabled:opacity-40">上一页</button>
+            <button data-toast="示例设计仅显示第一页。" class="h-8 px-3 rounded-md border border-line hover:bg-surface-2 text-[13px]">下一页</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 添加域名 -->
+      <div id="domModal" hidden class="fixed inset-0 z-50 bg-black/40 grid place-items-center p-4">
+        <form id="domForm" class="w-full max-w-lg rounded-xl border border-line bg-surface shadow-xl" role="dialog" aria-modal="true" aria-labelledby="domTitle">
+          <h2 id="domTitle" class="px-5 h-12 flex items-center border-b border-line text-[14.5px] font-semibold">添加域名</h2>
+          <div class="p-5 space-y-4 text-[13.5px]">
+            <div>
+              <label for="d1" class="block mb-1.5">域名</label>
+              <input id="d1" required placeholder="example.com" class="w-full h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none font-mono text-[13px]">
+            </div>
+            <div>
+              <label for="d2" class="block mb-1.5">客户</label>
+              <select id="d2" class="w-full h-9 px-2.5 rounded-md border border-line bg-surface"><option>咖啡工坊</option><option>快捷物流</option><option>阿特拉斯出版</option><option>商城在线</option><option>蓝色诊所</option></select>
+            </div>
+            <div>
+              <label for="d3" class="block mb-1.5">初始记录</label>
+              <select id="d3" class="w-full h-9 px-2.5 rounded-md border border-line bg-surface"><option>Cpx 默认模板（A、www、mail、SPF、DKIM）</option><option>空区域（仅 NS 和 SOA）</option></select>
+            </div>
+          </div>
+          <div class="px-5 py-3 border-t border-line flex justify-end gap-2">
+            <button type="button" id="domCancel" class="h-9 px-3.5 rounded-md border border-line hover:bg-surface-2 text-[13.5px]">取消</button>
+            <button type="submit" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium">添加</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 删除确认 -->
+      <div id="delModal" hidden class="fixed inset-0 z-50 bg-black/40 grid place-items-center p-4">
+        <div class="w-full max-w-md rounded-xl border border-line bg-surface shadow-xl p-5 text-[13.5px]" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+          <p id="delTitle" class="font-semibold">要删除选中的 DNS 区域吗？</p>
+          <p class="mt-1 text-[13px] text-muted" id="delText"></p>
+          <div class="mt-4 flex justify-end gap-2">
+            <button id="delCancel" class="h-9 px-3.5 rounded-md border border-line hover:bg-surface-2 text-[13.5px]">取消</button>
+            <button id="delOk" class="h-9 px-3.5 rounded-md bg-crit text-on-crit text-[13.5px] font-medium">删除</button>
+          </div>
+        </div>
+      </div>
+
+<script>
+  // [域名, 客户, 记录数, 状态, 状态文本, dnssec, 最后修改]
+  const doms = [
+    ['coffee.example', '咖啡工坊', 12, 'warn', '1 条记录警告', true, '今天 22:15'],
+    ['shoponline.com', '商城在线', 14, 'ok', '在此服务器', true, '10月12日'],
+    ['logistics.example', '快捷物流', 16, 'ok', '在此服务器', true, '10月9日'],
+    ['atlas.example', '阿特拉斯出版', 12, 'warn', '无 DMARC 记录', false, '10月3日'],
+    ['api.fastcargo.example', '快捷物流', 15, 'ok', '在此服务器', false, '9月28日'],
+    ['clinic.example', '蓝色诊所', 9, 'ok', '在此服务器', true, '9月21日'],
+    ['panel.logistics.example', '快捷物流', 8, 'warn', '在其他名称服务器上', false, '9月19日'],
+    ['old.coffee.example', '咖啡工坊', 6, 'ok', '在此服务器', false, '9月2日'],
+    ['news.example', '阿特拉斯出版', 7, 'ok', '在此服务器', true, '8月30日'],
+    ['shoponline.com', '商城在线', 10, 'ok', '在此服务器', false, '8月14日'],
+    ['coffee.example', '咖啡工坊', 13, 'ok', '在此服务器', true, '8月2日'],
+    ['atlas.example', '阿特拉斯出版', 5, 'ok', '在此服务器', false, '7月18日'],
+  ];
+  const rows = document.getElementById('rows');
+  const draw = () => {
+    const q = document.getElementById('q').value.trim().toLowerCase(), st = document.getElementById('fstate').value;
+    const list = doms.filter(d => d[0].includes(q) && (!st || d[3] === st));
+    rows.innerHTML = list.map(([n, c, r, s, sTxt, sec, when]) => `<tr class="hover:bg-surface-2/60 cursor-pointer" data-href="dns-detail.html">
+        <td class="pl-5 py-3"><input type="checkbox" class="sel w-4 h-4 accent-[rgb(var(--accent))]" data-n="${n}" aria-label="选择 ${n}"></td>
+        <td class="px-3 py-3"><a href="dns-detail.html" class="font-mono text-[13px] font-medium hover:text-accent">${n}</a></td>
+        <td class="px-3 py-3 text-muted">${c}</td>
+        <td class="px-3 py-3 text-right num">${r}</td>
+        <td class="px-3 py-3"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${s === 'ok' ? 'bg-ok-soft text-ok' : 'bg-warn-soft text-warn'}"><i class="w-1.5 h-1.5 rounded-full ${s === 'ok' ? 'bg-ok' : 'bg-warn'}"></i>${sTxt}</span></td>
+        <td class="px-3 py-3 ${sec ? '' : 'text-muted'}">${sec ? '开启' : '关闭'}</td>
+        <td class="px-3 py-3 text-muted whitespace-nowrap">${when}</td>
+      </tr>`).join('');
+    document.getElementById('count').textContent = `${list.length ? '1–' + list.length : '0'} / ${st || q ? list.length : 61} 个域名`;
+    sync();
+  };
+  const delSel = document.getElementById('delSel'), all = document.getElementById('all');
+  const sync = () => { const n = rows.querySelectorAll('.sel:checked').length; delSel.disabled = !n; delSel.textContent = n ? `删除 (${n})` : '删除'; };
+  rows.addEventListener('change', sync);
+  rows.addEventListener('click', e => {
+    if (e.target.closest('input, a')) return;
+    const tr = e.target.closest('tr[data-href]'); if (tr) location.href = tr.dataset.href;
+  });
+  all.onchange = () => { rows.querySelectorAll('.sel').forEach(c => c.checked = all.checked); sync(); };
+  document.getElementById('q').oninput = draw;
+  document.getElementById('fstate').onchange = draw;
+  draw();
+
+  const dm = document.getElementById('domModal');
+  document.getElementById('newDom').onclick = () => { dm.hidden = false; document.getElementById('d1').focus(); };
+  document.getElementById('domCancel').onclick = () => dm.hidden = true;
+  document.getElementById('domForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const n = document.getElementById('d1').value.trim().toLowerCase();
+    if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(n)) { toast('请输入有效域名，例如 example.com'); return; }
+    doms.unshift([n, document.getElementById('d2').value, document.getElementById('d3').selectedIndex ? 2 : 9, 'ok', '在此服务器', false, '现在']);
+    draw(); dm.hidden = true; e.target.reset(); toast(`${n} 已添加。`);
+  });
+
+  const xm = document.getElementById('delModal');
+  delSel.onclick = () => {
+    const names = [...rows.querySelectorAll('.sel:checked')].map(c => c.dataset.n);
+    document.getElementById('delText').textContent = `${names.join(', ')} 的 DNS 区域及所有记录将被删除。这些域名下的网站和邮件将无法使用。`;
+    xm.hidden = false;
+  };
+  document.getElementById('delCancel').onclick = () => xm.hidden = true;
+  document.getElementById('delOk').onclick = () => {
+    const names = new Set([...rows.querySelectorAll('.sel:checked')].map(c => c.dataset.n));
+    for (let i = doms.length - 1; i >= 0; i--) if (names.has(doms[i][0])) doms.splice(i, 1);
+    all.checked = false; draw(); xm.hidden = true; toast(`${names.size} 个 DNS 区域已删除。`);
+  };
+</script>

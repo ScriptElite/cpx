@@ -1,0 +1,1 @@
+@include('errors.layout', ['code' => 503, 'title' => __('The panel is not available right now'), 'text' => __('The panel is under maintenance. It will be back in a few minutes; your sites and email keep working.')])

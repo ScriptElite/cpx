@@ -1,0 +1,22 @@
+name: 功能建议
+description: 建议 Cpx 应当实现的功能。
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 问题
+      description: 你想做什么，目前是什么阻碍了你？
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: 想法
+      description: 你希望它如何工作？如果其他面板做得很好，请说明是哪个以及做法。
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: 其他补充

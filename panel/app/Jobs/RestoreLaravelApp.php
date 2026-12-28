@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Jobs;
+
+use App\Models\LaravelBackup;
+use App\Services\Agent\AgentClient;
+use App\Services\Agent\AgentException;
+use App\Services\Laravel\Backups;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Queue\Queueable;
+use Throwable;
+
+/**
+ * 将备份的部分内容还原到其应用中：首先（如要求）备份这些部分当前的状态
+ * （以便还原可撤销），然后执行还原本身，并记录到该备份的还原运行日志中。
+ */
+class RestoreLaravelApp implements ShouldQueue
+{
+    use Queueable;
+
+    public int $tries = 1;
+
+    public int $timeout = 14700;
+
+    /**
+     * @param  list<string>  $parts
+     */
+    public function __construct(public LaravelBackup $backup, public array $parts, public bool $safety = true, public ?string $userName = null) {}
+
+    public function handle(AgentClient $agent, Backups $backups): void
+    {
+        $backup = $this->backup->fresh('app.site.systemUser');
+        if ($backup === null || $backup->restore_status !== 'queued') {
+            return;
+        }
+        $app = $backup->app;
+        $backup->update(['restore_status' => 'running']);
+        if ($this->safety) {
+            $before = $backups->createNow($app, $this->parts, 'restore', note: __('Before restoring the :created_at backup', ['created_at' => $backup->created_at->format('d.m.Y H:i')]));
+            $before->update(['user_name' => $this->userName]);
+            if ($before->status !== 'succeeded') {
+                $backup->update(['restore_status' => 'failed', 'restore_error' => __('The backup before the restore failed: :error', ['error' => $before->error]), 'restored_at' => now()]);
+
+                return;
+            }
+        }
+        try {
+            $result = $agent->call('laravel.backup.restore', $app->agentApp() + [
+                'id' => $backup->key,
+                'parts' => $this->parts,
+                'run' => $backup->restore_run,
+            ], config('cpx.agent.backup_timeout'));
+        } catch (AgentException $e) {
+            $backup->update(['restore_status' => 'failed', 'restore_error' => $e->reason ?: $e->getMessage(), 'restored_at' => now()]);
+
+            return;
+        }
+        if (($result['current'] ?? '') !== '' && $app->isManaged()) {
+            $app->update(['current_release' => $result['current']]);
+        }
+        $backup->update(['restore_status' => 'succeeded', 'restore_error' => null, 'restored_at' => now()]);
+    }
+
+    public function failed(?Throwable $e): void
+    {
+        $backup = $this->backup->fresh();
+        if ($backup !== null && in_array($backup->restore_status, ['queued', 'running'], true)) {
+            $backup->update(['restore_status' => 'failed', 'restore_error' => $e?->getMessage() ?? __('The restore was interrupted.'), 'restored_at' => now()]);
+        }
+    }
+}

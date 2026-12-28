@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Livewire\Ai;
+
+use App\Models\AiConversation;
+use App\Services\Ai\Actions;
+use App\Services\Ai\AiSettings;
+use App\Services\Ai\Transcript;
+use Illuminate\Contracts\View\View;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
+use Livewire\Attributes\Url;
+use Livewire\Component;
+
+/**
+ * AI 页面：左侧是更早的对话，
+ * 右侧是当前打开的对话。
+ */
+#[Layout('components.layouts.app')]
+#[Title('AI · Cpx')]
+class AiAssistant extends Component
+{
+    use TalksToAssistant;
+
+    #[Url(as: 'chat', except: null)]
+    public ?int $conversationId = null;
+
+    public function mount(): void
+    {
+        // 只读账户不使用 AI：它会执行操作并产生费用。
+        abort_if(auth()->user()->isReadOnly(), 403);
+        if ($this->conversationId !== null && $this->conversation() === null) {
+            $this->conversationId = null;
+        }
+    }
+
+    public function open(int $id): void
+    {
+        $this->conversationId = AiConversation::where('user_id', auth()->id())->find($id)?->id;
+        $this->resetValidation();
+        $this->dispatch('ai-scroll');
+    }
+
+    public function delete(int $id): void
+    {
+        $conversation = AiConversation::where('user_id', auth()->id())->find($id);
+        if ($conversation === null) {
+            return;
+        }
+        $conversation->delete();
+        if ($this->conversationId === $id) {
+            $this->conversationId = null;
+        }
+        $this->dispatch('toast', message: __('Conversation deleted.'), source: $this->getId(), undo: ['method' => 'restore', 'args' => [$id]]);
+    }
+
+    public function restore(int $id): void
+    {
+        AiConversation::onlyTrashed()->where('user_id', auth()->id())->find($id)?->restore();
+        $this->conversationId = $id;
+    }
+
+    public function render(AiSettings $settings, Actions $actions): View
+    {
+        $conversation = $this->conversation();
+
+        return view('livewire.ai.index', [
+            'conversation' => $conversation,
+            'conversations' => AiConversation::where('user_id', auth()->id())->latest('updated_at')->limit(50)->get(['id', 'title', 'updated_at', 'status']),
+            'items' => $conversation ? Transcript::items($conversation) : [],
+            'ready' => $settings->ready(),
+            'hasKey' => $settings->apiKey() !== null,
+            'actions' => $actions,
+        ]);
+    }
+}

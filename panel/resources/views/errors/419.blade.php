@@ -1,0 +1,1 @@
+@include('errors.layout', ['code' => 419, 'title' => __('The page expired'), 'text' => __('The session\'s security token was renewed because nothing happened for a long time. Refresh the page and try again.')])

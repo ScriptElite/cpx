@@ -1,0 +1,624 @@
+      <!-- 标题 -->
+      <div>
+        <nav class="text-[13px] text-muted flex items-center gap-1.5" aria-label="位置"><a href="laravel.html" class="hover:text-accent">Laravel</a><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i><span class="font-mono text-fg">logistics.example</span></nav>
+        <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-3 justify-between">
+          <div class="flex items-center gap-3 min-w-0">
+            <h1 class="text-[22px] font-semibold tracking-tight font-mono truncate">logistics.example</h1>
+            <span id="liveBadge" class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full bg-ok-soft text-ok"><i class="w-1.5 h-1.5 rounded-full bg-ok"></i>运行中</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="laravel.html" class="h-9 px-3.5 rounded-md border border-line bg-surface hover:bg-surface-2 text-[13.5px] font-medium flex items-center gap-2"><i data-lucide="arrow-left" class="w-4 h-4"></i>返回列表</a>
+            <button data-go="s-cmd" class="h-9 px-3.5 rounded-md border border-line bg-surface hover:bg-surface-2 text-[13.5px] font-medium flex items-center gap-2"><i data-lucide="terminal" class="w-4 h-4"></i>执行命令</button>
+            <button id="deployOpen" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium flex items-center gap-2"><i data-lucide="rocket" class="w-4 h-4"></i>部署</button>
+          </div>
+        </div>
+        <p class="mt-1 text-[13px] text-muted">仓库 <span class="font-mono">github.com/logistics/api</span> · 分支 <span class="font-mono">main</span> · Laravel <span class="font-mono">12.33</span> · PHP <span class="font-mono">8.5</span> · 快捷物流</p>
+      </div>
+
+      <section class="rounded-xl border border-line bg-surface min-w-0 grid grid-cols-1 md:grid-cols-[210px_1fr]">
+        <nav id="sub" class="flex md:flex-col gap-0.5 p-2 border-b md:border-b-0 md:border-r border-line text-[13.5px] overflow-x-auto scroll-thin" aria-label="应用分区"></nav>
+
+        <div class="min-w-0">
+
+        <!-- 概览 -->
+        <div id="s-ov" class="sec">
+          <div class="grid grid-cols-2 xl:grid-cols-4 border-b border-line text-[13px] [&>div]:p-4 [&>div]:border-line [&>div:nth-child(odd)]:border-r xl:[&>div:not(:last-child)]:border-r [&>div:nth-child(-n+2)]:border-b xl:[&>div]:border-b-0">
+            <div><p class="text-2xs text-muted">健康（<span class="font-mono">/up</span>）</p><p class="mt-1 font-medium text-ok">200 · 41 ms</p><span class="text-2xs text-muted">1 分钟前检查</span></div>
+            <div><p class="text-2xs text-muted">当前版本</p><p class="mt-1 font-medium font-mono">#148 · 8f3c2a1</p><span class="text-2xs text-muted">今天 23:38</span></div>
+            <div><p class="text-2xs text-muted">队列</p><p class="mt-1 font-medium">15 待处理 · 9 个工作进程</p><button data-go="s-q" class="text-2xs text-crit hover:underline">3 个失败任务</button></div>
+            <div><p class="text-2xs text-muted">资源（本应用）</p><p class="mt-1 font-medium num">CPU 12% · 410 MB</p><a href="live-monitor.html" class="text-2xs text-accent hover:underline">打开实时监控</a></div>
+          </div>
+          <div class="p-5 grid grid-cols-1 lg:grid-cols-2 gap-6 text-[13.5px]">
+            <div>
+              <h2 class="font-semibold mb-2">应用信息</h2>
+              <dl class="divide-y divide-line text-[13px]">
+                <div class="flex justify-between gap-3 py-2"><dt class="text-muted">Laravel / PHP</dt><dd>12.33 / 8.5 <span class="text-ok">· 兼容</span></dd></div>
+                <div class="flex justify-between gap-3 py-2"><dt class="text-muted">composer.lock PHP 要求</dt><dd class="font-mono">^8.3</dd></div>
+                <div class="flex justify-between gap-3 py-2"><dt class="text-muted">站点根目录</dt><dd class="font-mono">current/public</dd></div>
+                <div class="flex justify-between gap-3 py-2"><dt class="text-muted">共享目录</dt><dd class="font-mono">storage/, .env</dd></div>
+                <div class="flex justify-between gap-3 py-2"><dt class="text-muted">Node.js / 包管理器</dt><dd>22 LTS / pnpm</dd></div>
+                <div class="flex justify-between gap-3 py-2"><dt class="text-muted">数据库</dt><dd><a href="databases.html" class="font-mono text-accent hover:underline">logistics</a> · MySQL 8.4</dd></div>
+                <div class="flex justify-between gap-3 py-2"><dt class="text-muted">缓存与队列</dt><dd>Redis</dd></div>
+              </dl>
+            </div>
+            <div>
+              <h2 class="font-semibold mb-2 flex items-center gap-2">Pulse 摘要 <span class="text-2xs font-normal text-muted">最近 1 小时</span></h2>
+              <dl class="divide-y divide-line text-[13px]">
+                <div class="flex justify-between gap-3 py-2"><dt class="text-muted">请求</dt><dd class="num">48,210</dd></div>
+                <div class="flex justify-between gap-3 py-2"><dt class="text-muted">慢请求（&gt; 1 秒）</dt><dd class="num text-warn">37 · <span class="font-mono">GET /v1/manifests/{id}</span></dd></div>
+                <div class="flex justify-between gap-3 py-2"><dt class="text-muted">异常</dt><dd class="num">12 · <span class="font-mono">ConnectionException</span></dd></div>
+                <div class="flex justify-between gap-3 py-2"><dt class="text-muted">慢查询</dt><dd class="num">4</dd></div>
+                <div class="flex justify-between gap-3 py-2"><dt class="text-muted">缓存命中率</dt><dd class="num">94%</dd></div>
+              </dl>
+              <button data-go="s-log" class="mt-2 text-[13px] text-accent hover:underline">在日志中查看错误</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 部署 -->
+        <div id="s-dep" class="sec" hidden>
+          <dl class="px-5 py-2 divide-y divide-line text-[13.5px]">
+            <div class="grid sm:grid-cols-[230px_1fr] gap-1 sm:gap-6 py-3"><dt class="text-muted">来源</dt><dd class="flex flex-wrap items-center gap-2"><i data-lucide="github" class="w-4 h-4"></i><span class="font-mono">logistics/api</span><span class="text-muted">· 通过 GitHub 连接</span><button id="keyOpen" class="text-[13px] text-accent hover:underline">部署密钥</button></dd></div>
+            <div class="grid sm:grid-cols-[230px_1fr] gap-1 sm:gap-6 py-3"><dt class="text-muted">自动部署</dt><dd class="space-y-1"><label class="flex items-center gap-2.5"><input type="checkbox" checked data-toast="自动部署设置已更改。" class="w-4 h-4 accent-[rgb(var(--accent))]"><span><span class="font-mono">main</span> 分支收到推送时</span></label><p class="text-2xs text-muted">Webhook：<span class="font-mono">https://srv-sh-01.cpx.net:8443/hooks/deploy/7Hk2qP</span> <button data-toast="Webhook 地址已复制。" class="text-accent hover:underline">复制</button></p></dd></div>
+            <div class="grid sm:grid-cols-[230px_1fr] gap-1 sm:gap-6 py-3"><dt class="text-muted">零停机部署</dt><dd>开启 <span class="text-muted">· 每个版本安装到 <span class="font-mono">releases/</span> 下，<span class="font-mono">current</span> 链接一步切换 · 保留最近 5 个版本</span></dd></div>
+            <div class="grid sm:grid-cols-[230px_1fr] gap-1 sm:gap-6 py-3"><dt class="text-muted">安全网</dt><dd class="space-y-1.5">
+              <label class="flex items-center gap-2.5"><input type="checkbox" checked data-toast="设置已更改。" class="w-4 h-4 accent-[rgb(var(--accent))]">健康检查失败时自动回滚到上一版本 <span class="text-muted font-mono">/up</span></label>
+              <label class="flex items-center gap-2.5"><input type="checkbox" checked data-toast="设置已更改。" class="w-4 h-4 accent-[rgb(var(--accent))]">部署前备份数据库</label></dd></div>
+          </dl>
+          <div class="relative overflow-x-auto scroll-thin border-t border-line">
+            <table class="w-full text-[13.5px] min-w-[720px]">
+              <thead><tr class="text-left text-2xs uppercase tracking-[.06em] text-muted border-b border-line"><th class="font-medium pl-5 pr-3 py-2.5">版本</th><th class="font-medium px-3 py-2.5">Commit</th><th class="font-medium px-3 py-2.5">触发者</th><th class="font-medium px-3 py-2.5">耗时</th><th class="font-medium px-3 py-2.5">状态</th><th class="px-3"></th></tr></thead>
+              <tbody id="depRows" class="divide-y divide-line"></tbody>
+            </table>
+          </div>
+          <details class="px-5 py-4 border-t border-line text-[13px]">
+            <summary class="cursor-pointer text-accent">部署步骤与钩子</summary>
+            <div class="mt-3 grid grid-cols-1 lg:grid-cols-3 gap-4" id="hooks"></div>
+            <p class="mt-2 text-2xs text-muted">拉取代码、挂载 <span class="font-mono">storage</span> 和 <span class="font-mono">.env</span>、切换 <span class="font-mono">current</span> 以及刷新 PHP-FPM 均由 Cpx 完成；这里只需填写你自己的步骤。无需 SSH 权限。</p>
+            <button data-toast="部署步骤已保存。" class="mt-2 h-8 px-3 rounded-md border border-line hover:bg-surface-2 text-[13px]">保存步骤</button>
+          </details>
+        </div>
+
+        <!-- 预览环境 -->
+        <div id="s-prev" class="sec" hidden>
+          <dl class="px-5 py-2 divide-y divide-line text-[13.5px]">
+            <div class="grid sm:grid-cols-[230px_1fr] gap-1 sm:gap-6 py-3"><dt class="text-muted">Pull request 预览</dt><dd><label class="flex items-center gap-2.5"><input type="checkbox" checked data-toast="预览设置已更改。" class="w-4 h-4 accent-[rgb(var(--accent))]">开启</label></dd></div>
+            <div class="grid sm:grid-cols-[230px_1fr] gap-1 sm:gap-6 py-3"><dt class="text-muted">地址模式</dt><dd class="font-mono text-[13px]">pr-{编号}.logistics.example</dd></div>
+            <div class="grid sm:grid-cols-[230px_1fr] gap-1 sm:gap-6 py-3"><dt class="text-muted">数据库</dt><dd><select class="h-8 px-2 rounded-md border border-line bg-surface text-[13px]"><option>空数据库 + seed</option><option>staging 数据的副本</option></select></dd></div>
+            <div class="grid sm:grid-cols-[230px_1fr] gap-1 sm:gap-6 py-3"><dt class="text-muted">清理</dt><dd>PR 关闭或合并后，环境、子域名和数据库会被删除。</dd></div>
+          </dl>
+          <div class="relative overflow-x-auto scroll-thin border-t border-line">
+            <table class="w-full text-[13.5px] min-w-[640px]">
+              <thead><tr class="text-left text-2xs uppercase tracking-[.06em] text-muted border-b border-line"><th class="font-medium pl-5 pr-3 py-2.5">Pull request</th><th class="font-medium px-3 py-2.5">地址</th><th class="font-medium px-3 py-2.5">状态</th><th class="px-3"></th></tr></thead>
+              <tbody id="prRows" class="divide-y divide-line"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 环境（.env） -->
+        <form id="s-env" class="sec" hidden>
+          <div class="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-line">
+            <button type="button" id="envAdd" class="h-9 px-3.5 rounded-md border border-line bg-surface hover:bg-surface-2 text-[13.5px] flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i>添加变量</button>
+            <button type="button" id="diffBtn" class="h-9 px-3.5 rounded-md border border-line bg-surface hover:bg-surface-2 text-[13.5px] flex items-center gap-2"><i data-lucide="git-compare" class="w-4 h-4"></i>与 .env.example 对比 <span class="text-2xs font-medium px-1.5 rounded-full bg-warn-soft text-warn">2</span></button>
+            <button type="button" id="histBtn" class="h-9 px-3.5 rounded-md border border-line bg-surface hover:bg-surface-2 text-[13.5px] flex items-center gap-2"><i data-lucide="history" class="w-4 h-4"></i>历史</button>
+            <label class="ml-auto relative w-full sm:w-56">
+              <span class="sr-only">搜索变量</span>
+              <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="envQ" type="search" placeholder="搜索" class="w-full h-9 pl-9 pr-3 rounded-md bg-surface-2 border border-transparent focus:border-accent focus:bg-surface outline-none text-[13.5px]">
+            </label>
+          </div>
+          <div id="diffBox" hidden class="px-5 py-3 border-b border-line bg-warn-soft/40 text-[13px] space-y-1">
+            <p><span class="font-medium">.env 中缺少：</span> <span class="font-mono">SENTRY_LARAVEL_DSN</span>、<span class="font-mono">REVERB_SCALING_ENABLED</span> <button type="button" id="diffAdd" class="ml-1 text-accent hover:underline">以空值添加</button></p>
+            <p class="text-muted"><span class="font-medium text-fg">仅存在于 .env 中：</span> <span class="font-mono">CARRIER_GATEWAY_TOKEN</span>（记得添加到 .env.example 文件）</p>
+          </div>
+          <div class="relative overflow-x-auto scroll-thin">
+            <table class="w-full text-[13px] min-w-[560px]">
+              <thead><tr class="text-left text-2xs uppercase tracking-[.06em] text-muted border-b border-line"><th class="font-medium pl-5 pr-3 py-2.5 w-[38%]">键</th><th class="font-medium px-3 py-2.5">值</th><th class="px-3"></th></tr></thead>
+              <tbody id="envRows" class="divide-y divide-line font-mono"></tbody>
+            </table>
+          </div>
+          <div class="px-5 py-3 border-t border-line flex flex-wrap items-center gap-2">
+            <button type="submit" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium">保存</button>
+            <button type="button" id="envReset" class="h-9 px-3.5 rounded-md border border-line hover:bg-surface-2 text-[13.5px]">取消</button>
+            <span class="text-2xs text-muted">隐藏值会被遮罩。保存后会刷新 <span class="font-mono">config:cache</span>，并把此前状态写入历史。</span>
+          </div>
+        </form>
+
+        <!-- 命令 -->
+        <div id="s-cmd" class="sec" hidden>
+          <div class="px-5 py-3 border-b border-line flex flex-wrap items-center gap-2">
+            <div id="cmdTool" class="inline-flex rounded-md border border-line p-0.5 text-[13px]" role="tablist"></div>
+            <select id="pm" class="h-8 px-2 rounded-md border border-line bg-surface text-[13px] font-mono" aria-label="包管理器" hidden><option>pnpm</option><option>npm</option><option>yarn</option><option>bun</option></select>
+          </div>
+          <form id="cmdForm" class="p-5 space-y-3 text-[13.5px]">
+            <div class="flex rounded-md border border-line focus-within:border-accent overflow-hidden">
+              <span id="cmdPre" class="px-3 grid place-items-center bg-surface-2 text-muted font-mono text-[13px] border-r border-line whitespace-nowrap">php artisan</span>
+              <input id="cmd" autocomplete="off" class="flex-1 min-w-0 h-9 px-3 bg-surface outline-none font-mono text-[13px]">
+              <button class="px-3.5 bg-accent text-accent-fg text-[13px] font-medium">执行</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5"><span class="text-2xs text-muted mr-1">已保存：</span><span id="saved" class="contents"></span><button type="button" id="saveCmd" class="h-7 px-2 rounded-md text-[12px] text-accent hover:underline">+ 保存此命令</button></div>
+            <pre id="out" class="h-72 overflow-auto scroll-thin p-3 rounded-md bg-[#0f1a1c] text-[#d7e4e4] font-mono text-[12.5px] whitespace-pre-wrap"></pre>
+            <p class="text-2xs text-muted">命令以应用的系统用户身份在 <span class="font-mono">current/</span> 目录中执行。输出会实时流动；长命令在你离开页面后仍会继续。</p>
+          </form>
+        </div>
+
+        <!-- 队列 -->
+        <div id="s-q" class="sec" hidden>
+          <div class="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-line">
+            <button data-toast="工作进程已重启（queue:restart）。" class="h-9 px-3.5 rounded-md border border-line bg-surface hover:bg-surface-2 text-[13.5px] flex items-center gap-2"><i data-lucide="rotate-cw" class="w-4 h-4"></i>重启</button>
+            <button id="failOpen" class="h-9 px-3.5 rounded-md border border-line bg-surface hover:bg-surface-2 text-[13.5px] flex items-center gap-2">失败任务 <span id="failN" class="text-2xs font-medium px-1.5 rounded-full bg-crit-soft text-crit num">3</span></button>
+            <span class="ml-auto text-[13px] text-muted flex items-center gap-2">连接 <select class="h-8 px-2 rounded-md border border-line bg-surface text-[13px] text-fg"><option>redis</option><option>database</option><option>sqs</option></select></span>
+          </div>
+          <div class="relative overflow-x-auto scroll-thin">
+            <table class="w-full text-[13.5px] min-w-[760px]">
+              <thead><tr class="text-left text-2xs uppercase tracking-[.06em] text-muted border-b border-line"><th class="font-medium pl-5 pr-3 py-2.5">队列</th><th class="font-medium px-3 py-2.5">工作进程</th><th class="font-medium px-3 py-2.5">待处理</th><th class="font-medium px-3 py-2.5">超时</th><th class="font-medium px-3 py-2.5">最大任务数 / 时长</th><th class="font-medium px-3 py-2.5">状态</th><th class="px-3"></th></tr></thead>
+              <tbody id="qRows" class="divide-y divide-line"></tbody>
+            </table>
+          </div>
+          <p class="px-5 py-3 border-t border-line text-2xs text-muted">每个工作进程作为独立的 systemd 服务持续运行，崩溃后会自动重启。部署后会自动执行 <span class="font-mono">queue:restart</span>。无需 Composer 包。</p>
+        </div>
+
+        <!-- 计划任务 -->
+        <div id="s-cron" class="sec" hidden>
+          <div class="relative overflow-x-auto scroll-thin">
+            <table class="w-full text-[13.5px] min-w-[800px]">
+              <thead><tr class="text-left text-2xs uppercase tracking-[.06em] text-muted border-b border-line"><th class="font-medium pl-5 pr-3 py-2.5 w-10"><span class="sr-only">开启</span></th><th class="font-medium px-3 py-2.5">命令</th><th class="font-medium px-3 py-2.5">计划</th><th class="font-medium px-3 py-2.5">上次运行</th><th class="font-medium px-3 py-2.5">耗时</th><th class="font-medium px-3 py-2.5">状态</th><th class="px-3"></th></tr></thead>
+              <tbody id="cronRows" class="divide-y divide-line"></tbody>
+            </table>
+          </div>
+          <p class="px-5 py-3 border-t border-line text-2xs text-muted">任务从 <span class="font-mono">routes/console.php</span> 中读取。Cpx 通过 systemd 定时器每分钟执行 <span class="font-mono">schedule:run</span>，并报告错过的运行。</p>
+        </div>
+
+        <!-- 进程 -->
+        <div id="s-proc" class="sec" hidden>
+          <div class="relative overflow-x-auto scroll-thin">
+            <table class="w-full text-[13.5px] min-w-[700px]">
+              <thead><tr class="text-left text-2xs uppercase tracking-[.06em] text-muted border-b border-line"><th class="font-medium pl-5 pr-3 py-2.5">进程</th><th class="font-medium px-3 py-2.5">详情</th><th class="font-medium px-3 py-2.5">状态</th><th class="px-3"></th></tr></thead>
+              <tbody id="procRows" class="divide-y divide-line"></tbody>
+            </table>
+          </div>
+          <p class="px-5 py-3 border-t border-line text-2xs text-muted">进程由 systemd 管理。Nginx 反向代理和 WebSocket 配置会自动写入；部署后按需执行 <span class="font-mono">octane:reload</span>、<span class="font-mono">horizon:terminate</span> 和 <span class="font-mono">reverb:restart</span>。</p>
+        </div>
+
+        <!-- 日志 -->
+        <div id="s-log" class="sec" hidden>
+          <div class="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-line">
+            <select id="logFile" class="h-9 px-2.5 rounded-md border border-line bg-surface text-[13px] font-mono" aria-label="日志文件"><option>laravel-2026-10-18.log</option><option>laravel-2026-10-17.log</option><option>laravel-2026-10-16.log</option></select>
+            <select id="logLvl" class="h-9 px-2.5 rounded-md border border-line bg-surface text-[13.5px]" aria-label="级别"><option value="">所有级别</option><option value="error">错误及以上</option><option value="warning">警告及以上</option><option value="info">信息及以上</option></select>
+            <label class="flex items-center gap-2 text-[13.5px] ml-1"><input id="tail" type="checkbox" class="w-4 h-4 accent-[rgb(var(--accent))]">实时跟踪</label>
+            <label class="ml-auto relative w-full sm:w-56">
+              <span class="sr-only">在日志中搜索</span>
+              <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="logQ" type="search" placeholder="在日志中搜索" class="w-full h-9 pl-9 pr-3 rounded-md bg-surface-2 border border-transparent focus:border-accent focus:bg-surface outline-none text-[13.5px]">
+            </label>
+          </div>
+          <ul id="logRows" class="divide-y divide-line text-[13px] max-h-[480px] overflow-auto scroll-thin"></ul>
+          <div class="px-5 py-3 border-t border-line flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
+            <span class="text-muted">日志格式为 <span class="font-mono text-fg">daily</span>，保留 14 天。</span>
+            <span class="text-muted">错误级别告警：<span class="text-fg">电子邮件和 webhook</span></span>
+            <button data-toast="告警设置在“通知”中。" class="text-accent hover:underline">更改</button>
+          </div>
+        </div>
+
+        <!-- 维护模式 -->
+        <form id="s-maint" class="sec" hidden>
+          <div class="px-5 py-4 border-b border-line flex flex-wrap items-center gap-3 text-[13.5px]">
+            <span id="mState" class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full bg-ok-soft text-ok"><i class="w-1.5 h-1.5 rounded-full bg-ok"></i>应用已开启</span>
+            <span class="text-muted text-[13px]">零停机部署无需维护模式。</span>
+          </div>
+          <div class="p-5 grid grid-cols-1 md:grid-cols-[230px_1fr] gap-x-6 gap-y-4 text-[13.5px]">
+            <p class="font-medium md:pt-2">跳过链接</p>
+            <div class="max-w-xl">
+              <div class="flex gap-2"><input readonly value="https://logistics.example/maintenance-a7f3k9" class="flex-1 min-w-0 h-9 px-3 rounded-md border border-line bg-surface-2 font-mono text-[13px]"><button type="button" data-toast="链接已复制。" class="h-9 px-3 rounded-md border border-line hover:bg-surface-2 text-[13px]">复制</button><button type="button" data-toast="已生成新的密钥。" class="h-9 px-3 rounded-md border border-line hover:bg-surface-2 text-[13px]">刷新</button></div>
+              <p class="mt-1 text-2xs text-muted">打开此链接的团队成员在维护期间可正常查看应用（<span class="font-mono">--secret</span>）。</p>
+            </div>
+            <label for="mIps" class="font-medium md:pt-2">允许的 IP 地址</label>
+            <div class="max-w-xl"><textarea id="mIps" rows="3" class="w-full px-3 py-2 rounded-md border border-line bg-surface focus:border-accent outline-none font-mono text-[13px]">78.186.41.12
+10.0.0.0/24</textarea><p class="mt-1 text-2xs text-muted">每行一个地址或网段。</p></div>
+            <label for="mTpl" class="font-medium md:pt-2">访客看到的页面</label>
+            <div class="max-w-xl"><select id="mTpl" class="w-full h-9 px-2.5 rounded-md border border-line bg-surface"><option>应用自带页面（resources/views/errors/503.blade.php）</option><option>Cpx 维护页面，使用品牌配色</option><option>自定义 HTML</option></select></div>
+            <label for="mRetry" class="font-medium md:pt-2">重试时间</label>
+            <div class="max-w-xl flex items-center gap-2"><input id="mRetry" value="60" class="w-24 h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none num"><span class="text-muted text-[13px]">秒（Retry-After）</span></div>
+            <div class="md:col-start-2"><button id="mBtn" class="h-9 px-3.5 rounded-md bg-warn text-white text-[13.5px] font-medium">进入维护模式</button></div>
+          </div>
+        </form>
+
+        <!-- 备份 -->
+        <div id="s-bak" class="sec" hidden>
+          <div class="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-line">
+            <button data-toast="正在备份应用：代码、.env、storage 和数据库。" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium flex items-center gap-2"><i data-lucide="archive" class="w-4 h-4"></i>立即备份</button>
+            <span class="ml-auto text-[13px] text-muted">每天 03:00 · 保留 14 天 · <a href="backups.html" class="text-accent hover:underline">备份设置</a></span>
+          </div>
+          <div class="relative overflow-x-auto scroll-thin">
+            <table class="w-full text-[13.5px] min-w-[640px]">
+              <thead><tr class="text-left text-2xs uppercase tracking-[.06em] text-muted border-b border-line"><th class="font-medium pl-5 pr-3 py-2.5">时间</th><th class="font-medium px-3 py-2.5">类型</th><th class="font-medium px-3 py-2.5">内容</th><th class="font-medium px-3 py-2.5 text-right">大小</th><th class="px-3"></th></tr></thead>
+              <tbody id="bakRows" class="divide-y divide-line"></tbody>
+            </table>
+          </div>
+          <p class="px-5 py-3 border-t border-line text-2xs text-muted">本应用可独立于客户的其它站点（news.example、api.fastcargo.example）进行恢复。</p>
+        </div>
+
+        <!-- 访问与 API -->
+        <div id="s-acc" class="sec" hidden>
+          <div class="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-line">
+            <button data-toast="邀请邮件已发送。" class="h-9 px-3.5 rounded-md border border-line bg-surface hover:bg-surface-2 text-[13.5px] flex items-center gap-2"><i data-lucide="user-plus" class="w-4 h-4"></i>添加成员</button>
+          </div>
+          <div class="relative overflow-x-auto scroll-thin">
+            <table class="w-full text-[13.5px] min-w-[560px]">
+              <thead><tr class="text-left text-2xs uppercase tracking-[.06em] text-muted border-b border-line"><th class="font-medium pl-5 pr-3 py-2.5">成员</th><th class="font-medium px-3 py-2.5">角色</th><th class="font-medium px-3 py-2.5">权限</th></tr></thead>
+              <tbody id="accRows" class="divide-y divide-line"></tbody>
+            </table>
+          </div>
+          <div class="p-5 border-t border-line grid grid-cols-1 md:grid-cols-[230px_1fr] gap-x-6 gap-y-4 text-[13.5px]">
+            <p class="font-medium md:pt-2">部署密钥（API）</p>
+            <div class="max-w-xl"><div class="flex gap-2"><input readonly type="password" value="cpx_dep_9f2Lq7xVt3Kp8Zr1" class="flex-1 min-w-0 h-9 px-3 rounded-md border border-line bg-surface-2 font-mono text-[13px]"><button data-toast="密钥已复制。" class="h-9 px-3 rounded-md border border-line hover:bg-surface-2 text-[13px]">复制</button><button data-toast="密钥已刷新；旧的将不再有效。" class="h-9 px-3 rounded-md border border-line hover:bg-surface-2 text-[13px]">刷新</button></div><p class="mt-1 text-2xs text-muted">仅能部署本应用。上次使用：今天 23:38，GitHub Actions。</p></div>
+            <p class="font-medium md:pt-2">从命令行</p>
+            <pre class="max-w-xl p-3 rounded-md bg-surface-2 border border-line font-mono text-[12.5px] overflow-x-auto scroll-thin">cpx deploy logistics.example --branch=main</pre>
+            <p class="font-medium md:pt-2">从 CI（GitHub Actions）</p>
+            <pre class="max-w-xl p-3 rounded-md bg-surface-2 border border-line font-mono text-[12.5px] overflow-x-auto scroll-thin">- name: 使用 Cpx 部署
+  run: curl -fsS -X POST -H "Authorization: Bearer ${{ secrets.CPX_TOKEN }}" \
+    https://srv-sh-01.cpx.net:8443/api/v1/apps/logistics.example/deploy</pre>
+          </div>
+        </div>
+
+        </div>
+      </section>
+
+      <!-- 部署 -->
+      <div id="depModal" hidden class="fixed inset-0 z-50 bg-black/40 grid place-items-center p-4">
+        <form id="depForm" class="w-full max-w-md rounded-xl border border-line bg-surface shadow-xl" role="dialog" aria-modal="true" aria-labelledby="depTitle">
+          <h2 id="depTitle" class="px-5 h-12 flex items-center border-b border-line text-[14.5px] font-semibold">部署</h2>
+          <div class="p-5 space-y-4 text-[13.5px]">
+            <div><label for="depRef" class="block mb-1.5">分支或标签</label><input id="depRef" list="refs" value="main" class="w-full h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none font-mono text-[13px]"><datalist id="refs"><option>main</option><option>develop</option><option>v2.14.0</option><option>v2.13.2</option></datalist></div>
+            <label class="flex items-center gap-2.5"><input type="checkbox" checked class="w-4 h-4 accent-[rgb(var(--accent))]">执行数据库迁移（<span class="font-mono text-[13px]">migrate --force</span>）</label>
+            <label class="flex items-center gap-2.5"><input type="checkbox" checked class="w-4 h-4 accent-[rgb(var(--accent))]">构建前端（<span class="font-mono text-[13px]">pnpm build</span>）</label>
+          </div>
+          <div class="px-5 py-3 border-t border-line flex justify-end gap-2">
+            <button type="button" data-close class="h-9 px-3.5 rounded-md border border-line hover:bg-surface-2 text-[13.5px]">取消</button>
+            <button type="submit" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium">部署</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 部署日志 -->
+      <div id="logModal" hidden class="fixed inset-0 z-50 bg-black/40 grid place-items-center p-4">
+        <div class="w-full max-w-2xl rounded-xl border border-line bg-surface shadow-xl min-w-0" role="dialog" aria-modal="true" aria-labelledby="lmTitle">
+          <h2 id="lmTitle" class="px-5 h-12 flex items-center border-b border-line text-[14.5px] font-semibold"></h2>
+          <pre id="lmOut" class="m-5 h-80 overflow-auto scroll-thin p-3 rounded-md bg-[#0f1a1c] text-[#d7e4e4] font-mono text-[12.5px] whitespace-pre-wrap"></pre>
+          <div class="px-5 py-3 border-t border-line flex justify-end"><button data-close class="h-9 px-3.5 rounded-md border border-line hover:bg-surface-2 text-[13.5px]">关闭</button></div>
+        </div>
+      </div>
+
+      <!-- 通用小窗口 -->
+      <div id="infoModal" hidden class="fixed inset-0 z-50 bg-black/40 grid place-items-center p-4">
+        <div class="w-full max-w-lg rounded-xl border border-line bg-surface shadow-xl min-w-0" role="dialog" aria-modal="true" aria-labelledby="imTitle">
+          <h2 id="imTitle" class="px-5 h-12 flex items-center border-b border-line text-[14.5px] font-semibold"></h2>
+          <div id="imBody" class="p-5 text-[13.5px]"></div>
+          <div class="px-5 py-3 border-t border-line flex justify-end gap-2" id="imFoot"></div>
+        </div>
+      </div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const BK = { ok: ['bg-ok-soft text-ok', 'bg-ok'], warn: ['bg-warn-soft text-warn', 'bg-warn'], crit: ['bg-crit-soft text-crit', 'bg-crit'], info: ['bg-info-soft text-info', 'bg-info'], muted: ['bg-surface-2 text-muted', 'bg-muted'] };
+  const badge = (k, t) => `<span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${BK[k][0]}"><i class="w-1.5 h-1.5 rounded-full ${BK[k][1]}"></i>${t}</span>`;
+  const lnk = 'text-[13px] text-muted hover:text-fg whitespace-nowrap';
+  const closeBtn = '<button data-close class="h-9 px-3.5 rounded-md border border-line hover:bg-surface-2 text-[13.5px]">关闭</button>';
+  const info = (title, body, foot = closeBtn) => { $('imTitle').textContent = title; $('imBody').innerHTML = body; $('imFoot').innerHTML = foot; $('infoModal').hidden = false; bindClose(); };
+
+  // ---- 子菜单 ----
+  const SECS = [
+    ['应用', [['s-ov', '概览'], ['s-dep', '部署'], ['s-prev', '预览环境'], ['s-env', '环境（.env）']]],
+    ['运行', [['s-cmd', '命令'], ['s-q', '队列'], ['s-cron', '计划任务'], ['s-proc', '进程']]],
+    ['维护', [['s-log', '日志'], ['s-maint', '维护模式'], ['s-bak', '备份'], ['s-acc', '访问与 API']]],
+  ];
+  $('sub').innerHTML = SECS.map(([g, list], i) => `<p class="hidden md:block px-3 ${i ? 'mt-3' : 'mt-1'} mb-1 text-2xs uppercase tracking-[.08em] text-muted font-medium">${g}</p>` + list.map(([id, n]) => `<button data-sec="${id}" class="sub">${n}</button>`).join('')).join('');
+  const show = id => {
+    document.querySelectorAll('.sub').forEach(b => {
+      const on = b.dataset.sec === id;
+      b.setAttribute('aria-current', on ? 'page' : 'false');
+      b.className = 'sub text-left h-9 px-3 rounded-md whitespace-nowrap shrink-0 ' + (on ? 'bg-accent-soft text-accent font-medium' : 'text-muted hover:bg-surface-2 hover:text-fg');
+    });
+    document.querySelectorAll('.sec').forEach(s => s.hidden = s.id !== id);
+    history.replaceState(null, '', '#' + id.slice(2));
+  };
+  document.addEventListener('click', e => { const b = e.target.closest('[data-sec],[data-go]'); if (b) show(b.dataset.sec || b.dataset.go); });
+
+  // ---- 部署 ----
+  const deps = [
+    ['#148', '8f3c2a1', '为运单跟踪接口添加缓存', '张伟', '今天 23:38', '1 分 12 秒', 'ok'],
+    ['#147', 'a19d07e', '修复订单摘要中的 N+1 查询', 'GitHub webhook', '今天 18:12', '58 秒', 'ok'],
+    ['#146', '3d0b8c4', '升级到 Laravel 12.33', 'GitHub Actions', '昨天 16:05', '2 分 03 秒', 'ok'],
+    ['#145', '77e1f2a', 'Manifest PDF 生成改为异步队列', 'GitHub webhook', '10月15日 11:47', '1 分 20 秒', 'ok'],
+    ['#144', 'b5c9e03', '使用 Reverb 实现实时运单跟踪', '张伟', '10月14日 22:30', '1 分 41 秒', 'rb'],
+  ];
+  const drawDeps = () => $('depRows').innerHTML = deps.map(([v, c, msg, who, t, d, s], i) => `<tr class="hover:bg-surface-2/60">
+    <td class="pl-5 pr-3 py-3 font-mono text-[13px] whitespace-nowrap">${v}${i === 0 ? ' <span class="ml-1 font-sans text-2xs text-accent">运行中</span>' : ''}<div class="font-sans text-2xs text-muted">${t}</div></td>
+    <td class="px-3 py-3"><span class="font-mono text-[13px] text-accent">${c}</span> <span class="text-muted">${msg}</span></td>
+    <td class="px-3 py-3 whitespace-nowrap">${who}</td>
+    <td class="px-3 py-3 whitespace-nowrap num text-muted">${d}</td>
+    <td class="px-3 py-3">${s === 'ok' ? badge('ok', '成功') : s === 'run' ? badge('info', '进行中') : badge('crit', '健康检查失败，已回滚')}</td>
+    <td class="px-3 py-3 text-right whitespace-nowrap space-x-3"><button data-log="${i}" class="${lnk}">日志</button>${i && s === 'ok' ? `<button data-rb="${v}" class="${lnk}">回滚到此版本</button>` : ''}</td></tr>`).join('');
+  drawDeps();
+  const DEPLOG = (v, ref) => [
+    `▸ ${v} 开始 · ${ref} · github.com/logistics/api`,
+    '▸ 已备份数据库：logistics（182 MB，4 秒）',
+    `▸ 已拉取代码 → releases/20261018-2351`,
+    '$ composer install --no-dev --optimize-autoloader',
+    '  正在从锁定文件安装依赖 · 112 个包 · 9 秒',
+    '$ pnpm install --frozen-lockfile && pnpm build',
+    '  vite v6.3 正在构建生产版本… ✓ 214 个模块，3.1 秒',
+    '▸ 已从共享目录挂载 storage/ 和 .env',
+    '$ php artisan migrate --force',
+    '  INFO  Nothing to migrate.',
+    '$ php artisan optimize',
+    '▸ current → releases/20261018-2351（原子切换）',
+    '▸ 已刷新 PHP-FPM · queue:restart · reverb:restart',
+    '▸ 健康检查：GET /up → 200 (38 ms) ✓',
+    `✓ ${v} 已上线。总计 1 分 09 秒。保留最近 5 个版本。`,
+  ];
+  const stream = (el, lines, done) => { el.textContent = ''; let i = 0; const t = setInterval(() => { el.textContent += lines[i++] + '\n'; el.scrollTop = el.scrollHeight; if (i >= lines.length) { clearInterval(t); done && done(); } }, 260); };
+  $('depRows').onclick = e => {
+    const l = e.target.closest('[data-log]'), r = e.target.closest('[data-rb]');
+    if (l) {
+      const d = deps[l.dataset.log]; $('lmTitle').textContent = `部署 ${d[0]} 日志`; $('logModal').hidden = false;
+      $('lmOut').textContent = d[6] === 'rb' ? DEPLOG(d[0], 'main').slice(0, 12).join('\n') + '\n▸ 健康检查：GET /up → 500（3 次尝试）\n✗ 版本已回滚：current → #143。无停机。' : DEPLOG(d[0], 'main').join('\n');
+    }
+    if (r) info(`要回滚到版本 ${r.dataset.rb} 吗？`, '<p class="text-muted">代码将回滚到此版本，PHP-FPM 会刷新，工作进程会重启。此操作只需几秒且不会停机。数据库迁移不会回滚；如有需要，请从 <button data-sec="s-bak" data-close class="text-accent hover:underline">备份</button> 部分恢复部署前的备份。</p>',
+      `<button data-close class="h-9 px-3.5 rounded-md border border-line hover:bg-surface-2 text-[13.5px]">取消</button><button data-close data-toast="已回滚到版本 ${r.dataset.rb}。" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg text-[13.5px] font-medium">回滚到此版本</button>`);
+  };
+  $('deployOpen').onclick = () => { $('depModal').hidden = false; $('depRef').focus(); };
+  $('depForm').addEventListener('submit', e => {
+    e.preventDefault(); $('depModal').hidden = true; show('s-dep');
+    const ref = $('depRef').value.trim() || 'main';
+    deps.unshift(['#149', '—', `${ref} 分支的最新状态`, '张伟', '刚刚', '…', 'run']); drawDeps();
+    $('lmTitle').textContent = '部署 #149 · 实时'; $('logModal').hidden = false;
+    stream($('lmOut'), DEPLOG('#149', ref), () => { deps[0] = ['#149', 'c7d1e90', `${ref} 分支的最新状态`, '张伟', '刚刚', '1 分 09 秒', 'ok']; drawDeps(); toast('#149 已上线。'); });
+  });
+  $('keyOpen').onclick = () => info('部署密钥', '<p class="text-muted mb-2">仓库已通过 GitHub 连接添加，密钥已自动上传。如需手动添加，请将此公钥以只读方式添加到仓库的 Deploy keys 部分。</p><pre class="p-3 rounded-md bg-surface-2 border border-line font-mono text-[12px] whitespace-pre-wrap break-all">ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK7q2mXv9pQ1sLr4Tz8NcYw0eJb3hGd5fU6aRkP2xVt cpx@logistics.example</pre>', `${closeBtn}<button data-toast="公钥已复制。" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg text-[13.5px] font-medium">复制</button>`);
+  const hooks = [
+    ['构建前', '拉取代码后', ''],
+    ['构建', '依赖与前端', 'composer install --no-dev --optimize-autoloader\npnpm install --frozen-lockfile\npnpm build'],
+    ['上线前', 'current 切换之前', 'php artisan migrate --force\nphp artisan optimize'],
+  ];
+  $('hooks').innerHTML = hooks.map(([t, d, v]) => `<label class="block"><span class="font-medium">${t}</span> <span class="text-2xs text-muted">${d}</span><textarea rows="5" spellcheck="false" placeholder="# 无命令" class="mt-1.5 w-full p-3 rounded-md border border-line bg-surface-2 font-mono text-[12.5px] focus:border-accent outline-none">${v}</textarea></label>`).join('');
+
+  // ---- 预览环境 ----
+  let prs = [
+    ['#212', '配送照片上传', 'feature/delivery-photo', 'pr-212', 'ok', '就绪'],
+    ['#209', '配送路线优化', 'feature/route-opt', 'pr-209', 'info', '构建中'],
+    ['#204', '发票 PDF 模板已更新', 'fix/invoice-pdf', 'pr-204', 'crit', '部署失败'],
+  ];
+  const drawPr = () => $('prRows').innerHTML = prs.map(([n, t, b, sub, k, st], i) => `<tr class="hover:bg-surface-2/60">
+    <td class="pl-5 pr-3 py-3"><span class="font-mono text-[13px]">${n}</span> ${t}<div class="text-2xs text-muted font-mono">${b}</div></td>
+    <td class="px-3 py-3"><a href="#" class="font-mono text-[13px] text-accent hover:underline">${sub}.logistics.example</a></td>
+    <td class="px-3 py-3">${badge(k, st)}</td>
+    <td class="px-3 py-3 text-right whitespace-nowrap"><button data-prdel="${i}" class="${lnk} hover:text-crit">删除</button></td></tr>`).join('');
+  drawPr();
+  $('prRows').onclick = e => { const b = e.target.closest('[data-prdel]'); if (!b) return; const p = prs.splice(b.dataset.prdel, 1)[0]; drawPr(); toast(`${p[3]}.logistics.example 和数据库已删除。`); };
+
+  // ---- 环境（.env） ----
+  const env0 = [
+    ['APP_NAME', 'LogisticsAPI'], ['APP_ENV', 'production'], ['APP_KEY', 'base64:Hc2Lq9Zt1Vx8Mn5Rb7Yp0sWk3dGfA6uJ4eQoTiXy2Lm=', 1],
+    ['APP_DEBUG', 'false'], ['APP_URL', 'https://logistics.example'], ['DB_CONNECTION', 'mysql'], ['DB_DATABASE', 'logistics'],
+    ['DB_USERNAME', 'logistics'], ['DB_PASSWORD', 'N7#qv2Lx!9sRk4Tz', 1], ['QUEUE_CONNECTION', 'redis'], ['CACHE_STORE', 'redis'],
+    ['REDIS_HOST', '/run/redis/logistics.sock'], ['REVERB_APP_KEY', 'lg_reverb_k8s2', 1], ['MAIL_FROM_ADDRESS', 'notify@logistics.example'], ['CARRIER_GATEWAY_TOKEN', 'cgw_live_51Hc8f0aT2mQ9vB7', 1],
+  ];
+  let env = env0.map(r => [...r]);
+  const inp = 'w-full h-8 px-2.5 rounded-md border border-line bg-surface focus:border-accent outline-none text-[13px]';
+  const drawEnv = (q = '') => {
+    $('envRows').innerHTML = env.map(([k, v, s], i) => k.toLowerCase().includes(q.toLowerCase()) ? `<tr>
+      <td class="pl-5 pr-3 py-2">${k ? k : `<input data-k="${i}" placeholder="NEW_KEY" class="${inp} uppercase">`}</td>
+      <td class="px-3 py-2"><div class="flex items-center gap-2"><input data-v="${i}" type="${s ? 'password' : 'text'}" value="${v.replace(/"/g, '&quot;')}" class="${inp} min-w-0">${s ? `<button type="button" data-show="${i}" aria-label="显示" class="text-muted hover:text-fg"><i data-lucide="eye" class="w-4 h-4"></i></button>` : ''}</div></td>
+      <td class="px-3 py-2 text-right font-sans"><button type="button" data-del="${i}" class="text-[13px] text-muted hover:text-crit">删除</button></td></tr>` : '').join('');
+    lucide.createIcons();
+  };
+  $('envRows').addEventListener('input', e => { const t = e.target; if (t.dataset.v) env[t.dataset.v][1] = t.value; if (t.dataset.k) env[t.dataset.k][3] = t.value.toUpperCase(); });
+  $('envRows').addEventListener('click', e => {
+    const s = e.target.closest('[data-show]'), d = e.target.closest('[data-del]');
+    if (s) { const f = $('envRows').querySelector(`[data-v="${s.dataset.show}"]`); f.type = f.type === 'password' ? 'text' : 'password'; }
+    if (d) { const k = env[d.dataset.del][0]; env.splice(d.dataset.del, 1); drawEnv($('envQ').value); toast(`${k || '变量'} 已移除（保存后生效）。`); }
+  });
+  $('envAdd').onclick = () => { env.push(['', '']); $('envQ').value = ''; drawEnv(); $('envRows').querySelector('tr:last-child input').focus(); };
+  $('envQ').oninput = e => drawEnv(e.target.value);
+  $('envReset').onclick = () => { env = env0.map(r => [...r]); drawEnv(); };
+  $('diffBtn').onclick = () => $('diffBox').hidden = !$('diffBox').hidden;
+  $('diffAdd').onclick = () => { env.push(['SENTRY_LARAVEL_DSN', '', 1], ['REVERB_SCALING_ENABLED', 'false']); drawEnv(); $('diffBox').hidden = true; toast('已添加 2 个变量；请填写值并保存。'); };
+  $('histBtn').onclick = () => info('.env 历史', `<ul class="divide-y divide-line text-[13px] -my-2">${[
+      ['今天 22:10', '张伟', 'CARRIER_GATEWAY_TOKEN 已更改'],
+      ['10月14日 21:58', '陈磊', 'REVERB_APP_KEY 已添加，BROADCAST_CONNECTION 已更改'],
+      ['10月2日 10:15', '张伟', 'MAIL_MAILER 已更改'],
+    ].map(([t, w, c], i) => `<li class="py-2.5 flex items-center gap-3"><div class="min-w-0"><p>${c}</p><p class="text-2xs text-muted">${t} · ${w}</p></div>${i ? `<button data-close data-toast=".env 已恢复到 ${t} 之前的状态。" data-undo="1" class="ml-auto ${lnk}">恢复到此版本</button>` : '<span class="ml-auto text-2xs text-muted">当前</span>'}</li>`).join('')}</ul><p class="mt-3 text-2xs text-muted">隐藏值在历史中也会保持遮罩。</p>`);
+  $('s-env').addEventListener('submit', e => { e.preventDefault(); env.forEach(r => { if (!r[0] && r[3]) r[0] = r[3]; }); env = env.filter(r => r[0]); drawEnv(); toast('.env 已保存，配置缓存已刷新。', true); });
+  drawEnv();
+
+  // ---- 命令 ----
+  const TOOLS = {
+    artisan: ['Artisan', 'php artisan', 'migrate:status', ['migrate:status', 'optimize:clear', 'schedule:list', 'route:list --path=v1']],
+    composer: ['Composer', 'composer', 'outdated --direct', ['outdated --direct', 'show laravel/framework', 'audit']],
+    node: ['Node.js', 'pnpm', 'run build', ['run build', 'outdated', 'audit']],
+    tinker: ['Tinker', '>>>', 'App\\Models\\Shipment::where(\'status\', \'delayed\')->count()', ['App\\Models\\Shipment::count()', 'config(\'queue.default\')']],
+  };
+  const OUT = {
+    'migrate:status': '  Migration name .............................................. Batch / Status\n  2026_09_02_101500_create_shipments_table ........................ [1] Ran\n  2026_10_14_183000_add_reverb_channel_to_shipments ............... [7] Ran\n  2026_10_18_201200_add_cache_index_to_tracking ................... [8] Ran',
+    'optimize:clear': '  INFO  Clearing cached bootstrap files.\n\n  config ............................................................ 2ms DONE\n  cache ............................................................. 9ms DONE\n  route ............................................................. 1ms DONE\n  view .............................................................. 4ms DONE',
+    'schedule:list': '  */5 * * * *  php artisan shipments:sync-carriers ...... Next Due: 3 minutes from now\n  0   2 * * *  php artisan reports:daily ................. Next Due: 2 hours from now\n  30  3 * * *  php artisan manifests:prune --days=90 ..... Next Due: 3 hours from now',
+    'outdated --direct': 'Color legend:\n! patch or minor release available\nlaravel/horizon   v5.36.0 ! v5.36.2  Dashboard and code-driven configuration for Laravel queues.\nsentry/sentry-laravel 4.13.0 ! 4.15.1 Laravel SDK for Sentry',
+    'audit': 'No security vulnerability advisories found.',
+    'run build': '> vite build\nvite v6.3.5 building for production...\n✓ 214 modules transformed.\npublic/build/assets/app-Bq3x.js  148.20 kB │ gzip: 48.11 kB\n✓ built in 3.12s',
+    "App\\Models\\Shipment::where('status', 'delayed')->count()": '= 47',
+    'App\\Models\\Shipment::count()': '= 1400412',
+    "config('queue.default')": '= "redis"',
+  };
+  let tool = 'artisan';
+  const saved = { artisan: ['migrate:status', 'optimize:clear'], composer: ['audit'], node: ['run build'], tinker: [] };
+  const drawTool = () => {
+    const [, pre, ph] = TOOLS[tool];
+    $('cmdTool').innerHTML = Object.entries(TOOLS).map(([k, [n]]) => `<button type="button" data-tool="${k}" class="h-7 px-3 rounded ${k === tool ? 'bg-accent-soft text-accent font-medium' : 'text-muted hover:text-fg'}">${n}</button>`).join('');
+    $('cmdPre').textContent = tool === 'node' ? $('pm').value : pre;
+    $('pm').hidden = tool !== 'node';
+    $('cmd').placeholder = ph;
+    $('saved').innerHTML = (saved[tool].length ? saved[tool] : TOOLS[tool][3].slice(0, 2)).map(c => `<button type="button" data-c="${c.replace(/"/g, '&quot;')}" class="h-7 px-2.5 rounded-md border border-line hover:bg-surface-2 font-mono text-[12px]">${c}</button>`).join('');
+    $('out').textContent = tool === 'tinker' ? 'Psy Shell v0.12.8 (PHP 8.5.1 — cli) by Justin Hileman\n应用：logistics.example (production)。写操作会影响真实数据库。\n' : '命令输出将在此实时显示。';
+  };
+  $('cmdTool').onclick = e => { const b = e.target.closest('[data-tool]'); if (b) { tool = b.dataset.tool; drawTool(); $('cmd').focus(); } };
+  $('pm').onchange = () => { $('cmdPre').textContent = $('pm').value; };
+  $('saved').onclick = e => { const b = e.target.closest('[data-c]'); if (b) { $('cmd').value = b.dataset.c; $('cmd').focus(); } };
+  $('saveCmd').onclick = () => { const c = $('cmd').value.trim(); if (!c) { toast('请先输入命令。'); return; } if (!saved[tool].includes(c)) saved[tool].push(c); drawTool(); $('cmd').value = c; toast('命令已保存。'); };
+  $('cmdForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const c = $('cmd').value.trim() || $('cmd').placeholder, o = $('out');
+    const res = (OUT[c] || (tool === 'tinker' ? '= null' : `  ${c} 已完成。`)).split('\n');
+    if (tool === 'tinker') { o.textContent += `>>> ${c}\n${res.join('\n')}\n`; o.scrollTop = o.scrollHeight; $('cmd').value = ''; return; }
+    stream(o, [`$ ${$('cmdPre').textContent} ${c}`, '', ...res]);
+  });
+  drawTool();
+
+  // ---- 队列 ----
+  const qs = [
+    ['default', 4, 12, 60, '1000 / 1 小时', 'ok', '运行中', false],
+    ['manifests', 2, 3, 300, '200 / 1 小时', 'ok', '运行中', false],
+    ['notifications', 2, 0, 30, '— / —', 'ok', '运行中', false],
+    ['reports', 1, 0, 900, '— / —', 'muted', '空闲，有任务时启动', true],
+  ];
+  const drawQ = () => $('qRows').innerHTML = qs.map(([n, w, p, to, mx, k, st, swe], i) => `<tr class="hover:bg-surface-2/60">
+    <td class="pl-5 pr-3 py-3 font-mono text-[13px]">${n}${swe ? '<div class="font-sans text-2xs text-muted">空闲后停止</div>' : ''}</td>
+    <td class="px-3 py-3"><div class="inline-flex items-center rounded-md border border-line"><button data-w="${i}" data-d="-1" class="w-7 h-7 grid place-items-center text-muted hover:text-fg" aria-label="减少">−</button><span class="w-7 text-center num">${w}</span><button data-w="${i}" data-d="1" class="w-7 h-7 grid place-items-center text-muted hover:text-fg" aria-label="增加">+</button></div></td>
+    <td class="px-3 py-3 num">${p}</td>
+    <td class="px-3 py-3 num text-muted">${to} 秒</td>
+    <td class="px-3 py-3 text-muted whitespace-nowrap">${mx}</td>
+    <td class="px-3 py-3">${badge(k, st)}</td>
+    <td class="px-3 py-3 text-right"><button data-qset="${i}" class="${lnk}">设置</button></td></tr>`).join('');
+  drawQ();
+  $('qRows').onclick = e => {
+    const b = e.target.closest('[data-w]'), s = e.target.closest('[data-qset]');
+    if (b) { const q = qs[b.dataset.w]; q[1] = Math.max(0, Math.min(16, q[1] + +b.dataset.d)); drawQ(); toast(`${q[0]} 队列正在以 ${q[1]} 个工作进程运行。`); }
+    if (s) { const q = qs[s.dataset.qset]; info(`${q[0]} 工作进程设置`, `<div class="grid grid-cols-[160px_1fr] gap-x-4 gap-y-3 items-center">${[['超时（秒）', q[3]], ['最大任务数', '1000'], ['最长时长（秒）', '3600'], ['重试次数', '3'], ['等待（秒）', '3']].map(([l, v]) => `<label class="text-muted">${l}</label><input value="${v}" class="h-9 w-32 px-3 rounded-md border border-line bg-surface num">`).join('')}<span></span><label class="flex items-center gap-2"><input type="checkbox" ${q[7] ? 'checked' : ''} class="w-4 h-4 accent-[rgb(var(--accent))]">队列空闲时停止</label></div>`, `<button data-close class="h-9 px-3.5 rounded-md border border-line hover:bg-surface-2 text-[13.5px]">取消</button><button data-close data-toast="${q[0]} 工作进程设置已保存，工作进程已重启。" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg text-[13.5px] font-medium">保存</button>`); }
+  };
+  let fails = [
+    ['SendInvoiceJob', '连接超时：invoice-gateway.internal', '23:12'],
+    ['GenerateManifestPdf', 'Allowed memory size of 268435456 bytes exhausted', '22:47'],
+    ['ImportShipments', "Duplicate entry '1400412' for key 'shipments_tracking_no_unique'", '21:05'],
+  ];
+  const failBody = () => fails.length ? `<table class="w-full text-[13px]"><tbody class="divide-y divide-line">${fails.map(([j, err, t], i) => `<tr><td class="py-2.5 pr-3"><span class="font-mono text-[12.5px]">${j}</span><div class="text-2xs text-muted truncate max-w-[300px]" title="${err.replace(/"/g, '&quot;')}">${err}</div></td><td class="py-2.5 px-2 text-muted num">${t}</td><td class="py-2.5 text-right whitespace-nowrap space-x-3"><button data-retry="${i}" class="${lnk}">重试</button><button data-fdel="${i}" class="${lnk} hover:text-crit">删除</button></td></tr>`).join('')}</tbody></table>` : '<p class="py-6 text-center text-muted">没有失败任务。</p>';
+  const openFails = () => info('失败任务', failBody(), `<button id="fFlush" class="h-9 px-3.5 rounded-md border border-line hover:bg-surface-2 text-[13.5px] mr-auto">全部清除</button>${closeBtn}<button id="fRetry" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg text-[13.5px] font-medium">全部重试</button>`);
+  const syncFails = () => { $('failN').textContent = fails.length; $('failN').hidden = !fails.length; if (!$('infoModal').hidden && $('imTitle').textContent === '失败任务') $('imBody').innerHTML = failBody(); };
+  $('failOpen').onclick = openFails;
+  $('infoModal').addEventListener('click', e => {
+    const r = e.target.closest('[data-retry]'), d = e.target.closest('[data-fdel]');
+    if (r) { const j = fails.splice(r.dataset.retry, 1)[0]; syncFails(); toast(`${j[0]} 已重新加入队列。`); }
+    if (d) { const j = fails.splice(d.dataset.fdel, 1)[0]; syncFails(); toast(`${j[0]} 已删除。`, true); }
+    if (e.target.closest('#fRetry')) { const n = fails.length; fails = []; syncFails(); toast(`${n} 个任务已重新加入队列（queue:retry all）。`); }
+    if (e.target.closest('#fFlush')) { const n = fails.length; fails = []; syncFails(); toast(`${n} 个失败任务已清除（queue:flush）。`, true); }
+  });
+
+  // ---- 计划任务 ----
+  const crons = [
+    ['shipments:sync-carriers', '每 5 分钟', '23:45', '6.2 秒', 'ok', '成功', 1],
+    ['reports:daily', '每天 02:00', '今天 02:00', '1 分 48 秒', 'ok', '成功', 1],
+    ['manifests:prune --days=90', '每天 03:30', '今天 03:30', '14 秒', 'ok', '成功', 1],
+    ['invoices:remind', '周一 09:00', '10月13日 09:00', '3 秒', 'warn', '退出码 1', 1],
+    ['carriers:refresh-tokens', '每小时', '22:00', '—', 'crit', '错过 23:00 运行', 1],
+    ['telescope:prune', '每天 04:00', '—', '—', 'muted', '关闭', 0],
+  ];
+  $('cronRows').innerHTML = crons.map(([c, z, l, d, k, st, on]) => `<tr class="hover:bg-surface-2/60">
+    <td class="pl-5 pr-3 py-3"><input type="checkbox" ${on ? 'checked' : ''} data-toast="${c} 已${on ? '关闭' : '开启'}。" aria-label="${c} 开启" class="w-4 h-4 accent-[rgb(var(--accent))]"></td>
+    <td class="px-3 py-3 font-mono text-[13px] whitespace-nowrap">${c}</td>
+    <td class="px-3 py-3 whitespace-nowrap">${z}</td>
+    <td class="px-3 py-3 whitespace-nowrap text-muted">${l}</td>
+    <td class="px-3 py-3 whitespace-nowrap num text-muted">${d}</td>
+    <td class="px-3 py-3">${badge(k, st)}</td>
+    <td class="px-3 py-3 text-right whitespace-nowrap space-x-3"><button data-cout="${c}" class="${lnk}">输出</button><button data-toast="${c} 已运行。" class="${lnk}">立即运行</button></td></tr>`).join('');
+  $('cronRows').addEventListener('click', e => { const b = e.target.closest('[data-cout]'); if (!b) return; const c = b.dataset.cout;
+    info(`${c} · 最近输出`, `<pre class="p-3 rounded-md bg-surface-2 border border-line font-mono text-[12px] whitespace-pre-wrap">${c === 'invoices:remind' ? '  ERROR  SMTP 服务器无响应：smtp.logistics.example:587\n  12 条提醒中已发送 0 条。' : '  INFO  ' + c + ' 已完成。\n  承运商：6 · 已更新运单：1,284'}</pre>`); });
+
+  // ---- 进程 ----
+  const procs = [
+    ['Horizon', '队列面板 · supervisor-1、supervisor-2', 'muted', '关闭', '开启', '开启后由 Horizon 管理队列工作进程。'],
+    ['Octane', '服务器：FrankenPHP · 4 个工作进程 · :8000', 'muted', '关闭', '启用', 'Nginx 反向代理配置会自动写入。'],
+    ['Reverb', 'WebSocket · wss://logistics.example/app · 1,240 个连接', 'ok', '运行中', '重启', 'Nginx WebSocket 代理自动配置。'],
+    ['Pulse', '指标显示在面板的概览区', 'ok', '已连接', '打开 Pulse 面板', ''],
+    ['Telescope', '仅在预览环境中', 'muted', '生产环境关闭', '', ''],
+  ];
+  const drawProc = () => $('procRows').innerHTML = procs.map(([n, d, k, st, act, note], i) => `<tr class="hover:bg-surface-2/60">
+    <td class="pl-5 pr-3 py-3 font-medium">${n}</td>
+    <td class="px-3 py-3 text-muted">${d}${note ? `<div class="text-2xs">${note}</div>` : ''}</td>
+    <td class="px-3 py-3">${badge(k, st)}</td>
+    <td class="px-3 py-3 text-right whitespace-nowrap">${act ? `<button data-proc="${i}" class="text-[13px] ${k === 'ok' ? 'text-muted hover:text-fg' : 'text-accent hover:underline'}">${act}</button>` : ''}</td></tr>`).join('');
+  drawProc();
+  $('procRows').onclick = e => {
+    const b = e.target.closest('[data-proc]'); if (!b) return; const p = procs[b.dataset.proc];
+    if (p[0] === 'Pulse') { toast('正在使用你的面板会话打开 Pulse 面板。'); return; }
+    if (p[2] === 'ok') { toast(`${p[0]} 已重启。`); return; }
+    p[2] = 'ok'; p[3] = '运行中'; p[4] = p[0] === 'Horizon' ? '打开 Horizon 面板' : '重启';
+    if (p[0] === 'Horizon') p[5] = '面板将使用你的会话打开；无需额外密码。';
+    drawProc(); toast(`${p[0]} 已作为 systemd 服务启动。`, true);
+  };
+
+  // ---- 日志 ----
+  const LV = { emergency: 0, alert: 1, critical: 2, error: 3, warning: 4, notice: 5, info: 6, debug: 7 };
+  const LK = { error: 'crit', critical: 'crit', warning: 'warn', info: 'info', debug: 'muted', notice: 'muted' };
+  let logs = [
+    ['23:47:12', 'error', 'Illuminate\\Http\\Client\\ConnectionException: cURL error 28: Connection timed out after 10001 ms (carrier-gateway.internal)', 'at vendor/laravel/framework/src/Illuminate/Http/Client/PendingRequest.php:1567\n#0 app/Services/Carrier/GatewayClient.php(84): PendingRequest->send()\n#1 app/Jobs/SyncCarrierStatus.php(41): GatewayClient->status()'],
+    ['23:45:03', 'info', 'shipments:sync-carriers 已完成：已更新 1,284 个运单', ''],
+    ['23:38:41', 'info', '部署 #148 已上线（8f3c2a1）', ''],
+    ['22:47:55', 'error', 'Allowed memory size of 268435456 bytes exhausted (tried to allocate 20480 bytes)', 'at app/Pdf/ManifestRenderer.php:212'],
+    ['22:31:09', 'warning', '慢查询（1,840 ms）：select * from shipments where carrier_id = ? and status in (...)', ''],
+    ['21:05:44', 'error', "SQLSTATE[23000]: Duplicate entry '1400412' for key 'shipments_tracking_no_unique'", 'at app/Jobs/ImportShipments.php:77'],
+    ['20:12:30', 'debug', 'Reverb：1,240 个活动连接', ''],
+  ];
+  const drawLog = () => {
+    const lv = $('logLvl').value, q = $('logQ').value.trim().toLowerCase();
+    const list = logs.filter(([, l, m]) => (!lv || LV[l] <= LV[lv]) && (!q || m.toLowerCase().includes(q)));
+    $('logRows').innerHTML = list.length ? list.map(([t, l, m, st]) => `<li class="px-5 py-2.5">
+      <details ${st ? '' : 'class="pointer-events-none"'}><summary class="flex items-start gap-3 list-none ${st ? 'cursor-pointer' : ''}"><span class="font-mono text-2xs text-muted pt-0.5 shrink-0">${t}</span><span class="shrink-0 w-[72px]">${badge(LK[l], l)}</span><span class="font-mono text-[12.5px] break-all">${m}</span></summary>
+      ${st ? `<pre class="mt-2 ml-[136px] p-2.5 rounded-md bg-surface-2 border border-line font-mono text-[12px] whitespace-pre-wrap text-muted">${st}</pre>` : ''}</details></li>`).join('') : '<li class="px-5 py-8 text-center text-muted">没有匹配的记录。</li>';
+  };
+  ['logLvl', 'logQ', 'logFile'].forEach(id => $(id).addEventListener('input', drawLog));
+  let tailT;
+  $('tail').onchange = e => {
+    clearInterval(tailT);
+    if (e.target.checked) tailT = setInterval(() => { const d = new Date(); logs.unshift([d.toTimeString().slice(0, 8), 'info', `GET /v1/shipments/HK${Math.floor(Math.random() * 9e6 + 1e6)} 200 ${Math.floor(Math.random() * 80 + 20)} ms`, '']); drawLog(); }, 1500);
+  };
+  drawLog();
+
+  // ---- 维护模式 ----
+  let down = false;
+  $('s-maint').addEventListener('submit', e => {
+    e.preventDefault(); down = !down;
+    $('mState').outerHTML = `<span id="mState" class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full ${down ? 'bg-warn-soft text-warn' : 'bg-ok-soft text-ok'}"><i class="w-1.5 h-1.5 rounded-full ${down ? 'bg-warn' : 'bg-ok'}"></i>${down ? '维护模式中' : '应用已开启'}</span>`;
+    $('liveBadge').outerHTML = `<span id="liveBadge" class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full ${down ? 'bg-warn-soft text-warn' : 'bg-ok-soft text-ok'}"><i class="w-1.5 h-1.5 rounded-full ${down ? 'bg-warn' : 'bg-ok'}"></i>${down ? '维护中' : '运行中'}</span>`;
+    $('mBtn').textContent = down ? '开启应用' : '进入维护模式';
+    $('mBtn').className = 'h-9 px-3.5 rounded-md text-[13.5px] font-medium ' + (down ? 'bg-accent text-accent-fg' : 'bg-warn text-white');
+    toast(down ? '维护模式已开启。跳过链接和允许的 IP 可查看应用。' : '应用已重新开启（artisan up）。', down);
+  });
+
+  // ---- 备份 ----
+  $('bakRows').innerHTML = [
+    ['今天 23:37', '部署 #148 之前', '数据库', '182 MB'],
+    ['今天 18:11', '部署 #147 之前', '数据库', '181 MB'],
+    ['今天 03:00', '每日', '代码、.env、storage、数据库', '1.4 GB'],
+    ['昨天 03:00', '每日', '代码、.env、storage、数据库', '1.4 GB'],
+    ['10月15日 14:20', '手动', '代码、.env、storage、数据库', '1.3 GB'],
+  ].map(([t, k, c, s]) => `<tr class="hover:bg-surface-2/60"><td class="pl-5 pr-3 py-3 whitespace-nowrap">${t}</td><td class="px-3 py-3 whitespace-nowrap">${k}</td><td class="px-3 py-3 text-muted">${c}</td><td class="px-3 py-3 text-right num whitespace-nowrap">${s}</td>
+    <td class="px-3 py-3 text-right whitespace-nowrap space-x-3"><button data-toast="正在下载备份。" class="${lnk}">下载</button><button data-bak="${t}|${c}" class="${lnk}">恢复</button></td></tr>`).join('');
+  $('bakRows').onclick = e => { const b = e.target.closest('[data-bak]'); if (!b) return; const [t, c] = b.dataset.bak.split('|');
+    info(`要恢复 ${t} 的备份吗？`, `<p class="text-muted">将恢复：${c}。会先备份当前状态，然后仅恢复本应用；客户的其他站点不受影响。</p>`, `<button data-close class="h-9 px-3.5 rounded-md border border-line hover:bg-surface-2 text-[13.5px]">取消</button><button data-close data-toast="恢复已开始。完成后你会收到通知。" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg text-[13.5px] font-medium">恢复</button>`); };
+
+  // ---- 访问 ----
+  $('accRows').innerHTML = [
+    ['张伟', 'zhangwei@example.net', '所有者', '全部权限，包括添加和删除成员'],
+    ['陈磊', 'chenlei@example.net', '开发者', '部署、命令、.env、队列、日志'],
+    ['李娜', 'lina@example.net', '只读', '可查看状态和日志；看不到隐藏值'],
+  ].map(([n, m, r, d], i) => `<tr><td class="pl-5 pr-3 py-3">${n}<div class="text-2xs text-muted">${m}</div></td>
+    <td class="px-3 py-3"><select ${i ? '' : 'disabled'} data-toast="${n} 的角色已更改。" class="h-8 px-2 rounded-md border border-line bg-surface text-[13px] disabled:opacity-60">${['所有者', '开发者', '只读'].map(o => `<option ${o === r ? 'selected' : ''}>${o}</option>`).join('')}</select></td>
+    <td class="px-3 py-3 text-muted">${d}</td></tr>`).join('');
+
+  // ---- 弹窗 ----
+  const bindClose = () => document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.fixed').hidden = true);
+  bindClose();
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.fixed.inset-0').forEach(m => m.hidden = true); });
+
+  const H = { ov: 's-ov', dep: 's-dep', prev: 's-prev', env: 's-env', cmd: 's-cmd', q: 's-q', cron: 's-cron', proc: 's-proc', log: 's-log', maint: 's-maint', bak: 's-bak', acc: 's-acc' };
+  show(H[location.hash.slice(1)] || 's-ov');
+</script>

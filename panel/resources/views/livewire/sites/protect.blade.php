@@ -1,0 +1,93 @@
+@php
+    $field = 'h-9 rounded-md border bg-surface px-3 text-[13.5px] outline-none focus:border-accent';
+    $btn = 'flex h-9 items-center gap-2 rounded-md border border-line bg-surface px-3.5 text-[13.5px] font-medium hover:bg-surface-2 disabled:opacity-40';
+    $primary = 'flex h-9 items-center gap-2 rounded-md bg-accent px-3.5 text-[13.5px] font-medium text-accent-fg hover:brightness-110 disabled:opacity-40';
+    $old = $editId ? collect($dirs->firstWhere('id', $editId)?->userNames() ?? []) : collect();
+@endphp
+<div class="space-y-6">
+    <div>
+        <x-site-header :site="$site" active="security" :tool="__('Password-protected folders')" />
+        <h1 class="mt-6 text-[18px] font-semibold tracking-tight">{{ __('Password-protected folders') }}</h1>
+        <p class="mt-1 max-w-3xl text-[13px] text-muted">{{ __('Before pages in these folders open, the browser asks for a username and password. For admin panels, test pages and sections not ready to go live.') }}</p>
+    </div>
+
+    <section class="min-w-0 rounded-xl border border-line bg-surface">
+        <div class="flex flex-wrap items-center gap-2 border-b border-line px-5 py-3">
+            <button type="button" wire:click="openCreate" class="{{ $primary }}"><x-icon name="folder-lock" />{{ __('Protect a folder') }}</button>
+        </div>
+        <div class="relative overflow-x-auto">
+            <table class="w-full text-[13.5px] sm:min-w-[560px]">
+                <thead>
+                    <tr class="border-b border-line text-left text-2xs tracking-[.06em] text-muted uppercase">
+                        <th class="py-2.5 pr-3 pl-5 font-medium">{{ __('Folder') }}</th>
+                        <th class="px-3 py-2.5 font-medium">{{ __('Users') }}</th>
+                        <th class="py-2.5 pr-5 pl-3"></th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                    @forelse ($dirs as $d)
+                        <tr wire:key="dir-{{ $d->id }}" class="hover:bg-surface-2/60">
+                            <td class="py-3 pr-3 pl-5">
+                                <a href="{{ ($site->hasHttps() ? 'https://' : 'http://').$site->domain.$d->path }}" target="_blank" rel="noopener" class="font-mono text-[13px] font-medium hover:text-accent">{{ $d->path }}</a>
+                                @if ($d->realm)
+                                    <span class="mt-0.5 block text-[12.5px] text-muted">{{ $d->realm }}</span>
+                                @endif
+                            </td>
+                            <td class="px-3 py-3 font-mono text-[13px]">{{ implode(', ', array_slice($d->userNames(), 0, 4)) }}{{ count($d->userNames()) > 4 ? ' +'.(count($d->userNames()) - 4) : '' }}</td>
+                            <td class="py-3 pr-5 pl-3 text-right whitespace-nowrap">
+                                <button type="button" wire:click="openEdit({{ $d->id }})" class="text-[13px] text-accent hover:underline">{{ __('Edit') }}</button>
+                                <button type="button" wire:click="delete({{ $d->id }})" class="ml-3 text-[13px] text-crit hover:underline">{{ __('Remove protection') }}</button>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="3" class="px-5 py-12 text-center">
+                                <p class="font-medium">{{ __('No protected folders') }}</p>
+                                <p class="mt-1 text-[13px] text-muted"><x-t text="For example, let only people who know the password open the :part folder."><x-slot:part><span class="font-mono">{{ __('/admin/') }}</span></x-slot:part></x-t></p>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        <p class="border-t border-line px-5 py-3 text-2xs text-muted">{{ __('Passwords are kept only in hashed form. Let\'s Encrypt validation is not affected by protected folders. The site runs with :site; the protection is applied in Nginx.', ['site' => $site->stackLabel()]) }}</p>
+    </section>
+
+    <x-modal title="{{ $editId ? __('Edit protected folder') : __('Protect a folder') }}" show="editing">
+        <form wire:submit="save">
+            <h2 class="flex h-12 items-center border-b border-line px-5 text-[14.5px] font-semibold">{{ $editId ? __('Edit protected folder') : __('Protect a folder') }}</h2>
+            <div class="grid items-start gap-x-4 gap-y-3 p-5 text-[13.5px] sm:grid-cols-[6rem_minmax(0,1fr)]">
+                <label for="p-path" class="sm:pt-2">{{ __('Folder') }}</label>
+                <div>
+                    <div class="flex overflow-hidden rounded-md border focus-within:border-accent {{ $errors->has('path') ? 'border-crit' : 'border-line' }}">
+                        <span class="grid max-w-[55%] place-items-center truncate border-r border-line bg-surface-2 px-3 font-mono text-[12.5px] text-muted">{{ $site->domain }}</span>
+                        <input id="p-path" wire:model="path" placeholder="{{ __('/admin/') }}" spellcheck="false" autocomplete="off" class="h-9 min-w-0 flex-1 bg-surface px-3 font-mono text-[13px] outline-none">
+                    </div>
+                    @error('path') <p class="mt-1.5 text-[13px] text-crit">{{ $message }}</p> @enderror
+                </div>
+                <label for="p-realm" class="sm:pt-2">{{ __('Title') }}</label>
+                <div>
+                    <input id="p-realm" wire:model="realm" maxlength="60" placeholder="{{ __('optional, for example Admin') }}" class="{{ $field }} w-full {{ $errors->has('realm') ? 'border-crit' : 'border-line' }}">
+                    @error('realm') <p class="mt-1.5 text-[13px] text-crit">{{ $message }}</p> @enderror
+                </div>
+                <span class="sm:pt-2">{{ __('Users') }}</span>
+                <div class="space-y-2">
+                    @foreach ($logins as $i => $l)
+                        <div wire:key="login-{{ $i }}" class="flex gap-2">
+                            <input wire:model="logins.{{ $i }}.name" placeholder="{{ __('username') }}" autocomplete="off" spellcheck="false" aria-label="{{ __('Username') }}" class="{{ $field }} border-line min-w-0 flex-1 font-mono text-[13px]">
+                            <input type="password" wire:model="logins.{{ $i }}.password" autocomplete="new-password" aria-label="{{ __('Password') }}"
+                                   placeholder="{{ $old->contains($l['name']) ? __('keep unchanged') : __('password') }}" class="{{ $field }} border-line min-w-0 flex-1 text-[13px]">
+                            <button type="button" wire:click="removeLogin({{ $i }})" @disabled(count($logins) === 1) class="grid size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-30" aria-label="{{ __('Remove user') }}"><x-icon name="x" /></button>
+                        </div>
+                    @endforeach
+                    @error('logins') <p class="text-[13px] text-crit">{{ $message }}</p> @enderror
+                    <button type="button" wire:click="addLogin" class="text-[13px] text-accent hover:underline">{{ __('Add user') }}</button>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 border-t border-line px-5 py-3">
+                <button type="button" wire:click="$set('editing', false)" class="{{ $btn }}">{{ __('Cancel') }}</button>
+                <button type="submit" class="{{ $primary }}">{{ __('Save') }}</button>
+            </div>
+        </form>
+    </x-modal>
+</div>

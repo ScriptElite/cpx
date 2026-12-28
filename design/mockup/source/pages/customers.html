@@ -1,0 +1,197 @@
+      <!-- 标题 -->
+      <div>
+        <h1 class="text-[22px] font-semibold tracking-tight">客户与套餐</h1>
+        <p class="mt-1 text-[13px] text-muted">管理客户账户与托管套餐。</p>
+      </div>
+
+      <section class="rounded-xl border border-line bg-surface min-w-0">
+        <div class="px-5 flex gap-5 border-b border-line text-[13.5px] overflow-x-auto scroll-thin" role="tablist">
+          <button role="tab" data-tab="t-cus" class="tab h-12 border-b-2 -mb-px whitespace-nowrap">客户</button>
+          <button role="tab" data-tab="t-pkg" class="tab h-12 border-b-2 -mb-px whitespace-nowrap">套餐</button>
+        </div>
+
+        <!-- 客户 -->
+        <div id="t-cus" class="panel">
+          <div class="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-line">
+            <button id="newCus" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i>添加客户</button>
+            <button id="susSel" disabled class="h-9 px-3.5 rounded-md border border-line bg-surface hover:bg-surface-2 text-[13.5px] disabled:opacity-40 disabled:cursor-not-allowed">暂停</button>
+            <label class="ml-auto relative w-full sm:w-64">
+              <span class="sr-only">搜索客户</span>
+              <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="q" type="search" placeholder="搜索" class="w-full h-9 pl-9 pr-3 rounded-md bg-surface-2 border border-transparent focus:border-accent focus:bg-surface outline-none text-[13.5px]">
+            </label>
+          </div>
+          <div class="relative overflow-x-auto scroll-thin">
+            <table class="w-full text-[13.5px] min-w-[760px]">
+              <thead>
+                <tr class="text-left text-2xs uppercase tracking-[.06em] text-muted border-b border-line">
+                  <th class="w-10 pl-5 py-2.5"><input id="all" type="checkbox" aria-label="全选" class="w-4 h-4 accent-[rgb(var(--accent))]"></th>
+                  <th class="font-medium px-3 py-2.5">客户</th>
+                  <th class="font-medium px-3 py-2.5">套餐</th>
+                  <th class="font-medium px-3 py-2.5 text-right">网站</th>
+                  <th class="font-medium px-3 py-2.5 text-right">磁盘</th>
+                  <th class="font-medium px-3 py-2.5">状态</th>
+                  <th class="px-3"></th>
+                </tr>
+              </thead>
+              <tbody id="rows" class="divide-y divide-line"></tbody>
+            </table>
+          </div>
+          <p class="px-5 py-3 border-t border-line text-2xs text-muted num" id="count"></p>
+        </div>
+
+        <!-- 套餐 -->
+        <div id="t-pkg" class="panel" hidden>
+          <div class="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-line">
+            <button id="newPkg" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i>添加套餐</button>
+          </div>
+          <div class="relative overflow-x-auto scroll-thin">
+            <table class="w-full text-[13.5px] min-w-[720px]">
+              <thead><tr class="text-left text-2xs uppercase tracking-[.06em] text-muted border-b border-line">
+                <th class="font-medium px-5 py-2.5">套餐</th><th class="font-medium px-3 py-2.5 text-right">网站</th><th class="font-medium px-3 py-2.5 text-right">磁盘</th><th class="font-medium px-3 py-2.5 text-right">流量</th><th class="font-medium px-3 py-2.5 text-right">邮箱</th><th class="font-medium px-3 py-2.5 text-right">数据库</th><th class="px-3"></th>
+              </tr></thead>
+              <tbody id="pkgRows" class="divide-y divide-line num"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 添加客户 -->
+      <div id="cusModal" hidden class="fixed inset-0 z-50 bg-black/40 grid place-items-center p-4">
+        <form id="cusForm" class="w-full max-w-lg rounded-xl border border-line bg-surface shadow-xl" role="dialog" aria-modal="true" aria-labelledby="cusTitle">
+          <h2 id="cusTitle" class="px-5 h-12 flex items-center border-b border-line text-[14.5px] font-semibold">添加客户</h2>
+          <div class="p-5 space-y-4 text-[13.5px]">
+            <div><label for="c1" class="block mb-1.5">公司名称</label><input id="c1" required class="w-full h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none"></div>
+            <div><label for="c2" class="block mb-1.5">负责人</label><input id="c2" required class="w-full h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none"></div>
+            <div><label for="c3" class="block mb-1.5">电子邮箱</label><input id="c3" type="email" required class="w-full h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none font-mono text-[13px]"><p class="mt-1 text-2xs text-muted">面板登录信息将发送到此邮箱。</p></div>
+            <div><label for="c4" class="block mb-1.5">套餐</label><select id="c4" class="pkgSel w-full h-9 px-2.5 rounded-md border border-line bg-surface"></select></div>
+          </div>
+          <div class="px-5 py-3 border-t border-line flex justify-end gap-2">
+            <button type="button" data-close class="h-9 px-3.5 rounded-md border border-line hover:bg-surface-2 text-[13.5px]">取消</button>
+            <button type="submit" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium">添加客户</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 添加 / 编辑套餐 -->
+      <div id="pkgModal" hidden class="fixed inset-0 z-50 bg-black/40 grid place-items-center p-4">
+        <form id="pkgForm" class="w-full max-w-lg rounded-xl border border-line bg-surface shadow-xl" role="dialog" aria-modal="true" aria-labelledby="pkgTitle">
+          <h2 id="pkgTitle" class="px-5 h-12 flex items-center border-b border-line text-[14.5px] font-semibold">添加套餐</h2>
+          <div class="p-5 space-y-4 text-[13.5px]">
+            <div><label for="p0" class="block mb-1.5">套餐名称</label><input id="p0" required class="w-full h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none"></div>
+            <div class="grid grid-cols-2 gap-4">
+              <div><label for="p1" class="block mb-1.5">网站</label><input id="p1" inputmode="numeric" class="w-full h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none num"></div>
+              <div><label for="p2" class="block mb-1.5">磁盘 (GB)</label><input id="p2" inputmode="numeric" class="w-full h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none num"></div>
+              <div><label for="p3" class="block mb-1.5">流量 (GB/月)</label><input id="p3" inputmode="numeric" class="w-full h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none num"></div>
+              <div><label for="p4" class="block mb-1.5">邮箱</label><input id="p4" inputmode="numeric" class="w-full h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none num"></div>
+              <div><label for="p5" class="block mb-1.5">数据库</label><input id="p5" inputmode="numeric" class="w-full h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none num"></div>
+            </div>
+            <p class="text-2xs text-muted">留空的字段视为不限制。</p>
+          </div>
+          <div class="px-5 py-3 border-t border-line flex justify-end gap-2">
+            <button type="button" data-close class="h-9 px-3.5 rounded-md border border-line hover:bg-surface-2 text-[13.5px]">取消</button>
+            <button type="submit" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium">保存套餐</button>
+          </div>
+        </form>
+      </div>
+
+<script>
+  const pkgs = [
+    ['入门版', 1, 5, 100, 5, 2],
+    ['专业版', 5, 20, 500, 25, 10],
+    ['Laravel 专业版', 10, 50, 1000, 25, 20],
+    ['企业版', '', 100, 2000, '', ''],
+  ];
+  const cus = [
+    ['商城在线', '李娜', '专业版', 2, 18.2, 'ok'],
+    ['快捷物流', '李娜', 'Laravel 专业版', 3, 21.6, 'ok'],
+    ['阿特拉斯出版', '李娜', '企业版', 4, 46.3, 'ok'],
+    ['咖啡工坊', '李娜', '专业版', 2, 6.8, 'ok'],
+    ['蓝色诊所', '李娜', '入门版', 1, 1.9, 'ok'],
+  ];
+  const gb = n => n === '' ? '不限' : n.toLocaleString('zh-CN', { maximumFractionDigits: 1 });
+  const lim = n => n === '' ? '不限' : n.toLocaleString('zh-CN');
+  const badge = s => s === 'sus'
+    ? '<span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full bg-warn-soft text-warn"><i class="w-1.5 h-1.5 rounded-full bg-warn"></i>已暂停</span>'
+    : '<span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full bg-ok-soft text-ok"><i class="w-1.5 h-1.5 rounded-full bg-ok"></i>正常</span>';
+
+  const rows = document.getElementById('rows');
+  const draw = (q = '') => {
+    q = q.toLocaleLowerCase();
+    const list = cus.map((c, i) => [c, i]).filter(([c]) => (c[0] + ' ' + c[1]).toLocaleLowerCase().includes(q));
+    rows.innerHTML = list.map(([[firm, who, pkg, sites, disk, st], i]) => {
+      const quota = (pkgs.find(p => p[0] === pkg) || [])[2] || '';
+      const warn = quota && disk / quota > .85;
+      return `<tr class="hover:bg-surface-2/60">
+        <td class="pl-5 py-3"><input type="checkbox" data-i="${i}" class="sel w-4 h-4 accent-[rgb(var(--accent))]" aria-label="选择 ${firm}"></td>
+        <td class="px-3 py-3"><a href="#" class="font-medium hover:text-accent">${firm}</a><span class="block text-2xs text-muted">${who}</span></td>
+        <td class="px-3 py-3">${pkg}</td>
+        <td class="px-3 py-3 text-right num">${sites}</td>
+        <td class="px-3 py-3 text-right num whitespace-nowrap ${warn ? 'text-warn' : ''}">${gb(disk)} / ${quota ? gb(quota) + ' GB' : '不限'}</td>
+        <td class="px-3 py-3">${badge(st)}</td>
+        <td class="px-3 py-3 text-right"><button data-toast="正在登录 ${firm} 面板。" class="text-[13px] text-accent hover:underline whitespace-nowrap">登录</button></td>
+      </tr>`;
+    }).join('');
+    const susp = cus.filter(c => c[5] === 'sus').length;
+    document.getElementById('count').textContent = `${list.length} 个客户 · ${cus.length - susp} 正常，${susp} 已暂停`;
+    sync();
+  };
+  const susSel = document.getElementById('susSel'), all = document.getElementById('all');
+  const sync = () => { const n = rows.querySelectorAll('.sel:checked').length; susSel.disabled = !n; susSel.textContent = n ? `暂停 (${n})` : '暂停'; all.checked = false; all.checked = n && n === rows.querySelectorAll('.sel').length; };
+  rows.addEventListener('change', sync);
+  all.onchange = () => { const v = all.checked; rows.querySelectorAll('.sel').forEach(c => c.checked = v); sync(); };
+  susSel.onclick = () => {
+    const sel = [...rows.querySelectorAll('.sel:checked')].map(c => +c.dataset.i);
+    sel.forEach(i => cus[i][5] = 'sus'); draw(document.getElementById('q').value);
+    toast(`已暂停 ${sel.length} 个客户。`, true);
+  };
+  document.getElementById('q').oninput = e => draw(e.target.value);
+
+  const pkgRows = document.getElementById('pkgRows');
+  const drawPkg = () => {
+    pkgRows.innerHTML = pkgs.map(([n, s, d, t, m, db], i) => `<tr class="hover:bg-surface-2/60">
+      <td class="px-5 py-3 font-medium">${n}</td><td class="px-3 py-3 text-right">${lim(s)}</td><td class="px-3 py-3 text-right">${d === '' ? '不限' : gb(d) + ' GB'}</td><td class="px-3 py-3 text-right">${t === '' ? '不限' : lim(t) + ' GB'}</td><td class="px-3 py-3 text-right">${lim(m)}</td><td class="px-3 py-3 text-right">${lim(db)}</td>
+      <td class="px-3 py-3 text-right"><button data-edit="${i}" class="text-[13px] text-accent hover:underline">编辑</button></td></tr>`).join('');
+    document.querySelectorAll('.pkgSel').forEach(s => s.innerHTML = pkgs.map(p => `<option>${p[0]}</option>`).join(''));
+  };
+  drawPkg(); draw();
+
+  // 标签页
+  const tabs = document.querySelectorAll('.tab');
+  const setTab = id => {
+    tabs.forEach(t => {
+      const on = t.dataset.tab === id;
+      t.setAttribute('aria-selected', on);
+      t.className = 'tab h-12 border-b-2 -mb-px whitespace-nowrap ' + (on ? 'border-accent font-medium text-fg' : 'border-transparent text-muted hover:text-fg');
+    });
+    document.querySelectorAll('.panel').forEach(p => p.hidden = p.id !== id);
+  };
+  tabs.forEach(t => t.onclick = () => setTab(t.dataset.tab));
+  setTab('t-cus');
+
+  // 对话框
+  const cm = document.getElementById('cusModal'), pm = document.getElementById('pkgModal');
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { cm.hidden = pm.hidden = true; });
+  document.getElementById('newCus').onclick = () => { cm.hidden = false; document.getElementById('c1').focus(); };
+  document.getElementById('cusForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = id => document.getElementById(id).value.trim();
+    cus.push([v('c1'), v('c2'), v('c4'), 0, 0, 'ok']); draw(); cm.hidden = true;
+    toast(`已添加 ${v('c1')}。登录信息已发送至 ${v('c3')}。`); e.target.reset();
+  });
+  let editing = -1;
+  const openPkg = i => {
+    editing = i; const p = pkgs[i] || ['', '', '', '', '', ''];
+    document.getElementById('pkgTitle').textContent = i < 0 ? '添加套餐' : `编辑套餐 ${p[0]}`;
+    p.forEach((x, k) => document.getElementById('p' + k).value = x);
+    pm.hidden = false; document.getElementById('p0').focus();
+  };
+  document.getElementById('newPkg').onclick = () => openPkg(-1);
+  pkgRows.addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if (b) openPkg(+b.dataset.edit); });
+  document.getElementById('pkgForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const p = [0, 1, 2, 3, 4, 5].map(k => { const x = document.getElementById('p' + k).value.trim(); return k && x ? +x : x; });
+    if (editing < 0) pkgs.push(p); else pkgs[editing] = p;
+    drawPkg(); draw(); pm.hidden = true; toast(`${p[0]} 套餐已保存。`);
+  });
+</script>

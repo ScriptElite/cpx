@@ -1,0 +1,157 @@
+      <!-- 标题 -->
+      <div class="flex flex-wrap items-end gap-4 justify-between">
+        <div>
+          <h1 class="text-[22px] font-semibold tracking-tight">设置</h1>
+          <p class="mt-1 text-[13px] text-muted">管理面板、服务器、通知与访问设置。</p>
+        </div>
+        <a href="updates.html" class="h-9 px-3.5 rounded-md border border-line bg-surface hover:bg-surface-2 text-[13.5px] font-medium flex items-center gap-2"><i data-lucide="refresh-cw" class="w-4 h-4"></i>更新</a>
+      </div>
+
+      <section class="rounded-xl border border-line bg-surface min-w-0 grid grid-cols-1 md:grid-cols-[200px_1fr]">
+        <nav id="sub" class="flex md:flex-col gap-0.5 p-2 border-b md:border-b-0 md:border-r border-line text-[13.5px] overflow-x-auto scroll-thin" aria-label="设置分区">
+          <button data-sec="s-gen" class="sub">常规</button>
+          <button data-sec="s-srv" class="sub">服务器</button>
+          <button data-sec="s-ai" class="sub">Cpx AI</button>
+          <button data-sec="s-not" class="sub">通知</button>
+          <button data-sec="s-adm" class="sub">管理员</button>
+          <button data-sec="s-api" class="sub">API 密钥</button>
+        </nav>
+
+        <div class="min-w-0">
+          <!-- 常规 -->
+          <form id="s-gen" class="sec px-5 py-5 max-w-3xl">
+            <h2 class="text-[14.5px] font-semibold">常规</h2>
+            <div class="mt-2 divide-y divide-line">
+              <div class="row"><label for="g1">面板名称</label><input id="g1" value="Cpx · srv-sh-01" class="inp sm:w-80"></div>
+              <div class="row"><label for="g2">面板地址</label><input id="g2" value="panel.example.net:8443" class="inp sm:w-80 font-mono text-[13px]"></div>
+              <div class="row"><label for="g3">语言</label><select id="g3" class="inp sm:w-64"><option>简体中文</option><option>English</option></select></div>
+              <div class="row"><label for="g4">时区</label><select id="g4" class="inp sm:w-64"><option>Asia/Shanghai (UTC+8)</option><option>UTC</option></select></div>
+              <div class="row"><span>会话时长</span><div class="flex items-center gap-2"><input value="60" inputmode="numeric" aria-label="会话时长" class="inp w-24 num"><span class="text-[13px] text-muted">分钟无操作后退出</span></div></div>
+            </div>
+            <div class="foot"></div>
+          </form>
+
+          <!-- 服务器 -->
+          <form id="s-srv" class="sec px-5 py-5 max-w-3xl" hidden>
+            <h2 class="text-[14.5px] font-semibold">服务器</h2>
+            <div class="mt-2 divide-y divide-line">
+              <div class="row"><label for="v1">服务器名称</label><input id="v1" value="srv-sh-01" class="inp sm:w-64 font-mono text-[13px]"></div>
+              <div class="row"><span>IP 地址</span><div class="font-mono text-[13px]">203.0.113.21<span class="block text-muted">2001:db8:4:2a::21</span></div></div>
+              <div class="row"><label for="v2">名称服务器</label><input id="v2" value="ns1.example.net, ns2.example.net" class="inp sm:w-80 font-mono text-[13px]"></div>
+              <div class="row"><label for="v3">默认 PHP 版本</label><select id="v3" class="inp sm:w-40"><option>8.3</option><option>8.4</option><option>8.5</option></select></div>
+              <div class="row"><span>操作系统</span><span class="text-[13.5px]">Ubuntu 24.04.1 LTS · 8 核 · 32 GB</span></div>
+            </div>
+            <div class="foot"></div>
+          </form>
+
+          <!-- Cpx AI -->
+          <form id="s-ai" class="sec px-5 py-5 max-w-3xl" hidden>
+            <h2 class="text-[14.5px] font-semibold">Cpx AI</h2>
+            <div class="mt-2 divide-y divide-line">
+              <div class="row"><span>状态</span><label class="flex items-center gap-2.5 text-[13.5px]"><input type="checkbox" checked class="w-4 h-4 accent-[rgb(var(--accent))]">已启用</label></div>
+              <div class="row"><span>提供方</span><input value="Claude (Anthropic)" readonly aria-label="提供方" class="w-full sm:w-64 h-9 px-3 rounded-md border border-line bg-surface-2 text-muted outline-none text-[13.5px]"></div>
+              <div class="row items-start"><label for="a1" class="sm:pt-2">API 密钥</label>
+                <div>
+                  <div class="flex flex-wrap gap-2"><input id="a1" value="sk-ant-••••••••••••••••7Qx2" readonly class="inp flex-1 min-w-0 sm:w-72 sm:flex-none font-mono text-[13px]"><button type="button" id="test" class="h-9 px-3 rounded-md border border-line hover:bg-surface-2 text-[13px]">测试连接</button></div>
+                  <p id="testOut" class="mt-1.5 text-2xs text-muted">上次测试：今天 09:12，成功。</p>
+                </div>
+              </div>
+              <div class="row"><label for="a2">每月预算</label><div class="flex items-center gap-2"><input id="a2" value="50" inputmode="numeric" class="inp w-24 num"><span class="text-[13px] text-muted">USD · 本月已消费 18.40 USD</span></div></div>
+              <div class="row"><span>权限</span><p class="text-[13.5px]">AI 可无需确认执行的操作，在 <a href="security.html" class="text-accent hover:underline">安全 &gt; 设置</a> 中配置。</p></div>
+            </div>
+            <div class="foot"></div>
+          </form>
+
+          <!-- 通知 -->
+          <form id="s-not" class="sec px-5 py-5 max-w-3xl" hidden>
+            <h2 class="text-[14.5px] font-semibold">通知</h2>
+            <div class="mt-2 divide-y divide-line">
+              <div class="row"><label for="n1">通知邮箱</label><input id="n1" value="zhangwei@example.net" class="inp sm:w-80 font-mono text-[13px]"></div>
+              <div class="row items-start"><span>发送时机</span>
+                <div class="space-y-2 text-[13.5px]">
+                  <label class="flex items-center gap-2.5"><input type="checkbox" checked class="w-4 h-4 accent-[rgb(var(--accent))]">站点无法访问时</label>
+                  <label class="flex items-center gap-2.5"><input type="checkbox" checked class="w-4 h-4 accent-[rgb(var(--accent))]">SSL 证书剩余不足 14 天时</label>
+                  <label class="flex items-center gap-2.5"><input type="checkbox" checked class="w-4 h-4 accent-[rgb(var(--accent))]">备份失败时</label>
+                  <label class="flex items-center gap-2.5"><input type="checkbox" class="w-4 h-4 accent-[rgb(var(--accent))]">磁盘使用率超过 90% 时</label>
+                </div>
+              </div>
+              <div class="row"><label for="n2">Telegram</label><input id="n2" placeholder="Bot 令牌（可选）" class="inp sm:w-80 font-mono text-[13px]"></div>
+              <div class="row"><label for="n3">Webhook 地址</label><input id="n3" placeholder="https://" class="inp sm:w-80 font-mono text-[13px]"></div>
+            </div>
+            <div class="foot"></div>
+          </form>
+
+          <!-- 管理员 -->
+          <div id="s-adm" class="sec" hidden>
+            <div class="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-line">
+              <h2 class="text-[14.5px] font-semibold mr-auto">管理员</h2>
+              <button type="button" data-toast="已打开管理员邀请表单。" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i>添加管理员</button>
+            </div>
+            <div class="relative overflow-x-auto scroll-thin">
+              <table class="w-full text-[13.5px] min-w-[560px]">
+                <thead><tr class="text-left text-2xs uppercase tracking-[.06em] text-muted border-b border-line"><th class="font-medium px-5 py-2.5">姓名</th><th class="font-medium px-3 py-2.5">角色</th><th class="font-medium px-3 py-2.5">两步验证</th><th class="font-medium px-3 py-2.5">上次登录</th><th class="px-3"></th></tr></thead>
+                <tbody class="divide-y divide-line">
+                  <tr><td class="px-5 py-3">张伟<span class="block text-2xs text-muted font-mono">zhangwei@example.net</span></td><td class="px-3 py-3">全管理员</td><td class="px-3 py-3 text-ok">已启用</td><td class="px-3 py-3 num text-muted">今天 23:40</td><td class="px-3 py-3 text-right text-2xs text-muted">您</td></tr>
+                  <tr><td class="px-5 py-3">王芳<span class="block text-2xs text-muted font-mono">wangfang@example.net</span></td><td class="px-3 py-3">支持</td><td class="px-3 py-3 text-ok">已启用</td><td class="px-3 py-3 num text-muted">昨天 17:05</td><td class="px-3 py-3 text-right"><button data-toast="王芳 已移除。" data-undo="1" class="text-[13px] text-muted hover:text-crit">移除</button></td></tr>
+                  <tr><td class="px-5 py-3">陈静<span class="block text-2xs text-muted font-mono">chenjing@example.net</span></td><td class="px-3 py-3">只读</td><td class="px-3 py-3 text-warn">已关闭</td><td class="px-3 py-3 num text-muted">10 月 12 日 10:22</td><td class="px-3 py-3 text-right"><button data-toast="陈静 已移除。" data-undo="1" class="text-[13px] text-muted hover:text-crit">移除</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- API 密钥 -->
+          <div id="s-api" class="sec" hidden>
+            <div class="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-line">
+              <h2 class="text-[14.5px] font-semibold mr-auto">API 密钥</h2>
+              <button type="button" id="newKey" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i>创建密钥</button>
+            </div>
+            <div class="relative overflow-x-auto scroll-thin">
+              <table class="w-full text-[13.5px] min-w-[560px]">
+                <thead><tr class="text-left text-2xs uppercase tracking-[.06em] text-muted border-b border-line"><th class="font-medium px-5 py-2.5">名称</th><th class="font-medium px-3 py-2.5">密钥</th><th class="font-medium px-3 py-2.5">权限</th><th class="font-medium px-3 py-2.5">上次使用</th><th class="px-3"></th></tr></thead>
+                <tbody id="keys" class="divide-y divide-line">
+                  <tr><td class="px-5 py-3">WHMCS 集成</td><td class="px-3 py-3 font-mono text-[13px]">sfx_live_••••a91c</td><td class="px-3 py-3">客户与套餐</td><td class="px-3 py-3 num text-muted">今天 22:58</td><td class="px-3 py-3 text-right"><button data-toast="密钥已撤销。" class="text-[13px] text-muted hover:text-crit">撤销</button></td></tr>
+                  <tr><td class="px-5 py-3">GitHub Actions 部署</td><td class="px-3 py-3 font-mono text-[13px]">sfx_live_••••4e07</td><td class="px-3 py-3">部署</td><td class="px-3 py-3 num text-muted">今天 18:31</td><td class="px-3 py-3 text-right"><button data-toast="密钥已撤销。" class="text-[13px] text-muted hover:text-crit">撤销</button></td></tr>
+                  <tr><td class="px-5 py-3">监控脚本</td><td class="px-3 py-3 font-mono text-[13px]">sfx_live_••••b3d2</td><td class="px-3 py-3">只读</td><td class="px-3 py-3 num text-muted">10 月 3 日 04:00</td><td class="px-3 py-3 text-right"><button data-toast="密钥已撤销。" class="text-[13px] text-muted hover:text-crit">撤销</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+<script>
+  // 公共类（用于精简页面）
+  document.querySelectorAll('.row').forEach(r => { r.className += ' grid sm:grid-cols-[220px_1fr] gap-2 sm:gap-6 py-3.5 items-center'; const l = r.firstElementChild; l.classList.add('text-[13.5px]'); });
+  document.querySelectorAll('.row.items-start').forEach(r => r.classList.remove('items-center'));
+  document.querySelectorAll('.inp').forEach(i => i.className += (/(^|\s)w-\d/.test(i.className) ? '' : ' w-full') + ' h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none text-[13.5px]');
+  document.querySelectorAll('.foot').forEach(f => {
+    f.className = 'mt-5 flex gap-2';
+    f.innerHTML = '<button type="submit" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium">保存</button><button type="reset" class="h-9 px-3.5 rounded-md border border-line hover:bg-surface-2 text-[13.5px]">取消</button>';
+  });
+  document.querySelectorAll('form.sec').forEach(f => f.addEventListener('submit', e => { e.preventDefault(); toast(f.querySelector('h2').textContent + ' 设置已保存。'); }));
+
+  // 子菜单
+  const subs = document.querySelectorAll('.sub');
+  const show = id => {
+    subs.forEach(b => {
+      const on = b.dataset.sec === id;
+      b.setAttribute('aria-current', on ? 'page' : 'false');
+      b.className = 'sub text-left h-9 px-3 rounded-md whitespace-nowrap ' + (on ? 'bg-accent-soft text-accent font-medium' : 'text-muted hover:bg-surface-2 hover:text-fg');
+    });
+    document.querySelectorAll('.sec').forEach(s => s.hidden = s.id !== id);
+  };
+  subs.forEach(b => b.onclick = () => show(b.dataset.sec));
+  show(location.hash === '#ai' ? 's-ai' : 's-gen');
+
+  document.getElementById('test').onclick = () => {
+    const o = document.getElementById('testOut'); o.textContent = '正在测试…';
+    setTimeout(() => { o.innerHTML = '<span class="text-ok">连接成功</span> · 响应 412 ms'; }, 700);
+  };
+  document.getElementById('newKey').onclick = () => {
+    const k = Math.random().toString(16).slice(2, 6);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="px-5 py-3">新密钥</td><td class="px-3 py-3 font-mono text-[13px]">sfx_live_••••${k}</td><td class="px-3 py-3">只读</td><td class="px-3 py-3 text-muted">从未</td><td class="px-3 py-3 text-right"><button data-toast="密钥已撤销。" class="text-[13px] text-muted hover:text-crit">撤销</button></td>`;
+    document.getElementById('keys').prepend(tr);
+    toast('密钥已创建。完整值仅显示一次。');
+  };
+</script>

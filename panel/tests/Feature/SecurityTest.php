@@ -1,0 +1,651 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Jobs\ReapplyFirewall;
+use App\Jobs\RunSecurityScan;
+use App\Livewire\Account\AccountSecurity;
+use App\Livewire\Monitor\LiveMonitor;
+use App\Livewire\Security\SecurityIndex;
+use App\Livewire\Sites\SiteProtect;
+use App\Livewire\Sites\SiteScan;
+use App\Livewire\Sites\SiteWaf;
+use App\Models\AiConversation;
+use App\Models\Customer;
+use App\Models\IpBlock;
+use App\Models\ProtectedDirectory;
+use App\Models\SecurityFinding;
+use App\Models\SecurityScan;
+use App\Models\Setting;
+use App\Models\Site;
+use App\Models\User;
+use App\Models\WafExclusion;
+use App\Services\Agent\AgentClient;
+use App\Services\Agent\AgentException;
+use App\Services\Ai\Tools;
+use App\Services\Customers\Customers;
+use App\Services\Mail\MailSettings;
+use App\Services\Security\Fail2ban;
+use App\Services\Security\Firewall;
+use App\Services\Security\Scans;
+use App\Services\Security\Ssh;
+use App\Services\Security\TwoFactor;
+use App\Services\Setup\FirstRun;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Queue;
+use Livewire\Livewire;
+use PragmaRX\Google2FA\Google2FA;
+use Tests\Support\FakeAgent;
+use Tests\TestCase;
+
+/**
+ * 安全：永远不会把管理员锁在外面的端口防火墙、
+ * 按站点带规则排除的 WAF、安全扫描及其修复
+ *（每项都可以撤销）、密码保护的文件夹、SSH、两步登录，以及
+ * IP 拦截列表中的 Fail2ban 封禁。
+ */
+class SecurityTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private FakeAgent $agent;
+
+    private Site $site;
+
+    private User $admin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Queue::fake();
+        $this->agent = new FakeAgent([
+            'component.list' => ['components' => [
+                ['id' => 'modsecurity', 'installed' => true, 'settings' => ['mode' => 'detect', 'paranoia' => 1]],
+                ['id' => 'fail2ban', 'installed' => true],
+            ]],
+            'waf.events' => ['installed' => true, 'events' => [[
+                'id' => 'e1', 'time' => '2026-10-19T12:00:00Z', 'ip' => '203.0.113.9', 'host' => 'coffeeshop.com', 'method' => 'GET',
+                'uri' => '/?id=1%20union%20select', 'status' => 403, 'blocked' => true, 'score' => 10,
+                'rules' => [['id' => '942100', 'message' => 'SQL Injection Attack Detected via libinjection', 'severity' => 'CRITICAL', 'data' => '']],
+                'user_agent' => 'sqlmap',
+            ]]],
+            'firewall.rules' => ['enabled' => false, 'rules' => [], 'active' => false, 'listening' => [
+                ['protocol' => 'tcp', 'port' => 80, 'address' => '0.0.0.0', 'process' => 'nginx'],
+                ['protocol' => 'tcp', 'port' => 6379, 'address' => '0.0.0.0', 'process' => 'redis-server'],
+                ['protocol' => 'tcp', 'port' => 5433, 'address' => '127.0.0.1', 'process' => 'postgres'],
+            ]],
+            'ssh.status' => ['installed' => true, 'root_login' => 'yes', 'password_auth' => true, 'ports' => [22], 'managed' => false, 'key_accounts' => ['root']],
+            'fail2ban.status' => ['installed' => true, 'running' => true, 'jails' => []],
+        ]);
+        $this->app->instance(AgentClient::class, $this->agent);
+        Setting::put('components.installed', ['fail2ban', 'modsecurity']);
+        $this->site = Site::factory()->create(['domain' => 'coffeeshop.com']);
+        $this->site->systemUser->update(['name' => 'coffee']);
+        $this->admin = User::factory()->create(['name' => '李明']);
+        $this->actingAs($this->admin);
+    }
+
+    private function finding(array $data = []): SecurityFinding
+    {
+        $data += ['site_id' => $this->site->id, 'check' => 'webshell', 'code' => 'eval-decoded', 'severity' => 'critical',
+            'path' => 'public_html/wp-content/uploads/x.php', 'fixes' => ['quarantine']];
+        $scan = SecurityScan::create(['scope' => 'server', 'trigger' => 'manual', 'status' => 'succeeded', 'finished_at' => now()]);
+
+        return SecurityFinding::create($data + ['scan_id' => $scan->id,
+            'fingerprint' => Scans::fingerprint($data['site_id'], $data['check'], $data['code'], $data['path'])]);
+    }
+
+    // --- 防火墙 ---
+
+    public function test_the_firewall_turns_on_with_the_ready_rules_and_never_locks_the_admin_out(): void
+    {
+        $this->get('/security')->assertOk()
+            ->assertSee('Firewall')
+            ->assertSee('Cpx panel')
+            ->assertSee('6379');
+
+        Livewire::test(SecurityIndex::class)
+            ->call('setFirewall', true)
+            ->assertDispatched('toast', fn ($n, $p) => ($p['undo']['method'] ?? null) === 'restoreFirewall' && $p['undo']['args'][0]['enabled'] === false);
+        $apply = $this->agent->called('firewall.rules.apply')[0];
+        $this->assertTrue($apply['enabled']);
+        $this->assertSame(['svc-panel', 'svc-web', 'svc-ssh'], array_column($apply['rules'], 'id'));
+        $this->assertSame('127.0.0.1', $apply['protect']['address']);
+        $this->assertTrue(app(Firewall::class)->enabled());
+
+        // 会切断管理员自身连接的规则会被拒绝，且不会保存任何内容。
+        $this->agent->answers['firewall.rules.apply'] = AgentException::rpcError('firewall.rules.apply', AgentException::INVALID_PARAMS, 'these rules would cut your own connection to the panel');
+        Livewire::test(SecurityIndex::class)
+            ->call('openRule', null)
+            ->set('rule.name', 'Ofis')
+            ->set('rule.ports', '8443')
+            ->set('rule.sources', '198.51.100.0/24')
+            ->set('rule.action', 'deny')
+            ->call('saveRule')
+            ->assertHasErrors('rule.name')
+            ->assertSee('These rules would cut your current connection to the panel');
+        $this->assertSame([], app(Firewall::class)->settings()['rules']);
+    }
+
+    public function test_mail_ports_open_when_mail_is_set_up_after_the_firewall(): void
+    {
+        // 安装向导会在邮件服务器存在之前开启防火墙。
+        app(Firewall::class)->save(['enabled' => true, 'services' => [], 'rules' => []], '127.0.0.1');
+        $this->assertSame(['svc-panel', 'svc-web', 'svc-ssh'], array_column($this->agent->called('firewall.rules.apply')[0]['rules'], 'id'));
+
+        app(MailSettings::class)->saveServer(['state' => 'ready', 'setup_at' => now()->toIso8601String()]);
+        (new ReapplyFirewall)->handle(app(Firewall::class));
+
+        $apply = $this->agent->called('firewall.rules.apply')[1];
+        $this->assertTrue($apply['enabled']);
+        $this->assertSame(['svc-panel', 'svc-web', 'svc-ssh', 'svc-mail'], array_column($apply['rules'], 'id'));
+        $this->assertSame('25, 465, 587, 110, 995, 143, 993', $apply['rules'][3]['ports']);
+
+        // 关闭了邮件端口的管理员会保持这些端口关闭。
+        app(Firewall::class)->save(['enabled' => true, 'services' => ['mail' => false], 'rules' => []], '127.0.0.1');
+        (new ReapplyFirewall)->handle(app(Firewall::class));
+        $this->assertNotContains('svc-mail', array_column($this->agent->called('firewall.rules.apply')[3]['rules'], 'id'));
+    }
+
+    public function test_reapplying_leaves_a_firewall_that_is_off_alone(): void
+    {
+        app(MailSettings::class)->saveServer(['state' => 'ready', 'setup_at' => now()->toIso8601String()]);
+        (new ReapplyFirewall)->handle(app(Firewall::class));
+
+        $this->assertSame([], $this->agent->called('firewall.rules.apply'));
+    }
+
+    public function test_own_rules_are_checked_saved_deleted_and_restored(): void
+    {
+        $page = Livewire::test(SecurityIndex::class)
+            ->call('openRule', null)
+            ->set('rule.name', 'Node application')
+            ->set('rule.ports', '3000-')
+            ->call('saveRule')
+            ->assertHasErrors('rule.ports')
+            ->set('rule.ports', '3000, 3001')
+            ->set('rule.sources', 'not-an-ip')
+            ->call('saveRule')
+            ->assertHasErrors('rule.sources')
+            ->set('rule.sources', '198.51.100.7')
+            ->call('saveRule')
+            ->assertHasNoErrors()
+            ->assertSet('editingRule', false);
+        $rule = app(Firewall::class)->settings()['rules'][0];
+        $this->assertSame(['3000, 3001', ['198.51.100.7'], 'allow'], [$rule['ports'], $rule['sources'], $rule['action']]);
+        $this->assertMatchesRegularExpression('/^r-[a-z0-9]{10}$/', $rule['id']);
+
+        $before = app(Firewall::class)->settings();
+        $page->call('deleteRule', $rule['id'])
+            ->assertDispatched('toast', fn ($n, $p) => $p['message'] === 'Node application deleted.' && $p['undo']['args'][0] === $before);
+        $this->assertSame([], app(Firewall::class)->settings()['rules']);
+        $page->call('restoreFirewall', $before);
+        $this->assertSame($rule['id'], app(Firewall::class)->settings()['rules'][0]['id']);
+
+        // 面板自身的规则无法关闭；SSH 可以。
+        $page->call('toggleService', 'panel')->call('toggleService', 'ssh');
+        $services = app(Firewall::class)->services();
+        $this->assertTrue($services['panel']['enabled']);
+        $this->assertFalse($services['ssh']['enabled']);
+    }
+
+    // --- WAF ---
+
+    public function test_a_site_has_its_own_waf_mode_with_undo(): void
+    {
+        $this->get('/sites/'.$this->site->id.'/waf')->assertOk()
+            ->assertSee('203.0.113.9')
+            ->assertSee('942100');
+
+        Livewire::test(SiteWaf::class, ['site' => $this->site->id])
+            ->set('mode', 'block')
+            ->call('saveMode')
+            ->assertDispatched('toast', fn ($n, $p) => $p['undo'] === ['method' => 'undoMode', 'args' => ['']])
+            ->call('undoMode', '');
+        $this->assertSame([
+            ['domain' => 'coffeeshop.com', 'mode' => 'block', 'exclusions' => []],
+            ['domain' => 'coffeeshop.com', 'mode' => '', 'exclusions' => []],
+        ], $this->agent->called('waf.site.apply'));
+        $this->assertNull($this->site->fresh()->waf_mode);
+
+        // 没有 ModSecurity 时，模式保持原状。
+        $this->agent->answers['waf.site.apply'] = AgentException::rpcError('waf.site.apply', -32009, 'modsecurity is not installed');
+        Livewire::test(SiteWaf::class, ['site' => $this->site->id])
+            ->set('mode', 'off')
+            ->call('saveMode')
+            ->assertHasErrors('mode')
+            ->assertSee('ModSecurity is not installed');
+        $this->assertNull($this->site->fresh()->waf_mode);
+    }
+
+    public function test_rule_exclusions_are_checked_and_removed_with_undo(): void
+    {
+        $page = Livewire::test(SiteWaf::class, ['site' => $this->site->id, 'prefillRule' => '942100', 'prefillPath' => '/wp-admin/'])
+            ->assertSet('excluding', true)
+            ->assertSet('ruleId', '942100')
+            ->set('path', 'wrong yol')
+            ->call('saveExclusion')
+            ->assertHasErrors('path')
+            ->set('path', '/wp-admin/')
+            ->call('saveExclusion')
+            ->assertHasNoErrors();
+        $exclusion = WafExclusion::sole();
+        $this->assertSame([['rule_id' => 942100, 'path' => '/wp-admin/']], $this->agent->called('waf.site.apply')[0]['exclusions']);
+
+        $page->call('openExclude', 942100, '/wp-admin/')->call('saveExclusion')->assertHasErrors('ruleId');
+
+        $page->call('removeExclusion', $exclusion->id)
+            ->assertDispatched('toast', fn ($n, $p) => $p['undo'] === ['method' => 'restoreExclusion', 'args' => [$exclusion->id]]);
+        $this->assertSame(0, WafExclusion::count());
+        $page->call('restoreExclusion', $exclusion->id);
+        $this->assertSame(1, WafExclusion::count());
+        $this->assertCount(3, $this->agent->called('waf.site.apply'));
+    }
+
+    public function test_the_server_waf_mode_and_blocking_an_attacker(): void
+    {
+        $this->get('/security?tab=waf')->assertOk()->assertSee('203.0.113.9')->assertSee('942100');
+
+        $this->agent->answers['firewall.block'] = fn ($p) => ['address' => $p['address']];
+        Livewire::test(SecurityIndex::class, ['tab' => 'waf'])
+            ->call('openWafSettings')
+            ->assertSet('wafMode', 'detect')
+            ->set('wafMode', 'block')
+            ->set('wafParanoia', 2)
+            ->call('saveWafSettings')
+            ->assertDispatched('toast', fn ($n, $p) => $p['undo'] === ['method' => 'undoWafSettings', 'args' => ['detect', 1]])
+            ->call('openBlock', '203.0.113.9', $this->site->id, 'SQL injection')
+            ->call('saveBlock')
+            ->assertHasNoErrors();
+        $this->assertSame(['id' => 'modsecurity', 'settings' => ['modsecurity_mode' => 'block', 'modsecurity_paranoia' => 2]], $this->agent->called('component.configure')[0]);
+        $this->assertSame('waf', IpBlock::sole()->kind);
+        $this->assertSame(86400, $this->agent->called('firewall.block')[0]['seconds']);
+    }
+
+    // --- 扫描 ---
+
+    public function test_a_scan_records_findings_and_keeps_them_across_scans(): void
+    {
+        $this->agent->answers['scan.run'] = ['clamav' => true, 'sites' => [['domain' => 'coffeeshop.com', 'files' => 812, 'findings' => [
+            ['check' => 'webshell', 'code' => 'eval-decoded', 'severity' => 'critical', 'path' => 'public_html/wp-content/uploads/x.php', 'fixes' => ['quarantine']],
+            ['check' => 'exposed', 'code' => 'env', 'severity' => 'high', 'path' => 'public_html/.env', 'url' => '/.env', 'fixes' => ['deny', 'quarantine']],
+        ]]]];
+
+        $scan = app(Scans::class)->start(null, 'manual', $this->admin);
+        Queue::assertPushed(RunSecurityScan::class);
+        $this->assertSame('A server scan is running; the results will be here when it finishes.', app(Scans::class)->start($this->site));
+        app(Scans::class)->run($scan);
+
+        $scan->refresh();
+        $this->assertSame(['succeeded', 812, true], [$scan->status, $scan->files, $scan->clamav]);
+        $this->assertSame(2, SecurityFinding::where('site_id', $this->site->id)->open()->count());
+        // 站点中有两个，以及 SSH 的 root 密码登录。
+        $this->assertSame(3, Scans::attentionCount());
+        // 服务器自身的设置：没有 2FA 管理员、防火墙关闭、SSH root 使用密码。
+        $this->assertEqualsCanonicalizing(['no-2fa', 'firewall-off', 'ssh-root-password'], SecurityFinding::whereNull('site_id')->pluck('code')->all());
+
+        // 第二次扫描：Web shell 已消失，.env 仍然存在。
+        $ignored = SecurityFinding::where('code', 'env')->sole();
+        app(Scans::class)->ignore($ignored, $this->admin);
+        $this->agent->answers['scan.run']['sites'][0]['findings'] = [$this->agent->answers['scan.run']['sites'][0]['findings'][1]];
+        app(Scans::class)->run(SecurityScan::create(['scope' => 'server', 'trigger' => 'schedule']));
+        $this->assertSame('gone', SecurityFinding::where('code', 'eval-decoded')->sole()->status);
+        $this->assertSame('ignored', $ignored->fresh()->status);
+        $this->assertSame(2, SecurityFinding::where('site_id', $this->site->id)->count());
+
+        $this->get('/security?tab=scan')->assertOk()->assertSee('The root user can sign in over SSH with a password');
+        $this->get('/security?tab=scan&status=ignored')->assertOk()->assertSee('public_html/.env');
+        $this->get('/')->assertOk()->assertSee('serious security finding', false);
+    }
+
+    public function test_fixes_quarantine_and_deny_with_undo(): void
+    {
+        $shell = $this->finding();
+        $env = $this->finding(['check' => 'exposed', 'code' => 'env', 'severity' => 'high', 'path' => 'public_html/.env', 'url' => '/.env', 'fixes' => ['deny', 'quarantine']]);
+        $this->agent->answers['scan.fix'] = ['changed' => 1, 'trash_id' => 'q1'];
+        $this->agent->answers['files.trash.restore'] = ['restored' => [['id' => 'q1', 'path' => 'public_html/wp-content/uploads/x.php']]];
+
+        $page = Livewire::test(SiteScan::class, ['site' => $this->site->id])
+            ->assertSee('x.php')
+            ->call('fixFinding', $shell->id, 'quarantine')
+            ->assertDispatched('toast', fn ($n, $p) => str_contains($p['message'], '30 days') && $p['undo'] === ['method' => 'undoFinding', 'args' => [$shell->id]]);
+        $this->assertSame(['fixed', 'quarantine'], [$shell->fresh()->status, $shell->fresh()->fix_action]);
+        $this->assertSame('quarantine', $this->agent->called('scan.fix')[0]['action']);
+
+        $page->call('undoFinding', $shell->id);
+        $this->assertSame('open', $shell->fresh()->status);
+        $this->assertSame(['q1'], $this->agent->called('files.trash.restore')[0]['ids']);
+
+        // 发现项未提供的操作不会产生任何效果。
+        $page->call('fixFinding', $shell->id, 'deny');
+        $this->assertSame('open', $shell->fresh()->status);
+
+        $page->call('fixFinding', $env->id, 'deny');
+        $this->assertSame(['/.env'], $this->site->fresh()->denied_paths);
+        $this->assertSame(['domain' => 'coffeeshop.com', 'paths' => ['/.env']], $this->agent->called('web.deny.apply')[0]);
+        $page->call('undoFinding', $env->id);
+        $this->assertNull($this->site->fresh()->denied_paths);
+
+        $page->call('ignoreFinding', $shell->id)
+            ->assertDispatched('toast', fn ($n, $p) => $p['undo'] === ['method' => 'reopenFinding', 'args' => [$shell->id]]);
+        $this->assertSame('ignored', $shell->fresh()->status);
+        $page->call('reopenFinding', $shell->id);
+        $this->assertSame('open', $shell->fresh()->status);
+    }
+
+    public function test_blocked_paths_on_the_site_scan_page(): void
+    {
+        Livewire::test(SiteScan::class, ['site' => $this->site->id, 'tab' => 'blocked'])
+            ->call('openDeny')
+            ->set('denyPath', '/')
+            ->call('saveDeny')
+            ->assertHasErrors('denyPath')
+            ->set('denyPath', 'backup.sql')
+            ->call('saveDeny')
+            ->assertHasNoErrors()
+            ->assertDispatched('toast', fn ($n, $p) => $p['undo'] === ['method' => 'allow', 'args' => ['/backup.sql']])
+            ->assertSee('/backup.sql')
+            ->call('allow', '/backup.sql')
+            ->assertDispatched('toast', fn ($n, $p) => ($p['undo'] ?? null) === ['method' => 'deny', 'args' => ['/backup.sql']]);
+        $this->assertNull($this->site->fresh()->denied_paths);
+    }
+
+    public function test_uploads_are_scanned_at_once(): void
+    {
+        $this->agent->answers['scan.files'] = ['clamav' => false, 'findings' => [
+            ['check' => 'webshell', 'code' => 'known-shell', 'severity' => 'critical', 'path' => 'public_html/c99.php', 'fixes' => ['quarantine']],
+        ]];
+        $rows = app(Scans::class)->scanUploads($this->site, ['public_html/c99.php']);
+        $this->assertCount(1, $rows);
+        $this->assertSame('upload', SecurityScan::sole()->trigger);
+        $this->assertSame(['domain' => 'coffeeshop.com', 'user' => 'coffee', 'paths' => ['public_html/c99.php']], $this->agent->called('scan.files')[0]);
+    }
+
+    // --- 密码保护的文件夹 ---
+
+    public function test_protected_folders_keep_hashes_and_removal_has_undo(): void
+    {
+        $page = Livewire::test(SiteProtect::class, ['site' => $this->site->id])
+            ->call('openCreate')
+            ->set('path', 'yonetim')
+            ->set('logins', [['name' => 'office', 'password' => 'short']])
+            ->call('save')
+            ->assertHasErrors('logins')
+            ->set('logins', [['name' => 'office', 'password' => 'a-long-password']])
+            ->call('save')
+            ->assertHasNoErrors();
+        $dir = ProtectedDirectory::sole();
+        $this->assertSame('/admin/', $dir->path);
+        $sent = $this->agent->called('web.protect.apply')[0]['dirs'][0];
+        $this->assertSame('office', $sent['users'][0]['name']);
+        $this->assertSame(crypt('a-long-password', $sent['users'][0]['hash']), $sent['users'][0]['hash']);
+        $this->assertStringNotContainsString('a-long-password', json_encode($dir->getAttributes()));
+
+        // 不输入新密码进行编辑会保留旧哈希。
+        $page->call('openEdit', $dir->id)->set('realm', 'Management')->call('save')->assertHasNoErrors();
+        $this->assertSame($sent['users'][0]['hash'], $this->agent->called('web.protect.apply')[1]['dirs'][0]['users'][0]['hash']);
+
+        $page->call('delete', $dir->id)
+            ->assertDispatched('toast', fn ($n, $p) => $p['undo'] === ['method' => 'restore', 'args' => [$dir->id]]);
+        $this->assertSame([], $this->agent->called('web.protect.apply')[2]['dirs']);
+        $page->call('restore', $dir->id);
+        $this->assertSame(1, ProtectedDirectory::count());
+    }
+
+    // --- 登录安全 ---
+
+    public function test_ssh_settings_apply_with_undo(): void
+    {
+        $this->agent->answers['ssh.apply'] = fn ($p) => $p;
+        Livewire::test(SecurityIndex::class, ['tab' => 'login'])
+            ->assertSet('rootLogin', 'yes')
+            ->set('rootLogin', 'prohibit-password')
+            ->set('passwordAuth', false)
+            ->call('saveSsh')
+            ->assertDispatched('toast', fn ($n, $p) => $p['undo'] === ['method' => 'undoSsh', 'args' => ['yes', true]])
+            ->call('undoSsh', 'yes', true);
+        $this->assertSame([['root_login' => 'prohibit-password', 'password_auth' => false], ['root_login' => 'yes', 'password_auth' => true]], $this->agent->called('ssh.apply'));
+
+        $this->agent->answers['ssh.apply'] = AgentException::rpcError('ssh.apply', AgentException::INVALID_PARAMS, 'no administrator account has an ssh key');
+        Livewire::test(SecurityIndex::class, ['tab' => 'login'])
+            ->set('passwordAuth', false)
+            ->call('saveSsh')
+            ->assertHasErrors('rootLogin')
+            ->assertSee('No administrator account has an SSH key');
+    }
+
+    public function test_the_ssh_port_changes_in_two_steps_with_the_old_port_open_until_confirmed(): void
+    {
+        $ports = [22];
+        $this->agent->answers['ssh.status'] = function () use (&$ports) {
+            return ['installed' => true, 'root_login' => 'yes', 'password_auth' => true, 'ports' => $ports, 'managed' => true, 'key_accounts' => ['root']];
+        };
+        $this->agent->answers['ssh.ports.apply'] = function ($p) use (&$ports) {
+            $ports = $p['ports'];
+
+            return ['installed' => true, 'ports' => $ports];
+        };
+        Setting::put('security.firewall', ['enabled' => true, 'services' => [], 'rules' => []]);
+        Cache::put('cpx.ftp.port', 22);
+
+        $page = Livewire::test(SecurityIndex::class, ['tab' => 'login'])
+            ->call('openSshPort')->assertSet('changingSshPort', true);
+        foreach (['abc' => 'Enter a port number', '80' => 'The port must be 22 or between 1024 and 65535', '22' => 'SSH is already on this port', '8443' => 'is the panel\'s port; choose another port', '3306' => 'belongs to the web, mail, DNS or database services'] as $port => $error) {
+            $page->set('sshPort', (string) $port)->call('saveSshPort')->assertHasErrors('sshPort')->assertSee($error);
+        }
+        $this->assertSame([], $this->agent->called('ssh.ports.apply'));
+
+        // 第一步：两个端口；防火墙会打开新端口。
+        $page->set('sshPort', '2222')->call('saveSshPort')
+            ->assertHasNoErrors()->assertSet('changingSshPort', false)
+            ->assertSee('SSH is open on both port')->assertSee('ssh -p 2222 root@');
+        $this->assertSame([['ports' => [2222, 22]]], $this->agent->called('ssh.ports.apply'));
+        $this->assertSame([2222, 22], app(Firewall::class)->sshPorts());
+        $this->assertSame('2222, 22', collect($this->agent->called('firewall.rules.apply'))->last()['rules'][2]['ports']);
+        $this->assertFalse(Cache::has('cpx.ftp.port'));
+        $this->assertEquals(['from' => 22, 'to' => 2222], array_intersect_key(app(Ssh::class)->portChange(), ['from' => 0, 'to' => 0]));
+        $page->call('openSshPort')->assertSet('changingSshPort', false);
+
+        // 第二步：旧端口关闭，可撤销。
+        $page->call('acceptSshPort')
+            ->assertDispatched('toast', fn ($n, $p) => $p['undo'] === ['method' => 'sshPortBack', 'args' => [22]]);
+        $this->assertSame([2222], $this->agent->called('ssh.ports.apply')[1]['ports']);
+        $this->assertNull(app(Ssh::class)->portChange());
+        $this->assertSame([2222], app(Firewall::class)->sshPorts());
+        $this->assertSame(2222, app(Ssh::class)->port());
+
+        // 撤销会在 2222 旁边重新打开 22；放弃更改则保留 2222。
+        $page->call('sshPortBack', 22);
+        $this->assertSame([22, 2222], $this->agent->called('ssh.ports.apply')[2]['ports']);
+        $page->call('revertSshPort');
+        $this->assertSame([2222], $this->agent->called('ssh.ports.apply')[3]['ports']);
+        $this->assertNull(app(Ssh::class)->portChange());
+
+        // 会显示 Agent 的拒绝，且不会记录任何内容。
+        $this->agent->answers['ssh.ports.apply'] = AgentException::rpcError('ssh.ports.apply', AgentException::INVALID_PARAMS, 'port 2200 is in use by another program');
+        Livewire::test(SecurityIndex::class, ['tab' => 'login'])
+            ->call('openSshPort')->set('sshPort', '2200')->call('saveSshPort')
+            ->assertHasErrors('sshPort')->assertSee('Another program on the server uses this port');
+        $this->assertNull(app(Ssh::class)->portChange());
+    }
+
+    public function test_two_factor_setup_login_and_recovery_codes(): void
+    {
+        $google = new Google2FA;
+        $page = Livewire::test(AccountSecurity::class)
+            ->call('startSetup')
+            ->assertSet('settingUp', true)
+            ->assertSee('<svg', false);
+        $secret = $page->get('secret');
+        $page->set('code', '000000')->call('confirmSetup')->assertHasErrors('code')
+            ->set('code', $google->getCurrentOtp($secret))->call('confirmSetup')->assertHasNoErrors();
+        $codes = $page->get('recoveryCodes');
+        $this->assertCount(10, $codes);
+        $this->admin->refresh();
+        $this->assertTrue($this->admin->hasTwoFactor());
+        $this->assertNotContains(str_replace('-', '', $codes[0]), $this->admin->two_factor_recovery_codes);
+
+        // 仅凭密码不再能登录。（本面板的安装
+        // 已完成，所以登录后会进入概览。）
+        app(FirstRun::class)->complete();
+        auth()->logout();
+        $this->post('/login', ['email' => $this->admin->email, 'password' => 'password'])->assertRedirect(route('login.two-factor'));
+        $this->assertGuest();
+        $this->get('/login/two-factor')->assertOk();
+        $this->post('/login/two-factor', ['code' => '123456'])->assertSessionHasErrors('code');
+        $this->assertGuest();
+        $this->post('/login/two-factor', ['code' => $codes[0]])->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($this->admin);
+        $this->assertSame(9, app(TwoFactor::class)->recoveryCodesLeft($this->admin->fresh()));
+
+        // 恢复代码只能使用一次。
+        auth()->logout();
+        $this->post('/login', ['email' => $this->admin->email, 'password' => 'password']);
+        $this->post('/login/two-factor', ['code' => $codes[0]])->assertSessionHasErrors('code');
+        $this->assertGuest();
+    }
+
+    public function test_required_two_factor_sends_accounts_to_set_it_up(): void
+    {
+        Livewire::test(SecurityIndex::class, ['tab' => 'login'])
+            ->set('require2fa', 'admins')
+            ->call('saveTwoFactor')
+            ->assertDispatched('toast', fn ($n, $p) => $p['undo'] === ['method' => 'undoTwoFactor', 'args' => ['none']]);
+
+        $this->get('/sites')->assertRedirect(route('account.security'));
+        $this->get('/account/security')->assertOk()->assertSee('requires two-step verification');
+
+        // 客户不是管理员：不会被要求。
+        $customer = Customer::factory()->withLogin()->create();
+        $this->actingAs($customer->user)->get('/')->assertOk();
+
+        // 且在强制要求期间无法关闭。
+        $this->actingAs($this->admin);
+        app(TwoFactor::class)->enable($this->admin, $secret = app(TwoFactor::class)->newSecret(), (new Google2FA)->getCurrentOtp($secret));
+        Livewire::test(AccountSecurity::class)->call('openDisable')->set('password', 'password')->call('disable')->assertHasErrors('password');
+        $this->assertTrue($this->admin->fresh()->hasTwoFactor());
+        $this->get('/sites')->assertOk();
+    }
+
+    public function test_panel_login_failures_are_limited_per_address(): void
+    {
+        auth()->logout();
+        foreach (range(1, 30) as $i) {
+            $this->post('/login', ['email' => "nobody{$i}@example.test", 'password' => 'wrong']);
+        }
+        $this->post('/login', ['email' => 'other@example.test', 'password' => 'wrong'])->assertSessionHasErrors('email');
+        $this->assertStringContainsString('Too many attempts', session('errors')->first('email'));
+    }
+
+    // --- Fail2ban ---
+
+    public function test_fail2ban_bans_show_as_ip_blocks_and_lifting_them_has_undo(): void
+    {
+        $this->agent->answers['fail2ban.status'] = ['installed' => true, 'running' => true, 'jails' => [
+            ['name' => 'sshd', 'banned' => [['address' => '198.51.100.23', 'since' => '2026-10-19T12:00:00Z', 'until' => now()->addHour()->toIso8601String()]]],
+        ]];
+        $this->assertSame(1, app(Fail2ban::class)->sync());
+        $block = IpBlock::sole();
+        $this->assertSame(['fail2ban', 'sshd'], [$block->source, $block->kind]);
+
+        Livewire::test(LiveMonitor::class, ['tab' => 'attacks'])
+            ->call('unblockMany', [$block->id])
+            ->assertDispatched('toast', fn ($n, $p) => $p['undo'] === ['method' => 'reblockMany', 'args' => [[$block->id]]])
+            ->call('reblockMany', [$block->id]);
+        $this->assertSame([['jail' => 'sshd', 'address' => '198.51.100.23']], $this->agent->called('fail2ban.unban'));
+        $this->assertSame([['jail' => 'sshd', 'address' => '198.51.100.23']], $this->agent->called('fail2ban.ban'));
+        $this->assertTrue($block->fresh()->isActive());
+
+        // Fail2ban 自行解除了它。
+        $this->agent->answers['fail2ban.status']['jails'] = [];
+        app(Fail2ban::class)->sync();
+        $this->assertFalse($block->fresh()->isActive());
+    }
+
+    public function test_fail2ban_jails_follow_the_server_without_a_reinstall(): void
+    {
+        $this->agent->answers['fail2ban.status'] = ['installed' => true, 'running' => true, 'current' => true, 'jails' => []];
+        app(Fail2ban::class)->sync();
+        $this->assertSame([], $this->agent->called('fail2ban.refresh'));
+
+        // 邮件服务器在 Fail2ban 之后出现：每分钟的同步会重写 jail。
+        $this->agent->answers['fail2ban.status']['current'] = false;
+        $this->agent->answers['fail2ban.refresh'] = ['changed' => true];
+        app(Fail2ban::class)->sync();
+        $this->assertCount(1, $this->agent->called('fail2ban.refresh'));
+        $this->assertDatabaseHas('audit_entries', ['via' => 'system', 'message' => 'Fail2ban rules were updated to match a change on the server.']);
+
+        // 正在处理另一个软件操作：下一分钟再试。
+        $this->agent->answers['fail2ban.refresh'] = AgentException::rpcError('fail2ban.refresh', -32005, 'another software operation is running');
+        app(Fail2ban::class)->sync();
+        app(Fail2ban::class)->sync();
+        $this->assertCount(3, $this->agent->called('fail2ban.refresh'));
+
+        // Fail2ban 拒绝了这些 jail：一小时内不再重试。
+        $this->agent->answers['fail2ban.refresh'] = AgentException::rpcError('fail2ban.refresh', -32000, 'fail2ban-client --test failed');
+        app(Fail2ban::class)->sync();
+        app(Fail2ban::class)->sync();
+        $this->assertCount(4, $this->agent->called('fail2ban.refresh'));
+        $this->travel(61)->minutes();
+        app(Fail2ban::class)->sync();
+        $this->assertCount(5, $this->agent->called('fail2ban.refresh'));
+    }
+
+    // --- 客户 ---
+
+    public function test_customers_get_their_own_sites_security_within_the_package(): void
+    {
+        $customer = Customer::factory()->withLogin()->create(['username' => 'ada']);
+        $mine = Site::factory()->for(app(Customers::class)->account($customer))->create(['domain' => 'adapansiyon.com']);
+        $this->finding();
+        $this->finding(['site_id' => $mine->id, 'path' => 'public_html/shell.php']);
+        $this->actingAs($customer->user);
+
+        $this->get('/sites/'.$mine->id.'/waf')->assertOk();
+        $this->get('/sites/'.$mine->id.'/scan')->assertOk()->assertSee('shell.php')->assertDontSee('x.php');
+        $this->get('/sites/'.$mine->id.'/protected-folders')->assertOk();
+        $this->get('/sites/'.$this->site->id.'/waf')->assertNotFound();
+        $this->get('/sites/'.$this->site->id.'/scan')->assertNotFound();
+        $this->get('/security')->assertForbidden();
+        $this->get('/account/security')->assertOk();
+        $this->assertSame(1, Scans::attentionCount($customer->user));
+
+        // 为整个服务器拦截地址只有管理员才能操作。
+        Livewire::test(SiteWaf::class, ['site' => $mine->id])->call('openBlock', '203.0.113.9')->assertForbidden();
+        // 他人的发现项无法访问。
+        $theirs = SecurityFinding::where('site_id', $this->site->id)->sole();
+        Livewire::test(SiteScan::class, ['site' => $mine->id])->call('ignoreFinding', $theirs->id);
+        $this->assertSame('open', $theirs->fresh()->status);
+
+        $customer->package->update(['allow_security' => false]);
+        $this->actingAs($customer->user->fresh());
+        $this->get('/sites/'.$mine->id.'/waf')->assertForbidden();
+        $this->get('/sites/'.$mine->id)->assertOk()->assertSee('Not in your plan');
+    }
+
+    // --- AI ---
+
+    public function test_cpx_ai_reads_findings_and_waf_events(): void
+    {
+        $this->finding();
+        $conversation = AiConversation::create(['user_id' => $this->admin->id, 'title' => 'Security']);
+        [$json, $error] = app(Tools::class)->run('get_security', [], 't1', $conversation);
+        $this->assertFalse($error);
+        $result = json_decode($json, true);
+        $this->assertSame(1, $result['open_findings_total']);
+        $this->assertSame('critical', $result['open_findings'][0]['severity']);
+        $this->assertSame('coffeeshop.com', $result['waf_events'][0]['site']);
+        $this->assertSame(['942100 SQL Injection Attack Detected via libinjection'], $result['waf_events'][0]['rules']);
+        $this->assertSame('off', $result['firewall']);
+    }
+
+    public function test_the_site_page_links_its_security_tools(): void
+    {
+        $this->finding();
+        $this->get('/sites/'.$this->site->id)->assertOk()
+            ->assertSee(route('sites.waf', $this->site))
+            ->assertSee(route('sites.scan', $this->site))
+            ->assertSee(route('sites.protect', $this->site));
+    }
+}

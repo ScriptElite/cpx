@@ -1,0 +1,115 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+/**
+ * 一个主机客户。其拥有 Linux 账户，并经由这些账户拥有站点及其邮件、
+ * DNS、证书和 Laravel 应用，均在套餐范围内。他们使用自己的面板登录名
+ * 登录。
+ */
+#[Fillable(['package_id', 'disk_override', 'disk_override_mb', 'company', 'name', 'email', 'phone', 'notes', 'username', 'suspended_at', 'suspend_reason', 'disk_full_at', 'delete_sites'])]
+class Customer extends Model
+{
+    use HasFactory, SoftDeletes;
+
+    protected function casts(): array
+    {
+        return [
+            'suspended_at' => 'datetime',
+            'disk_full_at' => 'datetime',
+            'delete_sites' => 'boolean',
+            'disk_override' => 'boolean',
+            'disk_override_mb' => 'integer',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<Package, $this>
+     */
+    public function package(): BelongsTo
+    {
+        return $this->belongsTo(Package::class);
+    }
+
+    /**
+     * @return HasMany<SystemUser, $this>
+     */
+    public function systemUsers(): HasMany
+    {
+        return $this->hasMany(SystemUser::class);
+    }
+
+    /**
+     * @return HasManyThrough<Site, SystemUser, $this>
+     */
+    public function sites(): HasManyThrough
+    {
+        return $this->hasManyThrough(Site::class, SystemUser::class);
+    }
+
+    /**
+     * 客户的面板登录名。
+     *
+     * @return HasOne<User, $this>
+     */
+    public function user(): HasOne
+    {
+        return $this->hasOne(User::class);
+    }
+
+    /**
+     * 客户的磁盘限额（字节）：管理员设置过则使用其自身值，否则使用
+     * 套餐的值。null 表示不限。
+     */
+    public function diskLimit(): ?int
+    {
+        if ($this->disk_override) {
+            return $this->disk_override_mb === null ? null : $this->disk_override_mb * 1024 * 1024;
+        }
+
+        return $this->package->limit('disk');
+    }
+
+    public function isSuspended(): bool
+    {
+        return $this->suspended_at !== null || $this->trashed();
+    }
+
+    /**
+     * 列表中显示的名称：公司名，没有公司时显示个人姓名。
+     */
+    public function displayName(): string
+    {
+        return $this->company ?: $this->name;
+    }
+
+    /**
+     * 当 $site 属于该客户的某个账户时为 true。
+     */
+    public function owns(Site $site): bool
+    {
+        return $site->systemUser?->customer_id === $this->id;
+    }
+
+    /**
+     * @param  Builder<Customer>  $query
+     */
+    public function scopeSearch(Builder $query, string $term): void
+    {
+        $like = '%'.str_replace(['%', '_'], ['\%', '\_'], mb_strtolower($term)).'%';
+        $query->where(fn ($q) => $q->whereRaw('lower(company) like ?', [$like])
+            ->orWhereRaw('lower(name) like ?', [$like])
+            ->orWhereRaw('lower(email) like ?', [$like])
+            ->orWhereHas('systemUsers', fn ($u) => $u->where('name', 'like', $like)));
+    }
+}

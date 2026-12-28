@@ -1,0 +1,994 @@
+name: CI
+
+# 只有手动触发时 CI 才会运行：Actions → CI → Run workflow，可指定任意
+# 分支。推送、pull request 和发布都不会触发，因为每个任务按启动的分钟数
+# 计费，而真实服务器任务会安装整套托管环境。合并需要它的改动之前请先运行。
+#
+# Quick（默认）：Go 格式/vet/测试，以及 PHP 8.4 上面板的测试和
+# 翻译检查。约 8 分钟。
+#
+# Full：Quick 的全部内容、PHP 8.5，以及安装 Nginx、PowerDNS、Postfix、
+# 数据库服务器和 Cpx 本身的真实服务器任务。约 60 到 120 分钟；仅用于
+# agent、安装脚本或更新路径的改动。
+on:
+  workflow_dispatch:
+    inputs:
+      size:
+        description: quick（Go 和面板测试）或 full（另含 PHP 8.5 和真实服务器任务）
+        type: choice
+        options: [quick, full]
+        default: quick
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 决定本次运行需要哪些任务：包含每个部分，真实服务器任务只在
+  # full 运行时执行。
+  plan:
+    name: Plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      full: ${{ steps.plan.outputs.full }}
+      php: ${{ steps.plan.outputs.php }}
+      agent: ${{ steps.plan.outputs.agent }}
+      cli: ${{ steps.plan.outputs.cli }}
+      panel: ${{ steps.plan.outputs.panel }}
+      scripts: ${{ steps.plan.outputs.scripts }}
+    steps:
+      - id: plan
+        env:
+          SIZE: ${{ inputs.size }}
+        run: |
+          printf '%s=true\n' agent cli panel scripts >> "$GITHUB_OUTPUT"
+          if [ "$SIZE" = full ]; then
+            echo 'full=true' >> "$GITHUB_OUTPUT"
+            echo 'php=["8.4","8.5"]' >> "$GITHUB_OUTPUT"
+          else
+            echo 'full=false' >> "$GITHUB_OUTPUT"
+            echo 'php=["8.4"]' >> "$GITHUB_OUTPUT"
+          fi
+          cat "$GITHUB_OUTPUT"
+
+  agent:
+    name: Agent (Go)
+    runs-on: ubuntu-24.04
+    needs: [plan]
+    if: ${{ needs.plan.outputs.agent == 'true' }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.mod
+
+      - name: Check formatting
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+
+      - run: go vet ./...
+
+      # 面板任务在 agent 改动时也会运行，由它构建静态二进制。
+      - run: go test -race ./...
+
+  cli:
+    name: Command line (Go)
+    runs-on: ubuntu-24.04
+    needs: [plan]
+    if: ${{ needs.plan.outputs.cli == 'true' || needs.plan.outputs.scripts == 'true' }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: cli
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: cli/go.mod
+          cache-dependency-path: cli/go.mod
+
+      - name: Check formatting
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+
+      - run: go vet ./...
+
+      # 其中包含检查：代码中不得残留旧语言字符。
+      - run: go test -race ./...
+
+      - name: Build for every system it ships for
+        run: |
+          for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64; do
+            CGO_ENABLED=0 GOOS=${target%/*} GOARCH=${target#*/} go build -trimpath -o /dev/null ./cmd/cpx
+          done
+
+      - name: The installer script
+        run: sh -n ../scripts/install-cli.sh
+
+  cli-realhost:
+    name: Command line drives a real panel
+    runs-on: ubuntu-24.04
+    needs: [plan, agent, cli, panel]
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.full == 'true' && (needs.plan.outputs.agent == 'true' || needs.plan.outputs.cli == 'true' || needs.plan.outputs.panel == 'true' || needs.plan.outputs.scripts == 'true') }}
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: cpx
+          POSTGRES_PASSWORD: cpx
+          POSTGRES_DB: cpx
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cpx"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql
+          coverage: none
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.mod
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: panel/package-lock.json
+
+      - name: Install Nginx and PHP-FPM
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nginx php8.3-fpm jq
+          sudo systemctl start nginx php8.3-fpm
+
+      # agent 像在服务器上一样以 root 运行；其套接字对运行器的用户组
+      # 开放，就像在服务器上对面板账户开放一样。
+      - name: Build and start the agent
+        working-directory: agent
+        run: |
+          CGO_ENABLED=0 go build -o bin/cpx-agent ./cmd/cpx-agent
+          sudo mkdir -p /run/cpx-agent
+          sudo sh -c "nohup bin/cpx-agent -socket /run/cpx-agent/agent.sock -socket-group $(id -gn) > /tmp/cpx-agent.log 2>&1 &"
+          for i in $(seq 50); do [ -S /run/cpx-agent/agent.sock ] && break; sleep 0.1; done
+
+      - name: Install the panel
+        working-directory: panel
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          npm ci && npm run build
+
+      # 用 cpx:cli-key 生成的密钥登录，创建站点并等待完成，检查 Nginx
+      # 是否提供该站点和子域，列出服务和数据库，以英文读取 JSON，
+      # 删除站点并注销——全部通过 cpx 二进制完成（见脚本）。
+      - name: Sites, domains and services through the command line
+        run: scripts/ci/cli-e2e.sh
+
+      - name: Logs
+        if: failure()
+        run: |
+          cat /tmp/cpx-agent.log || true
+          sudo journalctl --no-pager -u nginx -u php8.3-fpm -n 50 || true
+
+  agent-realhost:
+    name: Agent on real Nginx and PHP-FPM
+    runs-on: ubuntu-24.04
+    needs: [plan, agent]
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.full == 'true' && needs.plan.outputs.agent == 'true' }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.mod
+
+      - name: Install Nginx and PHP-FPM
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq nginx php8.3-fpm
+
+      # 创建真实的系统用户、vhost 和 pool，通过它们提供 PHP，
+      # 然后再次全部删除。
+      - name: Provision a site for real
+        run: sudo env "PATH=$PATH" "GOCACHE=$(go env GOCACHE)" "GOMODCACHE=$(go env GOMODCACHE)" go test -tags realhost -run TestRealHost -v ./internal/site
+
+  agent-dns:
+    name: Agent on real PowerDNS
+    runs-on: ubuntu-24.04
+    needs: [plan, agent]
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.full == 'true' && needs.plan.outputs.agent == 'true' }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.mod
+
+      - name: Install dig
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq dnsutils
+
+      # dns.setup 会自行安装 PowerDNS，从 systemd-resolved 释放 53 端口
+      # 并启动 pdns@cpx；测试随后用 dig 检查应答。
+      - name: Set up PowerDNS and serve a zone for real
+        run: sudo env "PATH=$PATH" "GOCACHE=$(go env GOCACHE)" "GOMODCACHE=$(go env GOMODCACHE)" go test -tags realhost -run TestRealHost -v ./internal/dns
+
+  agent-ssl:
+    name: Agent issues certificates with Pebble
+    runs-on: ubuntu-24.04
+    needs: [plan, agent]
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.full == 'true' && needs.plan.outputs.agent == 'true' }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.mod
+
+      - name: Install Nginx, PHP-FPM and dig
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq nginx php8.3-fpm dnsutils
+
+      # Pebble 是 Let's Encrypt 的 ACME 测试服务器。它通过测试所搭建的
+      # PowerDNS 解析名称，并像 Let's Encrypt 一样在 80 端口校验 HTTP-01。
+      - name: Start Pebble
+        working-directory: ${{ runner.temp }}
+        run: |
+          git clone -q --depth 1 --branch v2.9.0 https://github.com/letsencrypt/pebble
+          cd pebble
+          go build -o pebble ./cmd/pebble
+          jq '.pebble.httpPort = 80' test/config/pebble-config.json > cpx.json
+          PEBBLE_VA_NOSLEEP=1 PEBBLE_WFE_NONCEREJECT=0 nohup ./pebble -config cpx.json -dnsserver 127.0.0.1:53 > pebble.log 2>&1 &
+          for i in $(seq 30); do curl -sk https://localhost:14000/dir > /dev/null && exit 0; sleep 1; done
+          cat pebble.log; exit 1
+
+      # 搭建 PowerDNS 和一个站点，然后通过 Nginx 以 HTTP-01、通过
+      # PowerDNS 以 DNS-01（通配符）申领证书，提供 HTTPS 服务，续期并删除。
+      - name: Obtain and serve certificates for real
+        run: >-
+          sudo env "PATH=$PATH" "GOCACHE=$(go env GOCACHE)" "GOMODCACHE=$(go env GOMODCACHE)"
+          CPX_ACME_DIRECTORY=https://localhost:14000/dir
+          "CPX_ACME_CA=$RUNNER_TEMP/pebble/test/certs/pebble.minica.pem"
+          go test -tags realhost -run TestRealHost -v ./internal/cert
+
+      - name: Pebble log
+        if: failure()
+        run: cat "$RUNNER_TEMP/pebble/pebble.log"
+
+  agent-mail:
+    name: Agent runs a real mail server
+    runs-on: ubuntu-24.04
+    needs: [plan, agent]
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.full == 'true' && needs.plan.outputs.agent == 'true' }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.mod
+
+      # agent 会自行安装 Postfix、Dovecot、Rspamd、Redis 和 Roundcube；
+      # 测试需要 Nginx 和 PHP-FPM 来提供 webmail，并用 dkimpy 校验签名。
+      - name: Install Nginx, PHP-FPM and dkimpy
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nginx php8.3-fpm python3-dkim
+          sudo systemctl start nginx php8.3-fpm
+
+      # 搭建邮件服务器，创建邮箱和转发，通过 SMTP 发送、通过 IMAP 读取，
+      # 校验 DKIM、发件人检查、每小时限额、自动回复和 webmail 登录。
+      - name: Send and receive mail for real
+        run: >-
+          sudo env "PATH=$PATH" "GOCACHE=$(go env GOCACHE)" "GOMODCACHE=$(go env GOMODCACHE)"
+          go test -tags realhost -run TestRealHost -v -timeout 10m ./internal/mail
+
+      - name: Mail log
+        if: failure()
+        run: sudo journalctl --no-pager -u postfix@- -u dovecot -u rspamd -u redis-server@cpx-mail -n 300
+
+  agent-laravel:
+    name: Agent installs and deploys Laravel
+    runs-on: ubuntu-24.04
+    needs: [plan, agent]
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.full == 'true' && needs.plan.outputs.agent == 'true' }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.mod
+
+      # agent 会自行下载 Composer 和 Node.js；运行器只需要 Nginx、
+      # PHP-FPM 以及 Laravel 用到的扩展。
+      - name: Install Nginx and PHP-FPM
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nginx php8.3-fpm php8.3-cli php8.3-mbstring php8.3-xml php8.3-curl php8.3-zip php8.3-sqlite3 php8.3-bcmath php8.3-intl git unzip
+          sudo systemctl start nginx php8.3-fpm
+
+      # 创建一个带前端构建的新 Laravel 项目并运行它，部署一个会被健康检查
+      # 回滚的损坏版本，在 Tinker 会话中保留状态，备份并恢复 storage、.env
+      # 和数据库，启动队列 worker、调度器以及 Nginx 后面的长驻进程，
+      # 然后再次全部删除。
+      - name: Install and deploy a Laravel app for real
+        run: >-
+          sudo env "PATH=$PATH" "GOCACHE=$(go env GOCACHE)" "GOMODCACHE=$(go env GOMODCACHE)"
+          go test -tags realhost -run TestRealHost -v -timeout 25m ./internal/laravel
+
+      - name: Laravel logs
+        if: failure()
+        run: |
+          sudo journalctl --no-pager -u 'cpx-queue-*' -u 'cpx-schedule-*' -u 'cpx-proc-*' -n 200 || true
+          sudo sh -c 'tail -n 100 /var/lib/cpx/laravel/*/runs/*.log' || true
+          sudo sh -c 'tail -n 50 /var/log/cpx/laravel/*/proc-*.log' || true
+          sudo sh -c 'cat /etc/nginx/sites-enabled/*' || true
+
+  agent-monitor:
+    name: Agent monitors, blocks and limits a real site
+    runs-on: ubuntu-24.04
+    needs: [plan, agent]
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.full == 'true' && needs.plan.outputs.agent == 'true' }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.mod
+
+      - name: Install Nginx, PHP-FPM and nftables
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nginx php8.3-fpm nftables
+          sudo systemctl start nginx php8.3-fpm
+
+      # 提供一个站点，测量繁忙的 PHP 请求，检测请求洪泛，用 nftables
+      # 封禁发起洪泛的地址，通过 systemd scope 限制站点的 CPU 和内存，
+      # 限制其 PHP worker 并重启其 pool。
+      - name: Monitor and intervene on a real site
+        run: >-
+          sudo env "PATH=$PATH" "GOCACHE=$(go env GOCACHE)" "GOMODCACHE=$(go env GOMODCACHE)"
+          go test -tags realhost -run TestRealHost -v -timeout 10m ./internal/monitor
+
+      - name: Logs
+        if: failure()
+        run: |
+          sudo journalctl --no-pager -u php8.3-fpm -u 'cpx-limit-*' -n 100 || true
+          sudo nft list ruleset || true
+          sudo sh -c 'tail -n 30 /var/log/cpx/sites/*/*.log' || true
+
+  agent-stats:
+    name: Agent collects traffic statistics from a real site
+    runs-on: ubuntu-24.04
+    needs: [plan, agent]
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.full == 'true' && needs.plan.outputs.agent == 'true' }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.mod
+
+      - name: Install Nginx and PHP-FPM
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nginx php8.3-fpm
+          sudo systemctl start nginx php8.3-fpm
+
+      # 提供一个站点，从多个地址发送访客、爬虫和失效链接，并检查面板
+      # 收集到的请求数、带宽、访客、页面、来源、国家和机器人；测量站点
+      # 目录，并在重启后保留未收集的计数。
+      - name: Collect statistics from a real site
+        run: >-
+          sudo env "PATH=$PATH" "GOCACHE=$(go env GOCACHE)" "GOMODCACHE=$(go env GOMODCACHE)"
+          go test -tags realhost -run TestRealHost -v -timeout 10m ./internal/stats
+
+      - name: Logs
+        if: failure()
+        run: |
+          sudo journalctl --no-pager -u php8.3-fpm -u nginx -n 100 || true
+          sudo sh -c 'tail -n 30 /var/log/cpx/sites/*/*.log' || true
+
+  agent-databases:
+    name: Agent runs a real ${{ matrix.product }} server
+    runs-on: ubuntu-24.04
+    needs: [plan, agent]
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.full == 'true' && needs.plan.outputs.agent == 'true' }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        product: [mysql, mariadb, postgresql]
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.mod
+
+      # 运行器镜像自带配置好的 MySQL 和 PostgreSQL；agent 会像在全新
+      # Ubuntu 上一样自行安装服务器。
+      - name: Remove the preinstalled database servers
+        run: |
+          sudo systemctl stop mysql postgresql || true
+          sudo DEBIAN_FRONTEND=noninteractive apt-get purge -y -qq 'mysql-*' 'mariadb-*' 'postgresql*' || true
+          sudo rm -rf /var/lib/mysql /etc/mysql /var/log/mysql /var/lib/postgresql /etc/postgresql
+          sudo apt-get update -qq
+
+      # 安装服务器，按各访问级别创建数据库和用户，用它们连接，开启和
+      # 关闭远程访问，通过 cpx-web 登录 phpMyAdmin 或 Adminer，
+      # 并在备份后删除数据库。
+      - name: Databases, users and the web manager for real
+        run: >-
+          sudo env "PATH=$PATH" "GOCACHE=$(go env GOCACHE)" "GOMODCACHE=$(go env GOMODCACHE)"
+          CPX_DB_PRODUCT=${{ matrix.product }}
+          go test -tags realhost -run TestRealHost -v -timeout 15m ./internal/database
+
+      - name: Logs
+        if: failure()
+        run: |
+          sudo journalctl --no-pager -u mysql -u mariadb -u 'postgresql*' -u cpx-web -u cpx-php -n 100 || true
+          sudo sh -c 'tail -n 30 /var/log/cpx/web/*.log' || true
+
+  agent-components:
+    name: Agent installs software for real
+    runs-on: ubuntu-24.04
+    needs: [plan, agent]
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.full == 'true' && needs.plan.outputs.agent == 'true' }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.mod
+
+      # 运行器镜像自带配置好的 Apache；agent 会像在全新 Ubuntu 上一样
+      # 自行安装。
+      - name: Install Nginx and PHP-FPM, remove preinstalled software
+        run: |
+          sudo systemctl stop apache2 memcached redis-server || true
+          sudo DEBIAN_FRONTEND=noninteractive apt-get purge -y -qq 'apache2*' memcached 'redis-*' || true
+          sudo rm -rf /etc/apache2 /var/lib/apache2
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nginx php8.3-fpm
+          sudo systemctl start nginx php8.3-fpm
+
+      # 安装 Apache，通过 Nginx -> Apache 提供站点，包含 .htaccess 重写、
+      # 一个子域和站点的 Apache 指令（Apache 拒绝的指令会被报告），
+      # 在站点使用 Apache 时拒绝移除它，带备份地移除，回滚失败的安装
+      # （Memcached），并运行站点自己的 Redis 实例。
+      - name: Install, use and remove components for real
+        run: >-
+          sudo env "PATH=$PATH" "GOCACHE=$(go env GOCACHE)" "GOMODCACHE=$(go env GOMODCACHE)"
+          go test -tags realhost -run TestRealHost -v -timeout 20m ./internal/component
+
+      - name: Logs
+        if: failure()
+        run: |
+          sudo sh -c 'tail -n 80 /var/lib/cpx/components/runs/*.log' || true
+          sudo journalctl --no-pager -u apache2 -u nginx -u 'cpx-redis-*' -u memcached -n 100 || true
+
+  agent-files:
+    name: Agent manages files and SFTP accounts for real
+    runs-on: ubuntu-24.04
+    needs: [plan, agent]
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.full == 'true' && needs.plan.outputs.agent == 'true' }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.mod
+
+      - name: Install Nginx, PHP-FPM and OpenSSH
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nginx php8.3-fpm openssh-server curl
+          sudo systemctl start nginx php8.3-fpm ssh
+
+      # 通过文件管理器的辅助程序（以站点用户运行）上传、编辑、删除和
+      # 恢复文件，并检查 PHP 能提供这些文件；然后用 curl 通过 SFTP 登录：
+      # chroot 到站点目录、上传文件归站点用户所有、被锁定（暂停）的账户
+      # 被拒绝、修改密码、切换目录，以及删除时不触碰站点的文件。
+      - name: Files and SFTP for real
+        run: >-
+          sudo env "PATH=$PATH" "GOCACHE=$(go env GOCACHE)" "GOMODCACHE=$(go env GOMODCACHE)"
+          go test -tags realhost -run TestRealHost -v -timeout 10m ./internal/ftp
+
+      - name: Logs
+        if: failure()
+        run: |
+          sudo journalctl --no-pager -u ssh -u 'var-lib-cpx-sftp-*' -n 100 || true
+          sudo cat /etc/ssh/sshd_config.d/50-cpx-sftp.conf || true
+          findmnt -R /var/lib/cpx/sftp || true
+
+  agent-security:
+    name: Agent secures a real site
+    runs-on: ubuntu-24.04
+    needs: [plan, agent]
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.full == 'true' && needs.plan.outputs.agent == 'true' }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.mod
+
+      - name: Install Nginx, PHP-FPM, OpenSSH and nftables
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nginx php8.3-fpm openssh-server nftables curl
+          sudo systemctl start nginx php8.3-fpm ssh
+
+      # 通过软件管理安装带 OWASP Core Rule Set 的 ModSecurity，发送
+      # SQL 注入并看到它被记录（detect）、以 403 拒绝（block）、在排除
+      # 路径下放行、被忽略（off）；用密码保护目录；植入 web shell、
+      # 全局可写的 .env、可被访问的备份和 root 所属文件，扫描、封禁备份
+      # 的 URL、隔离 shell 并从文件管理器回收站恢复它、修正权限和所有者；
+      # 开启端口过滤并从另一个网络命名空间检查；加固 SSH；安装 Fail2ban
+      # 并在十次面板登录失败后封禁地址。
+      - name: WAF, scan, port filter, SSH and Fail2ban for real
+        run: >-
+          sudo env "PATH=$PATH" "GOCACHE=$(go env GOCACHE)" "GOMODCACHE=$(go env GOMODCACHE)"
+          go test -tags realhost -run TestRealHost -v -timeout 15m ./internal/security
+
+      - name: Logs
+        if: failure()
+        run: |
+          sudo ls -la /var/log/cpx/modsecurity/ || true
+          sudo tail -n 20 /var/log/cpx/modsecurity/audit.log || true
+          sudo ls -la /etc/cpx/nginx/sites/*/ || true
+          sudo nft list ruleset || true
+          sudo journalctl --no-pager -u nginx -u fail2ban -n 100 || true
+          sudo tail -n 50 /var/log/fail2ban.log || true
+
+  agent-services:
+    name: Agent manages services and PHP versions for real
+    runs-on: ubuntu-24.04
+    needs: [plan, agent]
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.full == 'true' && needs.plan.outputs.agent == 'true' }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.mod
+
+      - name: Install Nginx, PHP-FPM and OpenSSH
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nginx php8.3-fpm openssh-server
+          sudo systemctl start nginx php8.3-fpm ssh
+
+      # 列出服务，停止某站点下的 PHP-FPM（502）再启动它，在配置有误时
+      # 拒绝重启 Nginx 而它继续提供服务，读取 journal，降低 Nginx 的
+      # 请求体上限直到 2 MB 上传得到 413，写入 PHP 的 php.ini 默认值和
+      # 站点自己的值、禁用函数和动态 pool 并从 PHP 读回，关闭再开启某个
+      # 扩展，以及安装和移除 APCu。
+      - name: Services and PHP for real
+        run: >-
+          sudo env "PATH=$PATH" "GOCACHE=$(go env GOCACHE)" "GOMODCACHE=$(go env GOMODCACHE)"
+          go test -tags realhost -run TestRealHost -v -timeout 15m ./internal/service
+
+      - name: Logs
+        if: failure()
+        run: |
+          sudo cat /etc/nginx/conf.d/cpx-tuning.conf || true
+          sudo cat /etc/php/8.3/fpm/conf.d/90-cpx.ini || true
+          sudo ls /etc/php/8.3/fpm/pool.d/ || true
+          sudo journalctl --no-pager -u nginx -u php8.3-fpm -n 100 || true
+
+  agent-backups:
+    name: Agent backs up and restores a real site
+    runs-on: ubuntu-24.04
+    needs: [plan, agent]
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.full == 'true' && needs.plan.outputs.agent == 'true' }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.mod
+
+      # agent 会像在全新 Ubuntu 上一样自行安装 MySQL。
+      - name: Install Nginx, PHP-FPM and sshd, remove the preinstalled database servers
+        run: |
+          sudo systemctl stop mysql postgresql || true
+          sudo DEBIAN_FRONTEND=noninteractive apt-get purge -y -qq 'mysql-*' 'mariadb-*' || true
+          sudo rm -rf /var/lib/mysql /etc/mysql /var/log/mysql
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nginx php8.3-fpm openssh-server
+          sudo systemctl start nginx php8.3-fpm ssh
+
+      # MinIO 已不再提供镜像或二进制（Docker Hub 拒绝拉取，dl.min.io
+      # 返回 410）；改用 moto 的 S3 服务器。它实现与 agent 所用相同的
+      # 带签名、path-style 的 S3 API。
+      - name: Start S3-compatible storage
+        run: |
+          pipx install -q 'moto[server]'
+          nohup moto_server -H 127.0.0.1 -p 9000 > /tmp/s3.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:9000/moto-api/ && exit 0; sleep 1; done
+          cat /tmp/s3.log; exit 1
+
+      # 把站点（文件、home、一个 MySQL 数据库和一个邮箱）备份到本地磁盘、
+      # S3（moto）和本机 SFTP，销毁站点并从各备份恢复，然后检查内容。
+      - name: Back up, destroy and restore a site for real
+        run: >-
+          sudo env "PATH=$PATH" "GOCACHE=$(go env GOCACHE)" "GOMODCACHE=$(go env GOMODCACHE)"
+          CPX_S3_ENDPOINT=http://127.0.0.1:9000 CPX_S3_ACCESS_KEY=cpx CPX_S3_SECRET_KEY=cpx-s3-secret
+          go test -tags realhost -run TestRealHost -v -timeout 20m ./internal/backup
+
+      - name: Logs
+        if: failure()
+        run: |
+          sudo sh -c 'tail -n 80 /var/lib/cpx/backups/runs/*.log' || true
+          sudo journalctl --no-pager -u mysql -u ssh -n 80 || true
+          cat /tmp/s3.log || true
+
+  agent-cron:
+    name: Agent runs scheduled tasks and changes server settings for real
+    runs-on: ubuntu-24.04
+    needs: [plan, agent]
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.full == 'true' && needs.plan.outputs.agent == 'true' }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.mod
+
+      - name: Install Nginx, PHP-FPM and cron
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nginx php8.3-fpm cron
+          sudo systemctl start nginx php8.3-fpm cron
+
+      # 搭建一个站点，以站点用户手动运行其任务：用户、目录和环境，
+      # 失败命令的退出码，停止命令的超时，运行中再次运行被拒绝（并记录为
+      # 跳过），输出截断到最后 64 KiB；然后等待 cron 守护进程每分钟运行
+      # /etc/cron.d 中的任务，并在没有任何启用项时移除 crontab。
+      - name: Scheduled tasks for real
+        run: >-
+          sudo env "PATH=$PATH" "GOCACHE=$(go env GOCACHE)" "GOMODCACHE=$(go env GOMODCACHE)"
+          go test -tags realhost -run TestRealHost -v -timeout 10m ./internal/cron
+
+      # 通过 hostnamectl 和 timedatectl 设置主机名与时区，之后恢复原状。
+      - name: Server settings for real
+        run: >-
+          sudo env "PATH=$PATH" "GOCACHE=$(go env GOCACHE)" "GOMODCACHE=$(go env GOMODCACHE)"
+          go test -tags realhost -run TestRealHost -v -timeout 5m ./internal/system
+
+      # 在 loop 挂载的 ext4 文件系统上测试磁盘配额：fstab 选项、重新挂载、
+      # quotacheck 和 quotaon，然后超过 1 MiB 限制的写入会以
+      # “Disk quota exceeded” 失败。不支持 quota_v2 的内核必须保持 fstab
+      # 原样并报告自身不受支持。
+      - name: Disk quotas for real
+        run: >-
+          sudo env "PATH=$PATH" "GOCACHE=$(go env GOCACHE)" "GOMODCACHE=$(go env GOMODCACHE)"
+          go test -tags realhost -run TestRealHost -v -timeout 10m ./internal/quota
+
+      - name: Logs
+        if: failure()
+        run: |
+          sudo journalctl --no-pager -u cron -n 100 || true
+          sudo sh -c 'cat /etc/cron.d/cpx-*' || true
+
+  agent-domains:
+    name: Agent serves subdomains, aliases and redirects for real
+    runs-on: ubuntu-24.04
+    needs: [plan, agent]
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.full == 'true' && needs.plan.outputs.agent == 'true' }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.mod
+
+      - name: Install Nginx and PHP-FPM
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nginx php8.3-fpm
+          sudo systemctl start nginx php8.3-fpm
+
+      # 一个站点带附加域名、两个子域（一个在主站内）、路径和主机重定向、
+      # 自己的 404 页面和一条指令：均由真实 Nginx 应答；Nginx 拒绝的指令
+      # 会被报告并保持站点原样；访问日志显示请求；全部移除后恢复 Nginx
+      # 的默认页面。
+      - name: Domains for real
+        run: >-
+          sudo env "PATH=$PATH" "GOCACHE=$(go env GOCACHE)" "GOMODCACHE=$(go env GOMODCACHE)"
+          go test -tags realhost -run TestDomainsRealHost -v -timeout 10m ./internal/site
+
+      - name: Logs
+        if: failure()
+        run: |
+          sudo journalctl --no-pager -u nginx -n 100 || true
+          sudo sh -c 'cat /etc/nginx/sites-enabled/cpx-alan.example.conf' || true
+
+  update-realhost:
+    name: Panel updates itself on a real server
+    runs-on: ubuntu-24.04
+    needs: [plan, agent, cli, panel]
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.full == 'true' && (needs.plan.outputs.agent == 'true' || needs.plan.outputs.panel == 'true' || needs.plan.outputs.scripts == 'true') }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.mod
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer
+          coverage: none
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: panel/package-lock.json
+
+      # 当前检出的三个测试版本：一个正常，一个带新迁移，一个面板返回
+      # 500（见脚本）。
+      - name: Build test releases
+        run: scripts/ci/update-e2e.sh build "$RUNNER_TEMP/releases"
+
+      # install.sh 会像在全新 Ubuntu 上一样安装面板自用的 PostgreSQL
+      # 和 PHP 8.5。
+      - name: Remove the preinstalled database servers
+        run: |
+          sudo systemctl stop mysql postgresql || true
+          sudo DEBIAN_FRONTEND=noninteractive apt-get purge -y -qq 'mysql-*' 'mariadb-*' 'postgresql*' || true
+          sudo rm -rf /var/lib/mysql /etc/mysql /var/lib/postgresql /etc/postgresql /etc/postgresql-common
+
+      # 用 install.sh 安装 0.1.0-ci.1（检查其安装链接和 cpx setup-url），
+      # 在面板备份之后更新到 ci.2，尝试 ci.3（健康检查失败：Cpx 自行回到
+      # ci.2，数据库也已回滚），然后手动回到 ci.1。
+      - name: Install, update, fail and roll back for real
+        run: sudo scripts/ci/update-e2e.sh run "$RUNNER_TEMP/releases"
+
+      - name: Logs
+        if: failure()
+        run: |
+          sudo tail -n 60 /var/log/cpx/install.log || true
+          sudo sh -c 'tail -n 120 /var/lib/cpx/updates/runs/*.log' || true
+          sudo sh -c 'tail -n 80 /var/lib/cpx/panel/storage/logs/*.log' || true
+          sudo journalctl --no-pager -u cpx-agent -u 'cpx-update-*' -u cpx-php -u cpx-web -u 'cpx-panel-*' -n 150 || true
+          cat /tmp/release-source.log || true
+
+  panel-realhost:
+    name: Panel suspends a customer on a real server
+    runs-on: ubuntu-24.04
+    needs: [plan, agent, panel]
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.full == 'true' && (needs.plan.outputs.agent == 'true' || needs.plan.outputs.panel == 'true' || needs.plan.outputs.scripts == 'true') }}
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: cpx
+          POSTGRES_PASSWORD: cpx
+          POSTGRES_DB: cpx_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cpx"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: panel
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql
+          coverage: none
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.mod
+
+      - name: Install Nginx and PHP-FPM
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nginx php8.3-fpm
+          sudo systemctl start nginx php8.3-fpm
+
+      - name: Build and start the agent
+        working-directory: agent
+        run: |
+          CGO_ENABLED=0 go build -o bin/cpx-agent ./cmd/cpx-agent
+          sudo mkdir -p /run/cpx-agent
+          sudo sh -c 'nohup bin/cpx-agent -socket /run/cpx-agent/agent.sock > /tmp/cpx-agent.log 2>&1 &'
+          for i in $(seq 50); do [ -S /run/cpx-agent/agent.sock ] && break; sleep 0.1; done
+
+      - run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      # 搭建真实站点，分配给客户，填满客户的磁盘配额（由 agent 测量）
+      # 并检查新站点被拒绝，然后暂停该客户（Nginx 提供暂停页面）再恢复。
+      # 仅以 root 向站点 home 目录写入。
+      - name: Customer, quota and suspension for real
+        run: >-
+          sudo env "PATH=$PATH" CPX_REALHOST=1 CPX_AGENT_SOCKET=/run/cpx-agent/agent.sock
+          DB_HOST=127.0.0.1 DB_PORT=5432 DB_USERNAME=cpx DB_PASSWORD=cpx
+          php artisan test --testsuite=RealHost
+
+      - name: Logs
+        if: failure()
+        run: |
+          cat /tmp/cpx-agent.log || true
+          sudo journalctl --no-pager -u nginx -u php8.3-fpm -n 50 || true
+
+  panel:
+    name: Panel (PHP ${{ matrix.php }})
+    runs-on: ubuntu-24.04
+    needs: [plan]
+    if: ${{ needs.plan.outputs.panel == 'true' || needs.plan.outputs.agent == 'true' || needs.plan.outputs.scripts == 'true' }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ${{ fromJSON(needs.plan.outputs.php) }}
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: cpx
+          POSTGRES_PASSWORD: cpx
+          POSTGRES_DB: cpx_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cpx"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: panel
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USERNAME: cpx
+      DB_PASSWORD: cpx
+      CPX_AGENT_BIN: ${{ github.workspace }}/agent/bin/cpx-agent
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_pgsql
+          coverage: none
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.mod
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: panel/package-lock.json
+
+      - name: Build agent for integration tests
+        working-directory: agent
+        run: CGO_ENABLED=0 go build -o bin/cpx-agent ./cmd/cpx-agent
+
+      - run: composer install --no-interaction --prefer-dist --no-progress
+
+      - run: npm ci && npm run build
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - run: vendor/bin/pint --test
+
+      - name: Translations are complete
+        run: php artisan cpx:lang-check --agent=../agent
+
+      - run: php artisan test

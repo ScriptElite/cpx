@@ -1,0 +1,170 @@
+      <!-- 标题 -->
+      <div>
+        <h1 class="text-[22px] font-semibold tracking-tight">服务</h1>
+        <p class="mt-1 text-[13px] text-muted">重启、停止服务器服务并管理 PHP 版本。要安装新软件，请前往 <a href="components.html" class="text-accent hover:underline">软件管理</a>。</p>
+      </div>
+
+      <section class="rounded-xl border border-line bg-surface min-w-0">
+        <div class="px-5 flex gap-5 border-b border-line text-[13.5px] overflow-x-auto scroll-thin" role="tablist">
+          <button role="tab" data-tab="t-svc" class="tab h-12 border-b-2 -mb-px whitespace-nowrap">服务</button>
+          <button role="tab" data-tab="t-php" class="tab h-12 border-b-2 -mb-px whitespace-nowrap">PHP 版本</button>
+        </div>
+
+        <!-- 服务 -->
+        <div id="t-svc" class="panel">
+          <div class="relative overflow-x-auto scroll-thin">
+            <table class="w-full text-[13.5px] min-w-[600px]">
+              <thead>
+                <tr class="text-left text-2xs uppercase tracking-[.06em] text-muted border-b border-line">
+                  <th class="font-medium px-5 py-2.5">服务</th>
+                  <th class="font-medium px-3 py-2.5">版本</th>
+                  <th class="font-medium px-3 py-2.5">状态</th>
+                  <th class="font-medium px-3 py-2.5">运行时长</th>
+                  <th class="px-3"></th>
+                </tr>
+              </thead>
+              <tbody id="svc" class="divide-y divide-line"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- PHP 版本 -->
+        <div id="t-php" class="panel" hidden>
+          <div class="relative overflow-x-auto scroll-thin">
+            <table class="w-full text-[13.5px] min-w-[600px]">
+              <thead>
+                <tr class="text-left text-2xs uppercase tracking-[.06em] text-muted border-b border-line">
+                  <th class="font-medium px-5 py-2.5">版本</th>
+                  <th class="font-medium px-3 py-2.5">状态</th>
+                  <th class="font-medium px-3 py-2.5 text-right">使用站点</th>
+                  <th class="font-medium px-3 py-2.5">安全支持</th>
+                  <th class="px-3"></th>
+                </tr>
+              </thead>
+              <tbody id="php" class="divide-y divide-line"></tbody>
+            </table>
+          </div>
+          <p class="px-5 py-3 border-t border-line text-2xs text-muted">如需移除正在使用的版本，请先将站点切换到其他版本。</p>
+        </div>
+      </section>
+
+      <!-- 停止确认 -->
+      <div id="stopModal" hidden class="fixed inset-0 z-50 bg-black/40 grid place-items-center p-4">
+        <div class="w-full max-w-md rounded-xl border border-line bg-surface shadow-xl p-5 text-[13.5px]" role="dialog" aria-modal="true" aria-labelledby="stopTitle">
+          <p id="stopTitle" class="font-semibold"></p>
+          <p id="stopText" class="mt-1 text-[13px] text-muted"></p>
+          <div class="mt-4 flex justify-end gap-2">
+            <button id="stopCancel" class="h-9 px-3.5 rounded-md border border-line hover:bg-surface-2 text-[13.5px]">取消</button>
+            <button id="stopOk" class="h-9 px-3.5 rounded-md bg-crit text-on-crit text-[13.5px] font-medium">停止</button>
+          </div>
+        </div>
+      </div>
+
+<script>
+  // 名称, systemd 单元, 版本, 状态 (ok|warn|off), 备注, 运行时长, 停止后的影响
+  const groups = [
+    ['托管服务', [
+      ['Nginx', 'nginx.service', '1.26.2', 'ok', '', '41 天', '全部 24 个站点将无法访问。'],
+      ['PHP-FPM', 'php8.3/8.4/8.5-fpm', '8.3 · 8.4 · 8.5', 'ok', '', '6 天', '使用 PHP 的 23 个站点会报错。'],
+      ['MySQL', 'mysql.service', '8.4.3', 'ok', '', '41 天', '使用数据库的所有站点都会报错。'],
+      ['Redis', 'redis-server.service', '7.4.1', 'ok', '', '41 天', '缓存和 Laravel 队列将停止。'],
+      ['PowerDNS', 'pdns.service', '4.9.2', 'ok', '', '41 天', '61 个 DNS 区域将无法从此服务器解析。'],
+      ['Postfix', 'postfix@-.service', '3.8.6', 'warn', '队列中有 312 封邮件', '41 天', '邮件收发将停止。'],
+      ['Dovecot', 'dovecot.service', '2.3.21', 'ok', '', '41 天', '用户将无法连接邮箱。'],
+      ['Rspamd', 'rspamd.service', '3.10', 'ok', '', '41 天', '收到的邮件将跳过垃圾邮件扫描。'],
+      ['Pure-FTPd', 'pure-ftpd.service', '1.0.51', 'off', '', '—', ''],
+    ]],
+    ['Cpx 面板', [
+      ['Cpx Agent', 'cpx-agent.service', '1.4.1', 'ok', '', '41 天', '面板无法管理服务器，监控将停止。'],
+      ['Panel PHP', 'cpx-php.service', '8.5.1', 'ok', '', '6 天', '将无法访问面板。需要通过 SSH 重启。'],
+      ['Panel PostgreSQL', 'cpx-postgresql.service', '17.2', 'ok', '', '41 天', '面板将停止工作，站点不受影响。'],
+      ['Panel Nginx', 'cpx-nginx.service', '1.26.2', 'ok', '', '41 天', '无法通过 :8443 访问面板。'],
+    ]],
+  ];
+  const ST = {
+    ok: ['bg-ok-soft text-ok', 'bg-ok', '运行中'],
+    warn: ['bg-warn-soft text-warn', 'bg-warn', '运行中'],
+    off: ['bg-surface-2 text-muted', 'bg-muted', '已停止'],
+  };
+  const ib = 'w-8 h-8 grid place-items-center rounded-md text-muted hover:bg-surface-2 hover:text-fg';
+  const svc = document.getElementById('svc');
+  const draw = () => {
+    svc.innerHTML = groups.map(([g, list], gi) => `<tr class="bg-surface-2/60"><td colspan="5" class="px-5 py-2 text-2xs uppercase tracking-[.06em] text-muted font-medium">${g}</td></tr>` +
+      list.map(([n, unit, v, st, note, up], i) => {
+        const b = ST[st];
+        return `<tr class="hover:bg-surface-2/60">
+          <td class="px-5 py-2.5 whitespace-nowrap"><span>${n}</span> <span class="ml-1 font-mono text-[12px] text-muted">${unit}</span></td>
+          <td class="px-3 py-3 font-mono text-[13px] whitespace-nowrap">${v}</td>
+          <td class="px-3 py-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full ${b[0]}"><i class="w-1.5 h-1.5 rounded-full ${b[1]}"></i>${b[2]}</span>${note ? `<span class="ml-2 text-2xs text-warn">${note}</span>` : ''}</td>
+          <td class="px-3 py-3 num text-muted whitespace-nowrap">${up}</td>
+          <td class="px-3 py-3"><div class="flex justify-end gap-1">${st === 'off'
+            ? `<button data-start="${gi}-${i}" class="${ib}" title="启动" aria-label="启动 ${n}"><i data-lucide="play" class="w-4 h-4"></i></button>`
+            : `<button data-restart="${gi}-${i}" class="${ib}" title="重启" aria-label="重启 ${n}"><i data-lucide="rotate-cw" class="w-4 h-4"></i></button>
+               <button data-stop="${gi}-${i}" class="${ib} hover:text-crit" title="停止" aria-label="停止 ${n}"><i data-lucide="square" class="w-4 h-4"></i></button>`}</div></td>
+        </tr>`;
+      }).join('')).join('');
+    lucide.createIcons();
+  };
+  const get = k => { const [g, i] = k.split('-'); return groups[g][1][i]; };
+  const m = document.getElementById('stopModal');
+  let cur;
+  svc.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.restart) toast(`${get(b.dataset.restart)[0]} 已重启。`);
+    if (b.dataset.start) { const s = get(b.dataset.start); s[3] = 'ok'; s[5] = '刚刚'; draw(); toast(`${s[0]} 已启动。`); }
+    if (b.dataset.stop) {
+      cur = get(b.dataset.stop);
+      document.getElementById('stopTitle').textContent = `确定要停止 ${cur[0]} 吗？`;
+      document.getElementById('stopText').textContent = cur[6];
+      m.hidden = false;
+    }
+  });
+  document.getElementById('stopCancel').onclick = () => m.hidden = true;
+  document.getElementById('stopOk').onclick = () => {
+    cur[3] = 'off'; cur[5] = '—'; draw(); m.hidden = true;
+    toast(`${cur[0]} 已停止。`, true);
+  };
+  draw();
+
+  // PHP 版本
+  const php = [
+    ['8.5', '8.5.1', 9, '2029年12月31日', 1],
+    ['8.4', '8.4.14', 12, '2028年12月31日', 0],
+    ['8.3', '8.3.27', 3, '2027年12月31日', 0],
+    ['8.2', '', 0, '2026年12月31日', 0],
+    ['8.1', '', 0, '已结束支持', 0],
+  ];
+  const phpEl = document.getElementById('php');
+  const drawPhp = () => {
+    phpEl.innerHTML = php.map(([v, full, n, eol, def], i) => `<tr class="hover:bg-surface-2/60">
+      <td class="px-5 py-3 whitespace-nowrap"><span class="font-mono text-[13px]">PHP ${full || v}</span>${def ? '<span class="ml-2 text-2xs font-medium px-2 py-0.5 rounded-full bg-accent-soft text-accent">默认</span>' : ''}</td>
+      <td class="px-3 py-3">${full
+        ? '<span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full bg-ok-soft text-ok"><i class="w-1.5 h-1.5 rounded-full bg-ok"></i>已安装</span>'
+        : '<span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full bg-surface-2 text-muted"><i class="w-1.5 h-1.5 rounded-full bg-muted"></i>未安装</span>'}</td>
+      <td class="px-3 py-3 text-right num">${full ? n : '—'}</td>
+      <td class="px-3 py-3 num whitespace-nowrap ${eol === '已结束支持' ? 'text-warn' : 'text-muted'}">${eol}</td>
+      <td class="px-3 py-3 text-right">${full
+        ? `<button data-rm="${i}" ${n || def ? 'disabled' : ''} class="text-[13px] text-muted hover:text-crit disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-muted">移除</button>`
+        : `<button data-in="${i}" class="text-[13px] text-accent hover:underline">安装</button>`}</td>
+    </tr>`).join('');
+  };
+  phpEl.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (b.dataset.in) { const p = php[b.dataset.in]; p[1] = p[0] + '.0'; drawPhp(); toast(`正在安装 PHP ${p[0]}，约需 1 分钟。`); }
+    if (b.dataset.rm) { const p = php[b.dataset.rm]; p[1] = ''; drawPhp(); toast(`PHP ${p[0]} 已移除。`, true); }
+  });
+  drawPhp();
+
+  // 标签页
+  const tabs = document.querySelectorAll('.tab');
+  const setTab = id => {
+    tabs.forEach(t => {
+      const on = t.dataset.tab === id;
+      t.setAttribute('aria-selected', on);
+      t.className = 'tab h-12 border-b-2 -mb-px whitespace-nowrap ' + (on ? 'border-accent font-medium text-fg' : 'border-transparent text-muted hover:text-fg');
+    });
+    document.querySelectorAll('.panel').forEach(p => p.hidden = p.id !== id);
+  };
+  tabs.forEach(t => t.onclick = () => setTab(t.dataset.tab));
+  setTab('t-svc');
+</script>

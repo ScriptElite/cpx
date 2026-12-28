@@ -1,0 +1,538 @@
+{
+  "connect": {
+    "host_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOpKbGPinFIKvvVQexMuxfmVR3auvr57kkIe6mkURtIs",
+    "fingerprint": "SHA256:z/fSv0Z0RZS+Lccbc6ZoOWwt/fbj1VFJGSBKQbo4icE",
+    "hostname": "plesk.oldserver.com",
+    "version": "18.0.63 · Ubuntu 22.04",
+    "subscriptions": [
+      {
+        "id": 4,
+        "domain": "workshop.net",
+        "user": "workshop",
+        "owner": "admin",
+        "size": 18874368,
+        "domains": 0
+      },
+      {
+        "id": 1,
+        "domain": "cafe.com",
+        "user": "cafeweb",
+        "owner": "mehmet",
+        "size": 268435456,
+        "domains": 1
+      }
+    ]
+  },
+  "convert": {
+    "key": "mig-p",
+    "items": [
+      {
+        "name": "cafe.com",
+        "size": 14848,
+        "parts": {
+          "certificates": 1529,
+          "databases": 184,
+          "files": 796,
+          "home": 510,
+          "mail": 279
+        },
+        "skipped": {},
+        "incremental": [],
+        "warnings": []
+      },
+      {
+        "name": "cafemenu.net",
+        "size": 8704,
+        "parts": {
+          "databases": 187,
+          "files": 487,
+          "mail": 193
+        },
+        "skipped": {},
+        "incremental": [],
+        "warnings": []
+      }
+    ],
+    "size": 23552,
+    "passwords": [
+      {
+        "name": "cafe_wpu",
+        "password": "mZeANJaLrCXNvLpdMbhxQLqM",
+        "files": [
+          "/home/cafeweb/web/cafe.com/public_html/wp-config.php"
+        ]
+      }
+    ],
+    "notes": null
+  },
+  "inspect": {
+    "source": "pl-1",
+    "plan": {
+      "source": "plesk",
+      "user": "cafeweb",
+      "contact": "mehmet@cafe.com",
+      "package": "Kurumsal",
+      "main_domain": "cafe.com",
+      "old_ips": [
+        "192.0.2.10",
+        "10.0.0.12",
+        "2001:db8::10"
+      ],
+      "sites": [
+        {
+          "domain": "cafe.com",
+          "kind": "main",
+          "docroot": "httpdocs",
+          "php": "8.2",
+          "aliases": [
+            "cafe.net"
+          ],
+          "subdomains": [
+            {
+              "name": "blog.cafe.com",
+              "docroot": "blog.cafe.com",
+              "web_root": "subdomains/blog"
+            }
+          ],
+          "certificate": {
+            "names": [
+              "cafe.com",
+              "www.cafe.com"
+            ],
+            "issuer": "Let's Encrypt",
+            "not_after": "2036-01-01T00:00:00Z"
+          }
+        },
+        {
+          "domain": "cafemenu.net",
+          "kind": "addon",
+          "docroot": "cafemenu.net",
+          "php": "7.4",
+          "aliases": [
+            "cafemenu.com"
+          ],
+          "subdomains": []
+        }
+      ],
+      "databases": [
+        {
+          "name": "cafe_wp",
+          "size": 182,
+          "site": "cafe.com"
+        },
+        {
+          "name": "cafemenu_db",
+          "size": 186,
+          "site": "cafemenu.net"
+        }
+      ],
+      "database_users": [
+        {
+          "name": "cafe_wpu",
+          "databases": [
+            "cafe_wp"
+          ],
+          "keeps_password": false
+        },
+        {
+          "name": "cafemenu_u",
+          "databases": [
+            "cafemenu_db"
+          ],
+          "keeps_password": true,
+          "remote_hosts": [
+            "%"
+          ]
+        }
+      ],
+      "mail": [
+        {
+          "domain": "cafe.com",
+          "site": "cafe.com",
+          "mailboxes": [
+            {
+              "name": "info",
+              "quota_mb": 1024,
+              "size": 69,
+              "keeps_password": true
+            }
+          ],
+          "forwarders": 2
+        },
+        {
+          "domain": "cafemenu.net",
+          "site": "cafemenu.net",
+          "mailboxes": [
+            {
+              "name": "menu",
+              "quota_mb": 0,
+              "size": 23,
+              "keeps_password": true
+            }
+          ],
+          "forwarders": 0
+        }
+      ],
+      "zones": [
+        {
+          "name": "cafe.com",
+          "site": "cafe.com",
+          "records": 16
+        },
+        {
+          "name": "cafe.net",
+          "site": "cafe.com",
+          "records": 2
+        },
+        {
+          "name": "cafemenu.net",
+          "site": "cafemenu.net",
+          "records": 4
+        }
+      ],
+      "cron": [
+        "*/10 * * * * /opt/plesk/php/8.2/bin/php -f /var/www/vhosts/cafe.com/httpdocs/wp-cron.php"
+      ],
+      "ftp": [
+        "cafe_tasarim"
+      ],
+      "size": 69120,
+      "unpacked": 5413,
+      "files_size": 489,
+      "mail_size": 92,
+      "databases_size": 368,
+      "notes": [
+        {
+          "code": "plesk-no-hosting",
+          "subject": "oldcafe.com"
+        },
+        {
+          "code": "alias-mail",
+          "subject": "cafe.net"
+        },
+        {
+          "code": "old-path",
+          "subject": "httpdocs/wp-config.php"
+        },
+        {
+          "code": "remote-database",
+          "subject": "cafe_rapor"
+        },
+        {
+          "code": "postgresql",
+          "subject": "cafe_analytics"
+        }
+      ]
+    },
+    "free_backups": 17622765568,
+    "free_home": 17622765568
+  },
+  "meta": {
+    "cafe.com": {
+      "version": 1,
+      "site": {
+        "aliases": [
+          "www.cafe.com",
+          "cafe.net",
+          "www.cafe.net"
+        ],
+        "apache_directives": null,
+        "domain": "cafe.com",
+        "error_pages": null,
+        "https_redirect": true,
+        "nginx_directives": null,
+        "php_version": "8.2",
+        "redirects": [],
+        "subdomains": [
+          {
+            "name": "blog.cafe.com",
+            "web_root": "subdomains/blog"
+          }
+        ],
+        "web_root": "public_html",
+        "web_server": "nginx"
+      },
+      "account": {
+        "customer_id": null,
+        "name": "cafeweb"
+      },
+      "databases": [
+        {
+          "server": "mysql",
+          "name": "cafe_wp"
+        }
+      ],
+      "database_users": [
+        {
+          "server": "mysql",
+          "name": "cafe_wpu",
+          "hosts": [],
+          "grants": [
+            {
+              "database": "cafe_wp",
+              "access": "all"
+            }
+          ]
+        }
+      ],
+      "mail": {
+        "forwarders": [
+          {
+            "destinations": [
+              "info@cafe.com"
+            ],
+            "name": "contact"
+          },
+          {
+            "destinations": [
+              "info@cafe.com",
+              "mehmet@gmail.com"
+            ],
+            "name": "orders"
+          }
+        ],
+        "mailboxes": [
+          {
+            "autoreply": null,
+            "forward_to": [],
+            "keep_copy": true,
+            "name": "info",
+            "password_hash": "{SHA512-CRYPT}$6$z8Z3u6YgmbWpSkDN$rhURFvVZKCLml.LdE/K3wthLesXfwXrkyCZmiumol/3diIdEVqSkl8fzlYv/vsgcnq7zgSetypHAbNdHs2TeH1",
+            "quota_mb": 1024
+          }
+        ],
+        "manage_dns": true,
+        "spam_filter": true
+      },
+      "dns": {
+        "records": [
+          {
+            "content": "203.0.113.50",
+            "name": "@",
+            "priority": null,
+            "ttl": 3600,
+            "type": "A"
+          },
+          {
+            "content": "203.0.113.50",
+            "name": "ns1",
+            "priority": null,
+            "ttl": 3600,
+            "type": "A"
+          },
+          {
+            "content": "cafe.com.",
+            "name": "www",
+            "priority": null,
+            "ttl": 3600,
+            "type": "CNAME"
+          },
+          {
+            "content": "203.0.113.50",
+            "name": "mail",
+            "priority": null,
+            "ttl": 3600,
+            "type": "A"
+          },
+          {
+            "content": "cafe.com.",
+            "name": "ftp",
+            "priority": null,
+            "ttl": 3600,
+            "type": "CNAME"
+          },
+          {
+            "content": "203.0.113.50",
+            "name": "blog",
+            "priority": null,
+            "ttl": 3600,
+            "type": "A"
+          },
+          {
+            "content": "v=spf1 +a +mx +a:plesk.oldserver.com +ip4:203.0.113.50 -all",
+            "name": "@",
+            "priority": null,
+            "ttl": 3600,
+            "type": "TXT"
+          },
+          {
+            "content": "v=DMARC1; p=none",
+            "name": "_dmarc",
+            "priority": null,
+            "ttl": 3600,
+            "type": "TXT"
+          },
+          {
+            "content": "cafe.myshopify.com.",
+            "name": "orders",
+            "priority": null,
+            "ttl": 3600,
+            "type": "CNAME"
+          },
+          {
+            "content": "5 5060 sip.cafe.com.",
+            "name": "_sip._tcp",
+            "priority": 10,
+            "ttl": 3600,
+            "type": "SRV"
+          },
+          {
+            "content": "0 issue \"letsencrypt.org\"",
+            "name": "@",
+            "priority": null,
+            "ttl": 3600,
+            "type": "CAA"
+          }
+        ],
+        "zone": {
+          "name": "cafe.com"
+        }
+      },
+      "certificates": [
+        {
+          "auto_renew": false,
+          "challenge": null,
+          "domains": [
+            "cafe.com",
+            "www.cafe.com"
+          ],
+          "fingerprint": "3D9B83488AC75AD8B804BCD41E9293996B6EB9577B16B2BE4EA7D8B1A580F392",
+          "in_use": true,
+          "issuer": "Let's Encrypt",
+          "kind": "site",
+          "name": "cafe.com",
+          "not_after": "2036-01-01T00:00:00Z",
+          "not_before": "2036-01-01T00:00:00Z",
+          "serial": "2",
+          "source": "custom"
+        }
+      ],
+      "laravel": null,
+      "migration": {
+        "source": "plesk",
+        "user": "cafeweb",
+        "zones": [
+          {
+            "name": "cafe.net",
+            "records": [
+              {
+                "content": "203.0.113.50",
+                "name": "@",
+                "priority": null,
+                "ttl": 3600,
+                "type": "A"
+              },
+              {
+                "content": "cafe.net.",
+                "name": "www",
+                "priority": null,
+                "ttl": 3600,
+                "type": "CNAME"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "cafemenu.net": {
+      "version": 1,
+      "site": {
+        "aliases": [
+          "www.cafemenu.net",
+          "cafemenu.com",
+          "www.cafemenu.com"
+        ],
+        "apache_directives": null,
+        "domain": "cafemenu.net",
+        "error_pages": null,
+        "https_redirect": true,
+        "nginx_directives": null,
+        "php_version": "7.4",
+        "redirects": [],
+        "subdomains": [],
+        "web_root": "public_html",
+        "web_server": "nginx"
+      },
+      "account": {
+        "customer_id": null,
+        "name": "cafeweb"
+      },
+      "databases": [
+        {
+          "server": "mysql",
+          "name": "cafemenu_db"
+        }
+      ],
+      "database_users": [
+        {
+          "server": "mysql",
+          "name": "cafemenu_u",
+          "hosts": [],
+          "grants": [
+            {
+              "database": "cafemenu_db",
+              "access": "readwrite"
+            }
+          ]
+        }
+      ],
+      "mail": {
+        "forwarders": [],
+        "mailboxes": [
+          {
+            "autoreply": null,
+            "forward_to": [],
+            "keep_copy": true,
+            "name": "menu",
+            "password_hash": "{SHA512-CRYPT}$6$0ih6wH7XzRKvxHlf$Gk4hFtKpWpufxgrsayUdEcnZpJdSw6htseuaxY.jbQM2v5MM5Xpji8u9yUxnEUqjG.o0Qt8jWcsXvK5oyxSmF0",
+            "quota_mb": 0
+          }
+        ],
+        "manage_dns": true,
+        "spam_filter": true
+      },
+      "dns": {
+        "records": [
+          {
+            "content": "203.0.113.50",
+            "name": "@",
+            "priority": null,
+            "ttl": 3600,
+            "type": "A"
+          },
+          {
+            "content": "cafemenu.net.",
+            "name": "www",
+            "priority": null,
+            "ttl": 3600,
+            "type": "CNAME"
+          },
+          {
+            "content": "mx.yandex.net.",
+            "name": "@",
+            "priority": 10,
+            "ttl": 3600,
+            "type": "MX"
+          },
+          {
+            "content": "google-site-verification=abc123",
+            "name": "@",
+            "priority": null,
+            "ttl": 3600,
+            "type": "TXT"
+          }
+        ],
+        "zone": {
+          "name": "cafemenu.net"
+        }
+      },
+      "certificates": [],
+      "laravel": null,
+      "migration": {
+        "source": "plesk",
+        "user": "cafeweb",
+        "zones": []
+      }
+    }
+  }
+}

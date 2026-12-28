@@ -1,0 +1,130 @@
+      <!-- 标题 -->
+      <div>
+        <nav class="text-[13px] text-muted flex items-center gap-1.5 flex-wrap" aria-label="位置"><a href="sites.html" class="hover:text-accent">站点</a><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i><a href="site-detail.html" class="font-mono hover:text-accent">coffee.example</a><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i><span class="text-fg">PHP 与 Web 服务器</span></nav>
+        <div class="mt-2 flex flex-wrap items-center gap-3 justify-between">
+          <h1 class="text-[22px] font-semibold tracking-tight">PHP 与 Web 服务器</h1>
+          <a href="site-detail.html" class="h-9 px-3.5 rounded-md border border-line bg-surface hover:bg-surface-2 text-[13.5px] font-medium flex items-center gap-2"><i data-lucide="arrow-left" class="w-4 h-4"></i>返回站点</a>
+        </div>
+        <p class="mt-1 text-[13px] text-muted max-w-3xl">这些设置仅对 <span class="font-mono text-fg">coffee.example</span> 生效。保留默认值时将沿用服务器的 PHP 设置。站点中的 <span class="font-mono">.user.ini</span> 或 <span class="font-mono">.htaccess</span> 文件可以覆盖这些值。</p>
+      </div>
+
+      <form id="phpForm" class="rounded-xl border border-line bg-surface min-w-0">
+        <!-- 版本与运行方式 -->
+        <div class="p-5 grid grid-cols-1 md:grid-cols-[220px_1fr] gap-x-6 gap-y-4 text-[13.5px] border-b border-line">
+          <label for="ver" class="md:pt-2 font-medium">PHP 版本</label>
+          <div class="flex flex-wrap items-center gap-3">
+            <select id="ver" class="h-9 px-2.5 rounded-md border border-line bg-surface w-56"><option>8.5.1</option><option>8.4.14</option><option selected>8.3.27</option></select>
+            <a href="#" data-toast="将在新标签页打开 phpinfo() 页面。" class="text-[13px] text-accent hover:underline flex items-center gap-1"><i data-lucide="info" class="w-3.5 h-3.5"></i>查看 phpinfo() 页面</a>
+          </div>
+
+          <label for="handler" class="md:pt-2 font-medium">Web 服务器与 PHP</label>
+          <div class="max-w-xl">
+            <select id="handler" class="h-9 px-2.5 rounded-md border border-line bg-surface w-full">
+              <optgroup label="仅 Nginx">
+                <option value="fpm-nginx" selected>Nginx + PHP-FPM（推荐）</option>
+                <option value="dfpm-nginx">Nginx + PHP-FPM，站点专属池</option>
+              </optgroup>
+              <optgroup label="通过 Apache（支持 .htaccess）">
+                <option value="fpm-apache">Nginx + Apache + PHP-FPM</option>
+                <option value="dfpm-apache">Nginx + Apache + PHP-FPM，站点专属池</option>
+                <option value="fcgi-apache">Nginx + Apache + FastCGI（旧版应用）</option>
+              </optgroup>
+            </select>
+            <p id="handlerHint" class="mt-1.5 text-[13px] text-muted"></p>
+          </div>
+        </div>
+
+        <div id="groups"></div>
+
+        <!-- 附加指令 -->
+        <div class="p-5 grid grid-cols-1 md:grid-cols-[220px_1fr] gap-x-6 gap-y-2 text-[13.5px] border-t border-line">
+          <label for="extra" class="font-medium">附加指令<span class="block text-2xs text-muted font-normal mt-0.5">php.ini 格式</span></label>
+          <div class="max-w-xl">
+            <textarea id="extra" rows="4" spellcheck="false" class="w-full px-3 py-2 rounded-md border border-line bg-surface focus:border-accent outline-none font-mono text-[13px]" placeholder="opcache.revalidate_freq = 60"></textarea>
+            <p class="mt-1.5 text-2xs text-muted">值中可以使用：<span class="font-mono">{DOCROOT}</span> 站点根目录（<span class="font-mono">/var/www/coffee.example/httpdocs</span>），<span class="font-mono">{TMP}</span> 临时目录。</p>
+          </div>
+        </div>
+
+        <div class="px-5 py-3 border-t border-line flex flex-wrap items-center gap-3 sticky bottom-0 bg-surface rounded-b-xl">
+          <button type="submit" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium">保存</button>
+          <a href="site-detail.html" class="h-9 px-3.5 rounded-md border border-line hover:bg-surface-2 text-[13.5px] grid place-items-center">取消</a>
+          <span id="dirty" class="text-[13px] text-muted"></span>
+        </div>
+      </form>
+
+<script>
+  // 站点 PHP 设置：左侧标签，右侧可编辑的值 + 说明。[名称, 默认值, 建议值, 说明, 当前值]
+  const G = [
+    ['性能与安全', [
+      ['memory_limit', '128M', ['128M', '256M', '512M', '1G'], '单个脚本可使用的最大内存。', '256M'],
+      ['max_execution_time', '30', ['30', '60', '120', '300'], '脚本在被终止前可运行的时间（秒）。', ''],
+      ['max_input_time', '60', ['60', '120', '300'], '处理传入数据允许的时间（秒）。', ''],
+      ['post_max_size', '8M', ['8M', '32M', '64M', '128M'], '可通过 POST 发送的最大数据量。必须大于 upload_max_filesize，且小于 memory_limit。', '64M'],
+      ['upload_max_filesize', '2M', ['2M', '16M', '32M', '64M'], '可上传的最大文件大小。', '32M'],
+      ['max_input_vars', '1000', ['1000', '3000', '5000'], '单个请求可接受的最大变量数。大型 WooCommerce 表单请适当增大。', '3000'],
+      ['opcache.enable', 'on', ['on', 'off'], '将已编译的 PHP 代码保留在内存中，可显著提升站点速度。', ''],
+      ['disable_functions', 'exec,passthru,shell_exec,system', [], '要禁用的 PHP 函数，以逗号分隔。', ''],
+    ]],
+    ['常规设置', [
+      ['open_basedir', '{DOCROOT}:{TMP}', [], 'PHP 可访问的目录。可阻止站点读取其他客户的文件。', ''],
+      ['date.timezone', 'Asia/Shanghai', ['Asia/Shanghai', 'UTC'], '日期函数使用的时区。', ''],
+      ['session.save_path', '/var/lib/php/sessions', [], '会话文件的存放目录。', ''],
+      ['short_open_tag', 'off', ['on', 'off'], '允许使用 &lt;? 短开标签。', ''],
+      ['display_errors', 'off', ['on', 'off'], '向访客显示错误。线上站点应关闭。', ''],
+      ['log_errors', 'on', ['on', 'off'], '将错误写入站点的错误日志。', ''],
+      ['error_reporting', 'E_ALL & ~E_DEPRECATED', ['E_ALL', 'E_ALL & ~E_DEPRECATED', 'E_ALL & ~E_NOTICE'], '要报告哪些错误类型。', ''],
+    ]],
+  ];
+  const vals = {};
+  document.getElementById('groups').innerHTML = G.map(([g, list]) => `
+    <div class="p-5 ${g === G[0][0] ? '' : 'border-t border-line'}">
+      <h2 class="text-[14.5px] font-semibold mb-4">${g}</h2>
+      <div class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-x-6 gap-y-4 text-[13.5px]">
+        ${list.map(([n, def, opts, desc, cur]) => { vals[n] = cur; return `
+          <label for="f-${n}" class="md:pt-2 font-mono text-[13px] break-all">${n}</label>
+          <div class="max-w-xl">
+            <div class="flex items-center gap-3">
+              <input id="f-${n}" data-n="${n}" data-def="${def}" list="l-${n}" value="${cur}" placeholder="${def}（默认）" autocomplete="off" class="pv h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none font-mono text-[13px] w-full ${opts.length ? 'sm:w-80' : ''}">
+              <datalist id="l-${n}">${opts.map(o => `<option value="${o}">`).join('')}</datalist>
+              <button type="button" data-reset="${n}" class="text-[13px] text-accent hover:underline whitespace-nowrap ${cur ? '' : 'invisible'}">恢复默认值</button>
+            </div>
+            <p class="mt-1 text-2xs text-muted">${desc}</p>
+          </div>`; }).join('')}
+      </div>
+    </div>`).join('');
+
+  const H = {
+    'fpm-nginx': 'Nginx 将 PHP 请求直接转发给 PHP-FPM。速度最快；.htaccess 文件不生效。',
+    'dfpm-nginx': '为该站点分配独立的 PHP-FPM 池。可避免高负载站点拖慢其他站点。',
+    'fpm-apache': 'Nginx 提供静态文件，PHP 请求经由 Apache 处理。.htaccess 文件生效。',
+    'dfpm-apache': '通过 Apache 运行，并使用该站点专属的 PHP-FPM 池。.htaccess 文件生效。',
+    'fcgi-apache': '适用于旧版应用。相比 FPM 占用更多内存。',
+  };
+  const handler = document.getElementById('handler'), hint = document.getElementById('handlerHint');
+  const showHint = () => {
+    hint.innerHTML = H[handler.value] + (handler.value.includes('apache') ? ' 此服务器已安装 Apache，并用于 5 个站点。 <a href="components.html" class="text-accent hover:underline">软件管理</a>' : '');
+  };
+  handler.onchange = () => { showHint(); markDirty(); };
+  showHint();
+
+  const dirty = document.getElementById('dirty');
+  const markDirty = () => dirty.textContent = '有未保存的更改。';
+  const form = document.getElementById('phpForm');
+  form.addEventListener('input', e => {
+    if (e.target.matches('.pv')) form.querySelector(`[data-reset="${e.target.dataset.n}"]`).classList.toggle('invisible', !e.target.value);
+    markDirty();
+  });
+  form.addEventListener('click', e => {
+    const b = e.target.closest('[data-reset]'); if (!b) return;
+    const i = document.getElementById('f-' + b.dataset.reset); i.value = ''; b.classList.add('invisible'); markDirty();
+  });
+  document.getElementById('ver').onchange = markDirty;
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const up = form.querySelector('#f-upload_max_filesize').value || '2M', post = form.querySelector('#f-post_max_size').value || '8M';
+    const mb = v => parseFloat(v) * (/g/i.test(v) ? 1024 : 1);
+    if (mb(post) < mb(up)) { toast('post_max_size 不能小于 upload_max_filesize。'); return; }
+    dirty.textContent = '';
+    toast(handler.value.includes('apache') ? '已保存。站点现在通过 Apache 运行，配置已通过测试。' : 'PHP 设置已保存，PHP-FPM 已重新加载。', true);
+  });
+</script>

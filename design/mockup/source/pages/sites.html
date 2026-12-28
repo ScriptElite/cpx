@@ -1,0 +1,159 @@
+      <!-- 标题 -->
+      <div>
+        <h1 class="text-[22px] font-semibold tracking-tight">站点</h1>
+        <p class="mt-1 text-[13px] text-muted">管理服务器上的网站和域名。</p>
+      </div>
+
+      <section class="rounded-xl border border-line bg-surface min-w-0">
+        <div class="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-line">
+          <button id="newSite" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i>添加站点</button>
+          <button id="delSel" disabled class="h-9 px-3.5 rounded-md border border-line bg-surface hover:bg-surface-2 text-[13.5px] disabled:opacity-40 disabled:cursor-not-allowed">删除</button>
+          <div class="ml-auto flex items-center gap-2 w-full sm:w-auto">
+            <label class="shrink-0"><span class="sr-only">按应用筛选</span>
+              <select id="f" class="h-9 px-2.5 rounded-md border border-line bg-surface text-[13.5px] focus:border-accent outline-none"><option value="">全部</option><option>Laravel</option><option>WordPress</option><option>PHP</option></select>
+            </label>
+            <label class="relative flex-1 sm:w-64">
+              <span class="sr-only">搜索站点</span>
+              <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="q" type="search" placeholder="搜索" class="w-full h-9 pl-9 pr-3 rounded-md bg-surface-2 border border-transparent focus:border-accent focus:bg-surface outline-none text-[13.5px]">
+            </label>
+          </div>
+        </div>
+        <div class="relative overflow-x-auto scroll-thin">
+          <table class="w-full text-[13.5px] min-w-[760px]">
+            <thead>
+              <tr class="text-left text-2xs uppercase tracking-[.06em] text-muted border-b border-line">
+                <th class="w-10 pl-5 py-2.5"><input id="all" type="checkbox" aria-label="全选" class="w-4 h-4 accent-[rgb(var(--accent))]"></th>
+                <th class="font-medium px-3 py-2.5">域名</th>
+                <th class="font-medium px-3 py-2.5">应用</th>
+                <th class="font-medium px-3 py-2.5">客户</th>
+                <th class="font-medium px-3 py-2.5">PHP</th>
+                <th class="font-medium px-3 py-2.5 text-right">磁盘</th>
+                <th class="font-medium px-3 pr-5 py-2.5">状态</th>
+              </tr>
+            </thead>
+            <tbody id="rows" class="divide-y divide-line"></tbody>
+          </table>
+        </div>
+        <div class="px-5 py-3 border-t border-line flex items-center gap-3 text-2xs text-muted num">
+          <span id="count"></span>
+          <span class="ml-auto flex items-center gap-1">
+            <button disabled class="h-7 px-2.5 rounded-md border border-line text-[12.5px] disabled:opacity-40">上一页</button>
+            <span class="px-2">第 1 页 / 共 2 页</span>
+            <button data-toast="第 2 页已加载。" class="h-7 px-2.5 rounded-md border border-line hover:bg-surface-2 text-[12.5px] text-fg">下一页</button>
+          </span>
+        </div>
+      </section>
+
+      <!-- 添加站点 -->
+      <div id="siteModal" hidden class="fixed inset-0 z-50 bg-black/40 grid place-items-center p-4">
+        <form id="siteForm" class="w-full max-w-lg rounded-xl border border-line bg-surface shadow-xl" role="dialog" aria-modal="true" aria-labelledby="siteTitle">
+          <h2 id="siteTitle" class="px-5 h-12 flex items-center border-b border-line text-[14.5px] font-semibold">添加站点</h2>
+          <div class="p-5 space-y-4 text-[13.5px]">
+            <div>
+              <label for="m1" class="block mb-1.5">域名</label>
+              <input id="m1" required placeholder="example.com" class="w-full h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none font-mono text-[13px]">
+            </div>
+            <div>
+              <label for="m2" class="block mb-1.5">客户</label>
+              <select id="m2" class="w-full h-9 px-2.5 rounded-md border border-line bg-surface"><option>咖啡工坊</option><option>商城在线</option><option>快捷物流</option><option>阿特拉斯出版</option><option>蓝色诊所</option></select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="m3" class="block mb-1.5">应用</label>
+                <select id="m3" class="w-full h-9 px-2.5 rounded-md border border-line bg-surface"><option>空白站点</option><option>WordPress</option><option>Laravel</option></select>
+              </div>
+              <div>
+                <label for="m4" class="block mb-1.5">PHP 版本</label>
+                <select id="m4" class="w-full h-9 px-2.5 rounded-md border border-line bg-surface"><option>8.4</option><option>8.3</option><option>8.5</option></select>
+              </div>
+            </div>
+          </div>
+          <div class="px-5 py-3 border-t border-line flex justify-end gap-2">
+            <button type="button" id="siteCancel" class="h-9 px-3.5 rounded-md border border-line hover:bg-surface-2 text-[13.5px]">取消</button>
+            <button type="submit" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium">创建站点</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 删除确认 -->
+      <div id="delModal" hidden class="fixed inset-0 z-50 bg-black/40 grid place-items-center p-4">
+        <div class="w-full max-w-md rounded-xl border border-line bg-surface shadow-xl p-5 text-[13.5px]" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+          <p id="delTitle" class="font-semibold"></p>
+          <p class="mt-1 text-[13px] text-muted">将删除文件、数据库、邮箱和 DNS 区域。此操作无法撤销。</p>
+          <div class="mt-4 flex justify-end gap-2">
+            <button id="delCancel" class="h-9 px-3.5 rounded-md border border-line hover:bg-surface-2 text-[13.5px]">取消</button>
+            <button id="delOk" class="h-9 px-3.5 rounded-md bg-crit text-on-crit text-[13.5px] font-medium">删除</button>
+          </div>
+        </div>
+      </div>
+
+<script>
+  const st = {
+    ok: ['bg-ok-soft text-ok', 'bg-ok'], warn: ['bg-warn-soft text-warn', 'bg-warn'],
+    crit: ['bg-crit-soft text-crit', 'bg-crit'], off: ['bg-surface-2 text-muted', 'bg-muted'],
+  };
+  let sites = [
+    ['shoponline.com', 'WordPress', '商城在线', '8.3', 14.2, 'crit', '遭受攻击'],
+    ['logistics.example', 'Laravel', '快捷物流', '8.4', 3.1, 'warn', '队列卡住'],
+    ['panel.logistics.example', 'Laravel', '快捷物流', '8.4', 2.4, 'warn', '队列卡住'],
+    ['api.fastcargo.example', 'Laravel', '快捷物流', '8.5', 4.8, 'ok', '运行中'],
+    ['staging.fastcargo.example', 'Laravel', '快捷物流', '8.5', 1.9, 'warn', '部署失败'],
+    ['news.example', 'Laravel', '阿特拉斯出版', '8.3', 6.2, 'ok', '运行中'],
+    ['atlas.example', 'WordPress', '阿特拉斯出版', '8.3', 11.7, 'ok', '运行中'],
+    ['coffee.example', 'WordPress', '咖啡工坊', '8.3', 6.8, 'ok', '运行中'],
+    ['old.coffee.example', 'PHP', '咖啡工坊', '8.3', 0.9, 'warn', 'DNS 位于其他服务器'],
+    ['clinic.example', 'PHP', '蓝色诊所', '8.4', 1.2, 'ok', '运行中'],
+  ];
+  const gb = n => n.toLocaleString('zh-CN', { maximumFractionDigits: 1 }) + ' GB';
+  const rows = document.getElementById('rows'), q = document.getElementById('q'), f = document.getElementById('f');
+  const draw = () => {
+    const s = q.value.toLowerCase(), t = f.value;
+    const list = sites.filter(r => r[0].includes(s) && (!t || r[1] === t));
+    rows.innerHTML = list.map(([d, app, cust, php, disk, k, label]) => `<tr class="hover:bg-surface-2/60">
+        <td class="pl-5 py-3"><input type="checkbox" value="${d}" class="sel w-4 h-4 accent-[rgb(var(--accent))]" aria-label="选择 ${d}"></td>
+        <td class="px-3 py-3 font-mono text-[13px]"><a href="site-detail.html" class="hover:text-accent">${d}</a></td>
+        <td class="px-3 py-3 text-muted">${app}</td>
+        <td class="px-3 py-3">${cust}</td>
+        <td class="px-3 py-3 font-mono text-[13px]">${php}</td>
+        <td class="px-3 py-3 text-right num whitespace-nowrap">${gb(disk)}</td>
+        <td class="px-3 pr-5 py-3"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${st[k][0]}"><i class="w-1.5 h-1.5 rounded-full ${st[k][1]}"></i>${label}</span></td>
+      </tr>`).join('') || '<tr><td colspan="7" class="px-5 py-8 text-center text-muted">没有匹配的站点。</td></tr>';
+    document.getElementById('count').textContent = `1–${list.length} / 共 10 个站点`;
+    sync();
+  };
+  const delSel = document.getElementById('delSel'), all = document.getElementById('all');
+  const checked = () => [...rows.querySelectorAll('.sel:checked')].map(c => c.value);
+  const sync = () => { const n = checked().length; delSel.disabled = !n; delSel.textContent = n ? `删除 (${n})` : '删除'; all.checked = n && n === rows.querySelectorAll('.sel').length; };
+  rows.addEventListener('change', sync);
+  all.onchange = () => { rows.querySelectorAll('.sel').forEach(c => c.checked = all.checked); sync(); };
+  q.oninput = draw; f.onchange = draw;
+  draw();
+
+  // 删除确认
+  const dm = document.getElementById('delModal');
+  delSel.onclick = () => {
+    const c = checked();
+    document.getElementById('delTitle').textContent = c.length === 1 ? `确定要删除 ${c[0]} 吗？` : `确定要删除 ${c.length} 个站点吗？`;
+    dm.hidden = false;
+  };
+  document.getElementById('delCancel').onclick = () => dm.hidden = true;
+  document.getElementById('delOk').onclick = () => {
+    const c = checked(); sites = sites.filter(r => !c.includes(r[0]));
+    dm.hidden = true; all.checked = false; draw(); toast(`${c.length} 个站点已加入删除队列。`);
+  };
+
+  // 添加站点
+  const sm = document.getElementById('siteModal');
+  document.getElementById('newSite').onclick = () => { sm.hidden = false; document.getElementById('m1').focus(); };
+  document.getElementById('siteCancel').onclick = () => sm.hidden = true;
+  document.getElementById('siteForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const d = document.getElementById('m1').value.trim().toLowerCase();
+    if (!d) return;
+    const app = document.getElementById('m3').value;
+    sites.unshift([d, app === '空白站点' ? 'PHP' : app, document.getElementById('m2').value, document.getElementById('m4').value, 0, 'ok', '运行中']);
+    draw(); sm.hidden = true; e.target.reset();
+    toast(`${d} 已创建。正在获取 SSL 证书。`);
+  });
+</script>

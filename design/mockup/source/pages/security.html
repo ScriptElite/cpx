@@ -1,0 +1,258 @@
+      <!-- 标题 -->
+      <div>
+        <h1 class="text-[22px] font-semibold tracking-tight">安全</h1>
+        <p class="mt-1 text-[13px] text-muted">管理已封禁 IP 地址、防火墙规则和 Fail2ban 封禁。</p>
+      </div>
+
+      <section class="rounded-xl border border-line bg-surface min-w-0">
+        <div class="px-5 flex gap-5 border-b border-line text-[13.5px] overflow-x-auto scroll-thin" role="tablist">
+          <button role="tab" data-tab="t-ip" class="tab h-12 border-b-2 -mb-px whitespace-nowrap">已封禁 IP</button>
+          <button role="tab" data-tab="t-fw" class="tab h-12 border-b-2 -mb-px whitespace-nowrap">防火墙</button>
+          <button role="tab" data-tab="t-f2b" class="tab h-12 border-b-2 -mb-px whitespace-nowrap">Fail2ban</button>
+          <button role="tab" data-tab="t-set" class="tab h-12 border-b-2 -mb-px whitespace-nowrap">设置</button>
+        </div>
+
+        <!-- 已封禁 IP -->
+        <div id="t-ip" class="panel">
+          <div class="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-line">
+            <button id="newIp" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i>封禁 IP</button>
+            <label class="ml-auto relative w-full sm:w-64">
+              <span class="sr-only">搜索 IP</span>
+              <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="q" type="search" placeholder="搜索 IP 或原因" class="w-full h-9 pl-9 pr-3 rounded-md bg-surface-2 border border-transparent focus:border-accent focus:bg-surface outline-none text-[13.5px]">
+            </label>
+          </div>
+          <div class="relative overflow-x-auto scroll-thin">
+            <table class="w-full text-[13.5px] min-w-[760px]">
+              <thead>
+                <tr class="text-left text-2xs uppercase tracking-[.06em] text-muted border-b border-line">
+                  <th class="font-medium px-5 py-2.5">IP 地址</th>
+                  <th class="font-medium px-3 py-2.5">来源</th>
+                  <th class="font-medium px-3 py-2.5">原因</th>
+                  <th class="font-medium px-3 py-2.5">结束时间</th>
+                  <th class="px-3"></th>
+                </tr>
+              </thead>
+              <tbody id="ips" class="divide-y divide-line"></tbody>
+            </table>
+          </div>
+          <p class="px-5 py-3 border-t border-line text-2xs text-muted num" id="count"></p>
+        </div>
+
+        <!-- 防火墙 -->
+        <div id="t-fw" class="panel" hidden>
+          <div class="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-line">
+            <button data-toast="已打开添加规则表单。" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i>添加规则</button>
+            <span class="ml-auto text-2xs text-muted">nftables · 更改立即生效</span>
+          </div>
+          <div class="relative overflow-x-auto scroll-thin">
+            <table class="w-full text-[13.5px] min-w-[620px]">
+              <thead>
+                <tr class="text-left text-2xs uppercase tracking-[.06em] text-muted border-b border-line">
+                  <th class="font-medium px-5 py-2.5">服务</th>
+                  <th class="font-medium px-3 py-2.5">端口</th>
+                  <th class="font-medium px-3 py-2.5">允许</th>
+                  <th class="font-medium px-3 py-2.5 w-24">状态</th>
+                </tr>
+              </thead>
+              <tbody id="fw" class="divide-y divide-line"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Fail2ban -->
+        <div id="t-f2b" class="panel" hidden>
+          <div class="relative overflow-x-auto scroll-thin">
+            <table class="w-full text-[13.5px] min-w-[620px]">
+              <thead>
+                <tr class="text-left text-2xs uppercase tracking-[.06em] text-muted border-b border-line">
+                  <th class="font-medium px-5 py-2.5">封禁名称</th>
+                  <th class="font-medium px-3 py-2.5">受保护服务</th>
+                  <th class="font-medium px-3 py-2.5">规则</th>
+                  <th class="font-medium px-3 py-2.5 text-right">被封禁 IP</th>
+                  <th class="font-medium px-3 py-2.5">状态</th>
+                </tr>
+              </thead>
+              <tbody id="f2b" class="divide-y divide-line"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 设置 -->
+        <form id="t-set" class="panel px-5 py-5 max-w-3xl" hidden>
+          <div class="divide-y divide-line">
+            <div class="grid sm:grid-cols-[220px_1fr] gap-2 sm:gap-6 py-3.5 items-center">
+              <label for="s1" class="text-[13.5px]">SSH 端口</label>
+              <input id="s1" value="2222" inputmode="numeric" class="w-28 h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none text-[13.5px] num font-mono">
+            </div>
+            <div class="grid sm:grid-cols-[220px_1fr] gap-2 sm:gap-6 py-3.5 items-center">
+              <label for="s2" class="text-[13.5px]">Root 登录</label>
+              <select id="s2" class="w-full sm:w-64 h-9 px-2.5 rounded-md border border-line bg-surface text-[13.5px]"><option>仅密钥</option><option>关闭</option><option>开启</option></select>
+            </div>
+            <div class="grid sm:grid-cols-[220px_1fr] gap-2 sm:gap-6 py-3.5 items-center">
+              <span class="text-[13.5px]">密码登录</span>
+              <label class="flex items-center gap-2.5 text-[13.5px]"><input type="checkbox" class="w-4 h-4 accent-[rgb(var(--accent))]">允许通过密码登录 SSH</label>
+            </div>
+            <div class="grid sm:grid-cols-[220px_1fr] gap-2 sm:gap-6 py-3.5 items-center">
+              <span class="text-[13.5px]">两步验证</span>
+              <label class="flex items-center gap-2.5 text-[13.5px]"><input type="checkbox" checked class="w-4 h-4 accent-[rgb(var(--accent))]">所有用户登录面板时必须使用</label>
+            </div>
+            <div class="grid sm:grid-cols-[220px_1fr] gap-2 sm:gap-6 py-3.5 items-start">
+              <span class="text-[13.5px] sm:pt-0.5">Cpx AI 权限</span>
+              <div class="text-[13.5px] space-y-2">
+                <label class="flex items-center gap-2.5"><input type="checkbox" checked class="w-4 h-4 accent-[rgb(var(--accent))]">可封禁 IP（最长 1 小时）</label>
+                <label class="flex items-center gap-2.5"><input type="checkbox" checked class="w-4 h-4 accent-[rgb(var(--accent))]">可设置临时资源限制（最长 30 分钟）</label>
+                <p class="text-2xs text-muted">超出上述范围的操作，Cpx AI 会先征求你的同意。</p>
+              </div>
+            </div>
+          </div>
+          <div class="mt-5 flex gap-2">
+            <button type="submit" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium">保存</button>
+            <button type="reset" class="h-9 px-3.5 rounded-md border border-line hover:bg-surface-2 text-[13.5px]">取消</button>
+          </div>
+          <details class="mt-6 text-[13px]">
+            <summary class="cursor-pointer text-accent">高级</summary>
+            <div class="mt-3 divide-y divide-line">
+              <div class="grid sm:grid-cols-[220px_1fr] gap-2 sm:gap-6 py-3.5 items-center">
+                <label for="s6" class="text-[13.5px]">WAF (ModSecurity/Coraza)</label>
+                <select id="s6" class="w-full sm:w-64 h-9 px-2.5 rounded-md border border-line bg-surface text-[13.5px]"><option>拦截</option><option>仅监控</option><option>关闭</option></select>
+              </div>
+              <div class="grid sm:grid-cols-[220px_1fr] gap-2 sm:gap-6 py-3.5 items-center">
+                <label for="s7" class="text-[13.5px]">始终允许的 IP</label>
+                <input id="s7" value="78.186.144.0/24" class="w-full sm:w-64 h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none font-mono text-[13px]">
+              </div>
+            </div>
+          </details>
+        </form>
+      </section>
+
+      <!-- 封禁 IP -->
+      <div id="ipModal" hidden class="fixed inset-0 z-50 bg-black/40 grid place-items-center p-4">
+        <form id="ipForm" class="w-full max-w-lg rounded-xl border border-line bg-surface shadow-xl" role="dialog" aria-modal="true" aria-labelledby="ipTitle">
+          <h2 id="ipTitle" class="px-5 h-12 flex items-center border-b border-line text-[14.5px] font-semibold">封禁 IP</h2>
+          <div class="p-5 space-y-4 text-[13.5px]">
+            <div>
+              <label for="i1" class="block mb-1.5">IP 地址或范围</label>
+              <input id="i1" required placeholder="203.0.113.7 或 203.0.113.0/24" class="w-full h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none font-mono text-[13px]">
+            </div>
+            <div>
+              <label for="i2" class="block mb-1.5">时长</label>
+              <select id="i2" class="w-full h-9 px-2.5 rounded-md border border-line bg-surface"><option>1 小时</option><option>24 小时</option><option>7 天</option><option>永久</option></select>
+            </div>
+            <div>
+              <label for="i3" class="block mb-1.5">原因 <span class="text-muted">（可选）</span></label>
+              <input id="i3" class="w-full h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none">
+            </div>
+          </div>
+          <div class="px-5 py-3 border-t border-line flex justify-end gap-2">
+            <button type="button" id="ipCancel" class="h-9 px-3.5 rounded-md border border-line hover:bg-surface-2 text-[13.5px]">取消</button>
+            <button type="submit" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium">封禁</button>
+          </div>
+        </form>
+      </div>
+
+<script>
+  const badge = (cls, dot, t) => `<span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${cls}"><i class="w-1.5 h-1.5 rounded-full ${dot}"></i>${t}</span>`;
+  const SRC = {
+    'Cpx AI': 'bg-accent-soft text-accent', 'Fail2ban': 'bg-surface-2 text-muted',
+    'WAF': 'bg-info-soft text-info', '手动': 'bg-surface-2 text-fg',
+  };
+  const ips = [
+    ['45.155.205.233', 'Cpx AI', '2 分钟内对 SMTP 登录尝试 9,300 次', '00:41 · 剩余 50 分钟'],
+    ['193.42.33.117', 'Fail2ban', 'postfix-sasl · 5 次登录失败', '00:38'],
+    ['185.220.101.47', 'WAF', 'SQL 注入 (CRS 942100) · shoponline.com', '明天 23:31'],
+    ['103.153.79.6', 'Fail2ban', 'sshd · 6 次登录失败', '明天 23:12'],
+    ['103.153.79.0/24', '手动', '垃圾表单提交', '永久'],
+  ];
+  const ipEl = document.getElementById('ips');
+  let q = '';
+  const draw = () => {
+    const list = ips.filter(r => (r[0] + r[2]).toLowerCase().includes(q));
+    ipEl.innerHTML = list.map(([ip, src, why, end]) => `<tr class="hover:bg-surface-2/60">
+      <td class="px-5 py-3 font-mono text-[13px] whitespace-nowrap">${ip}</td>
+      <td class="px-3 py-3"><span class="text-2xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${SRC[src]}">${src}</span></td>
+      <td class="px-3 py-3 text-muted">${why}</td>
+      <td class="px-3 py-3 num whitespace-nowrap">${end}</td>
+      <td class="px-3 py-3 text-right"><button data-del="${ip}" class="text-[13px] text-muted hover:text-crit">解除</button></td>
+    </tr>`).join('');
+    document.getElementById('count').textContent = `${list.length} 个已封禁地址`;
+  };
+  document.getElementById('q').oninput = e => { q = e.target.value.toLowerCase().trim(); draw(); };
+  ipEl.addEventListener('click', e => {
+    const b = e.target.closest('[data-del]'); if (!b) return;
+    const i = ips.findIndex(r => r[0] === b.dataset.del);
+    ips.splice(i, 1); draw();
+    toast(`${b.dataset.del} 已解除封禁。`, true);
+  });
+  draw();
+
+  // 防火墙
+  const fw = [
+    ['Web (HTTP/HTTPS)', '80, 443/tcp', '全部', 1],
+    ['SSH', '2222/tcp', '中国、德国 + 78.186.144.0/24', 1],
+    ['Cpx 面板', '8443/tcp', '中国', 1],
+    ['SMTP', '25/tcp', '全部', 1],
+    ['邮件发送', '465, 587/tcp', '全部，限速', 1],
+    ['IMAP / POP3', '993, 995/tcp', '全部', 1],
+    ['DNS', '53/tcp+udp', '全部', 1],
+    ['FTP (TLS)', '21, 49152–49352/tcp', '全部', 0],
+    ['MySQL', '3306/tcp', '10.0.0.0/8', 1],
+    ['Redis, PostgreSQL', '6379, 5432/tcp', '仅本地', 1],
+  ];
+  const sw = 'w-9 h-5 rounded-full bg-line peer-checked:bg-accent relative transition-colors after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-4 peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40';
+  document.getElementById('fw').innerHTML = fw.map(([s, p, a, on], i) => `<tr class="hover:bg-surface-2/60">
+    <td class="px-5 py-3 whitespace-nowrap">${s}</td>
+    <td class="px-3 py-3 font-mono text-[13px] whitespace-nowrap">${p}</td>
+    <td class="px-3 py-3 text-muted">${a}</td>
+    <td class="px-3 py-3"><label class="inline-flex cursor-pointer"><input type="checkbox" data-fw="${i}" class="peer sr-only" ${on ? 'checked' : ''} aria-label="${s} 规则"><span class="${sw}"></span></label></td>
+  </tr>`).join('');
+  document.getElementById('fw').addEventListener('change', e => {
+    const r = fw[e.target.dataset.fw];
+    toast(`${r[0]} 规则已${e.target.checked ? '启用' : '停用'}。`, true);
+  });
+
+  // Fail2ban
+  const f2b = [
+    ['sshd', 'SSH', '10 分钟内 5 次尝试 → 24 小时', 38, 1],
+    ['postfix-sasl', 'SMTP 登录', '10 分钟内 5 次尝试 → 1 小时', 21, 1],
+    ['dovecot', 'IMAP / POP3', '10 分钟内 8 次尝试 → 1 小时', 9, 1],
+    ['wordpress', 'WordPress 登录', '5 分钟内 10 次尝试 → 1 小时', 14, 1],
+    ['cpx-panel', 'Cpx 面板', '15 分钟内 5 次尝试 → 24 小时', 2, 1],
+    ['recidive', '重复违规', '24 小时内 3 次封禁 → 7 天', 6, 1],
+    ['proftpd', 'FTP', '10 分钟内 5 次尝试 → 1 小时', 0, 0],
+  ];
+  document.getElementById('f2b').innerHTML = f2b.map(([j, s, r, n, on]) => `<tr class="hover:bg-surface-2/60">
+    <td class="px-5 py-3 font-mono text-[13px]">${j}</td>
+    <td class="px-3 py-3">${s}</td>
+    <td class="px-3 py-3 text-muted num whitespace-nowrap">${r}</td>
+    <td class="px-3 py-3 text-right num">${n}</td>
+    <td class="px-3 py-3">${on ? badge('bg-ok-soft text-ok', 'bg-ok', '开启') : badge('bg-surface-2 text-muted', 'bg-muted', '关闭')}</td>
+  </tr>`).join('');
+
+  // 标签页
+  const tabs = document.querySelectorAll('.tab');
+  const setTab = id => {
+    tabs.forEach(t => {
+      const on = t.dataset.tab === id;
+      t.setAttribute('aria-selected', on);
+      t.className = 'tab h-12 border-b-2 -mb-px whitespace-nowrap ' + (on ? 'border-accent font-medium text-fg' : 'border-transparent text-muted hover:text-fg');
+    });
+    document.querySelectorAll('.panel').forEach(p => p.hidden = p.id !== id);
+  };
+  tabs.forEach(t => t.onclick = () => setTab(t.dataset.tab));
+  setTab('t-ip');
+  document.getElementById('t-set').addEventListener('submit', e => { e.preventDefault(); toast('安全设置已保存。'); });
+
+  // 封禁 IP 窗口
+  const m = document.getElementById('ipModal');
+  document.getElementById('newIp').onclick = () => { m.hidden = false; document.getElementById('i1').focus(); };
+  document.getElementById('ipCancel').onclick = () => m.hidden = true;
+  document.getElementById('ipForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const ip = document.getElementById('i1').value.trim(); if (!ip) return;
+    const dur = document.getElementById('i2').value;
+    ips.unshift([ip, '手动', document.getElementById('i3').value || '—', dur === '永久' ? '永久' : dur + ' 后']);
+    draw(); m.hidden = true; e.target.reset();
+    toast(`${ip} 已封禁。`, true);
+  });
+</script>

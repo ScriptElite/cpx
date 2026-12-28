@@ -1,0 +1,52 @@
+name: Release notes
+
+# 用 main 上的 release-notes/<version>.md 重写已发布版本的说明文字，
+# 例如在更正之后。归档和标签不受影响。已安装的服务器会在下次更新检查
+# （工具与设置 → 更新）时显示新文字。
+on:
+  workflow_dispatch:
+    inputs:
+      versions:
+        description: 要更新的版本，以空格分隔（例如 0.1.68 0.1.69）。留空则更新所有带说明文件的版本。
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    name: Update release text
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Update the releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_VERSIONS: ${{ inputs.versions }}
+        run: |
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::Run this from main"; exit 1; }
+          if [ -n "$INPUT_VERSIONS" ]; then
+            versions=$INPUT_VERSIONS
+          else
+            versions=$(ls release-notes | sed -n 's/^\([0-9][0-9A-Za-z.-]*\)\.md$/\1/p' | sort -V)
+          fi
+          published=$(gh release list --limit 1000 --json tagName --jq '.[].tagName')
+          updated=0
+          for v in $versions; do
+            v=${v#v}
+            f=release-notes/$v.md
+            if [ ! -f "$f" ]; then
+              echo "::warning::$f does not exist, skipped"
+              continue
+            fi
+            if ! grep -qx "v$v" <<< "$published"; then
+              echo "v$v is not published, skipped"
+              continue
+            fi
+            gh release edit "v$v" --notes-file "$f" > /dev/null
+            echo "v$v updated"
+            updated=$((updated + 1))
+          done
+          echo "$updated release(s) updated" >> "$GITHUB_STEP_SUMMARY"

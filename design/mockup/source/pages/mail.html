@@ -1,0 +1,43 @@
+      <!-- 标题 -->
+      <div>
+        <h1 class="text-[22px] font-semibold tracking-tight">邮件</h1>
+        <p class="mt-1 text-[13px] text-muted">已开启邮件服务的域名。点击域名可管理其邮箱。</p>
+      </div>
+
+      <section class="rounded-xl border border-line bg-surface min-w-0">
+        <div class="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-line">
+          
+          <label class="ml-auto relative w-full sm:w-64">
+            <span class="sr-only">搜索域名</span>
+            <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="q" type="search" placeholder="搜索域名" class="w-full h-9 pl-9 pr-3 rounded-md bg-surface-2 border border-transparent focus:border-accent focus:bg-surface outline-none text-[13.5px]">
+          </label>
+        </div>
+        <div class="relative overflow-x-auto scroll-thin">
+          <table class="w-full text-[13.5px] min-w-[720px]">
+            <thead><tr class="text-left text-2xs uppercase tracking-[.06em] text-muted border-b border-line"><th class="font-medium px-5 py-2.5">域名</th><th class="font-medium px-3 py-2.5 text-right">邮箱</th><th class="font-medium px-3 py-2.5 text-right">已用空间</th><th class="font-medium px-3 py-2.5">垃圾邮件过滤</th><th class="font-medium px-3 py-2.5">状态</th></tr></thead>
+            <tbody id="rows" class="divide-y divide-line">
+              <tr class="hover:bg-surface-2/60 cursor-pointer" data-name="coffee.example"><td class="px-5 py-3"><a href="mail-detail.html" class="font-mono text-[13px] font-medium hover:text-accent">coffee.example</a><div class="text-2xs text-muted mt-0.5">咖啡工坊</div></td><td class="px-3 py-3 text-right num whitespace-nowrap">6 / 10</td><td class="px-3 py-3 text-right num whitespace-nowrap">3.9 GB</td><td class="px-3 py-3 whitespace-nowrap">开启</td><td class="px-3 py-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap bg-ok-soft text-ok"><i class="w-1.5 h-1.5 rounded-full bg-ok"></i>正常</span></td></tr>
+<tr class="hover:bg-surface-2/60 cursor-pointer" data-name="atlas.example"><td class="px-5 py-3"><a href="mail-detail.html" class="font-mono text-[13px] font-medium hover:text-accent">atlas.example</a><div class="text-2xs text-muted mt-0.5">阿特拉斯出版</div></td><td class="px-3 py-3 text-right num whitespace-nowrap">24 / 50</td><td class="px-3 py-3 text-right num whitespace-nowrap">18.2 GB</td><td class="px-3 py-3 whitespace-nowrap">开启</td><td class="px-3 py-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap bg-warn-soft text-warn"><i class="w-1.5 h-1.5 rounded-full bg-warn"></i>无 DMARC 记录</span></td></tr>
+<tr class="hover:bg-surface-2/60 cursor-pointer" data-name="news.example"><td class="px-5 py-3"><a href="mail-detail.html" class="font-mono text-[13px] font-medium hover:text-accent">news.example</a><div class="text-2xs text-muted mt-0.5">阿特拉斯出版</div></td><td class="px-3 py-3 text-right num whitespace-nowrap">2 / 5</td><td class="px-3 py-3 text-right num whitespace-nowrap">0.4 GB</td><td class="px-3 py-3 whitespace-nowrap">开启</td><td class="px-3 py-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap bg-warn-soft text-warn"><i class="w-1.5 h-1.5 rounded-full bg-warn"></i>接近发送上限</span></td></tr>
+<tr class="hover:bg-surface-2/60 cursor-pointer" data-name="logistics.example"><td class="px-5 py-3"><a href="mail-detail.html" class="font-mono text-[13px] font-medium hover:text-accent">logistics.example</a><div class="text-2xs text-muted mt-0.5">快捷物流</div></td><td class="px-3 py-3 text-right num whitespace-nowrap">31 / 50</td><td class="px-3 py-3 text-right num whitespace-nowrap">22.7 GB</td><td class="px-3 py-3 whitespace-nowrap">开启</td><td class="px-3 py-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap bg-ok-soft text-ok"><i class="w-1.5 h-1.5 rounded-full bg-ok"></i>正常</span></td></tr>
+<tr class="hover:bg-surface-2/60 cursor-pointer" data-name="panel.logistics.example"><td class="px-5 py-3"><a href="mail-detail.html" class="font-mono text-[13px] font-medium hover:text-accent">panel.logistics.example</a><div class="text-2xs text-muted mt-0.5">快捷物流</div></td><td class="px-3 py-3 text-right num whitespace-nowrap">18 / 25</td><td class="px-3 py-3 text-right num whitespace-nowrap">11.3 GB</td><td class="px-3 py-3 whitespace-nowrap">开启</td><td class="px-3 py-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap bg-ok-soft text-ok"><i class="w-1.5 h-1.5 rounded-full bg-ok"></i>正常</span></td></tr>
+<tr class="hover:bg-surface-2/60 cursor-pointer" data-name="shoponline.com"><td class="px-5 py-3"><a href="mail-detail.html" class="font-mono text-[13px] font-medium hover:text-accent">shoponline.com</a><div class="text-2xs text-muted mt-0.5">商城在线</div></td><td class="px-3 py-3 text-right num whitespace-nowrap">9 / 10</td><td class="px-3 py-3 text-right num whitespace-nowrap">6.1 GB</td><td class="px-3 py-3 whitespace-nowrap">开启</td><td class="px-3 py-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap bg-ok-soft text-ok"><i class="w-1.5 h-1.5 rounded-full bg-ok"></i>正常</span></td></tr>
+<tr class="hover:bg-surface-2/60 cursor-pointer" data-name="clinic.example"><td class="px-5 py-3"><a href="mail-detail.html" class="font-mono text-[13px] font-medium hover:text-accent">clinic.example</a><div class="text-2xs text-muted mt-0.5">蓝色诊所</div></td><td class="px-3 py-3 text-right num whitespace-nowrap">6 / 10</td><td class="px-3 py-3 text-right num whitespace-nowrap">1.2 GB</td><td class="px-3 py-3 whitespace-nowrap">开启</td><td class="px-3 py-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap bg-ok-soft text-ok"><i class="w-1.5 h-1.5 rounded-full bg-ok"></i>正常</span></td></tr>
+<tr class="hover:bg-surface-2/60 cursor-pointer" data-name="old.coffee.example"><td class="px-5 py-3"><a href="mail-detail.html" class="font-mono text-[13px] font-medium hover:text-accent">old.coffee.example</a><div class="text-2xs text-muted mt-0.5">咖啡工坊</div></td><td class="px-3 py-3 text-right num whitespace-nowrap">12 / 25</td><td class="px-3 py-3 text-right num whitespace-nowrap">8.8 GB</td><td class="px-3 py-3 whitespace-nowrap">关闭</td><td class="px-3 py-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap bg-ok-soft text-ok"><i class="w-1.5 h-1.5 rounded-full bg-ok"></i>正常</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="px-5 py-3 border-t border-line text-2xs text-muted num" id="count">8 / 19 个域名</p>
+      </section>
+
+
+<script>
+  const rows = document.getElementById('rows');
+  rows.addEventListener('click', e => { if (e.target.closest('a,button,input')) return; const tr = e.target.closest('tr'); if (tr) location.href = 'mail-detail.html'; });
+  document.getElementById('q').oninput = e => {
+    const q = e.target.value.trim().toLowerCase(); let n = 0;
+    rows.querySelectorAll('tr').forEach(tr => { const show = tr.dataset.name.includes(q); tr.hidden = !show; n += show; });
+    document.getElementById('count').textContent = q ? `${n} 个域名` : '8 / 19 个域名';
+  };
+</script>

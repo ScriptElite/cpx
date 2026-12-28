@@ -1,0 +1,308 @@
+@php
+    use App\Models\DatabaseUser;
+    use App\Support\Bytes;
+    $field = 'h-9 w-full rounded-md border bg-surface px-3 text-[13px] outline-none focus:border-accent';
+    // 一台服务器升级时，另一台仍可接收新数据库。
+    $ready = $server['state'] === 'ready' || ($server['state'] === 'nomanager' && $installed !== [])
+        || ($server['state'] === 'upgrading' && count($installed) > count($server['upgrading'] ?? []));
+    $tabs = ['databases' => __('Databases'), 'users' => __('Users')];
+@endphp
+<div class="space-y-6">
+    @if ($inSite && $filterSite)
+        <x-site-header :site="$filterSite" active="databases" :tool="__('Databases')" />
+    @endif
+    <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <h1 class="{{ $inSite ? 'text-[18px]' : 'text-[22px]' }} font-semibold tracking-tight">{{ __('Databases') }}</h1>
+            <p class="mt-1 text-[13px] text-muted">
+                @if ($filterSite)
+                    <x-t text="Databases and users of the :domain site."><x-slot:domain><span class="font-mono">{{ $filterSite->domain }}</span></x-slot:domain></x-t>
+                    @unless ($inSite)
+                        <button type="button" wire:click="$set('siteId', 0)" class="text-accent hover:underline">{{ __('Show all') }}</button>
+                    @endunless
+                @else
+                    {{ __(':is_admin Click a database for details.', ['is_admin' => auth()->user()->is_admin ? __('Customer databases and users on this server.') : __('The databases and users of your sites.')]) }}
+                @endif
+            </p>
+        </div>
+        @if (auth()->user()->is_admin)
+            <a href="{{ route('databases.settings') }}" wire:navigate class="flex h-9 items-center gap-2 rounded-md border border-line bg-surface px-3.5 text-[13.5px] font-medium hover:bg-surface-2">
+                <x-icon name="settings" />{{ __('Database servers') }}
+            </a>
+        @endif
+    </div>
+
+    @include('livewire.databases.server-state')
+
+    @if ($installed !== [] || $total > 0)
+        <section class="min-w-0 rounded-xl border border-line bg-surface">
+            <div class="flex gap-5 overflow-x-auto overflow-y-hidden border-b border-line px-5 text-[13.5px]" role="tablist">
+                @foreach ($tabs as $key => $label)
+                    <button type="button" role="tab" aria-selected="{{ $tab === $key ? 'true' : 'false' }}" wire:click="$set('tab', @js($key))"
+                            @class(['-mb-px h-12 border-b-2 whitespace-nowrap', 'border-accent font-medium text-fg' => $tab === $key, 'border-transparent text-muted hover:text-fg' => $tab !== $key])>
+                        {{ $label }}
+                    </button>
+                @endforeach
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 border-b border-line px-5 py-3">
+                @if ($tab === 'databases')
+                    <button type="button" wire:click="openCreate" @disabled(! $ready || $sites->isEmpty()) class="flex h-9 items-center gap-2 rounded-md bg-accent px-3.5 text-[13.5px] font-medium text-accent-fg hover:brightness-110 disabled:opacity-40">
+                        <x-icon name="plus" />{{ __('Create database') }}
+                    </button>
+                @else
+                    <button type="button" wire:click="openAddUser" @disabled(! $ready || $userDatabases->isEmpty()) class="flex h-9 items-center gap-2 rounded-md bg-accent px-3.5 text-[13.5px] font-medium text-accent-fg hover:brightness-110 disabled:opacity-40">
+                        <x-icon name="plus" />{{ __('Add user') }}
+                    </button>
+                @endif
+                <label class="relative ml-auto w-full sm:w-64">
+                    <span class="sr-only">{{ __('Search') }}</span>
+                    <x-icon name="search" class="absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
+                    <input type="search" wire:model.live.debounce.300ms="search" placeholder="{{ $tab === 'databases' ? __('Search databases or sites') : __('Search users') }}"
+                           class="h-9 w-full rounded-md border border-transparent bg-surface-2 pr-3 pl-9 text-[13.5px] outline-none focus:border-accent focus:bg-surface">
+                </label>
+            </div>
+
+            @if ($tab === 'databases')
+                <div class="relative overflow-x-auto">
+                    <table class="w-full text-[13.5px] sm:min-w-[720px]">
+                        <thead>
+                            <tr class="border-b border-line text-left text-2xs tracking-[.06em] text-muted uppercase">
+                                <th class="py-2.5 pr-3 pl-5 font-medium">{{ __('Name') }}</th>
+                                <th class="hidden px-3 py-2.5 font-medium sm:table-cell">{{ __('Site') }}</th>
+                                @if (count($installed) > 1)
+                                    <th class="hidden px-3 py-2.5 font-medium sm:table-cell">{{ __('Server') }}</th>
+                                @endif
+                                <th class="px-3 py-2.5 text-right font-medium">{{ __('Size') }}</th>
+                                <th class="hidden px-3 py-2.5 font-medium sm:table-cell">{{ __('Users') }}</th>
+                                <th class="py-2.5 pr-5 pl-3"></th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-line">
+                            @forelse ($databases as $db)
+                                <tr wire:key="db-{{ $db->id }}" class="hover:bg-surface-2/60">
+                                    <td class="py-3 pr-3 pl-5 font-mono text-[13px] font-medium">
+                                        <a href="{{ route('databases.show', $db) }}" wire:navigate class="hover:text-accent">{{ $db->name }}</a>
+                                        <span class="mt-0.5 block font-normal text-[12.5px] text-muted sm:hidden">{{ $db->site?->domain ?? '—' }}</span>
+                                    </td>
+                                    <td class="hidden px-3 py-3 font-mono text-[13px] whitespace-nowrap text-muted sm:table-cell">{{ $db->site?->domain ?? '—' }}</td>
+                                    @if (count($installed) > 1)
+                                        <td class="hidden px-3 py-3 whitespace-nowrap text-muted sm:table-cell">{{ $labels[$db->server] ?? $db->serverLabel() }}</td>
+                                    @endif
+                                    <td class="num px-3 py-3 text-right whitespace-nowrap">{{ $db->measured_at ? Bytes::format($db->size_bytes) : '—' }}</td>
+                                    <td class="hidden px-3 py-3 font-mono text-[12.5px] text-muted sm:table-cell">{{ $db->users->pluck('name')->join(', ') ?: '—' }}</td>
+                                    <td class="py-3 pr-5 pl-3 text-right">
+                                        <a href="{{ route('databases.manager', $db) }}" target="_blank" rel="noopener" aria-label="{{ $db->managerLabel() }}" class="inline-flex items-center gap-1.5 text-[13px] whitespace-nowrap text-accent hover:underline">
+                                            <span class="hidden sm:inline">{{ $db->managerLabel() }}</span><x-icon name="external-link" class="size-3.5" />
+                                        </a>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="px-5 py-12 text-center">
+                                        @if ($search !== '')
+                                            <p class="text-muted">{{ __('No databases match your search.') }}</p>
+                                        @else
+                                            <p class="font-medium">{{ __('No databases yet') }}</p>
+                                            <p class="mt-1 text-[13px] text-muted">{{ __('Use "Create database" to create a database and its user for a site together.') }}</p>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+                @if ($databases->total() > 0)
+                    <div class="num flex items-center gap-3 border-t border-line px-5 py-3 text-2xs text-muted">
+                        <span>{{ trans_choice(':used database · :total_size in total|:used databases · :total_size in total', $limit ?? $total, ['used' => $limit !== null ? $total.' / '.$limit : $total, 'total_size' => Bytes::format($totalSize)]) }}@if ($versions) · {{ implode(' · ', $versions) }}@endif</span>
+                        @if ($databases->hasPages())
+                            <span class="ml-auto flex items-center gap-1">
+                                <button type="button" wire:click="previousPage('vt')" @disabled($databases->onFirstPage()) class="h-7 rounded-md border border-line px-2.5 text-[12.5px] text-fg hover:bg-surface-2 disabled:opacity-40">{{ __('Previous') }}</button>
+                                <span class="px-2">{{ __('Page :databases of :databases2', ['databases' => $databases->currentPage(), 'databases2' => $databases->lastPage()]) }}</span>
+                                <button type="button" wire:click="nextPage('vt')" @disabled(! $databases->hasMorePages()) class="h-7 rounded-md border border-line px-2.5 text-[12.5px] text-fg hover:bg-surface-2 disabled:opacity-40">{{ __('Next') }}</button>
+                            </span>
+                        @endif
+                    </div>
+                @endif
+            @else
+                <div class="relative overflow-x-auto">
+                    <table class="w-full min-w-[680px] text-[13.5px]">
+                        <thead>
+                            <tr class="border-b border-line text-left text-2xs tracking-[.06em] text-muted uppercase">
+                                <th class="py-2.5 pr-3 pl-5 font-medium">{{ __('User') }}</th>
+                                <th class="px-3 py-2.5 font-medium">{{ __('Link') }}</th>
+                                <th class="px-3 py-2.5 font-medium">{{ __('Databases') }}</th>
+                                <th class="py-2.5 pr-5 pl-3"></th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-line">
+                            @forelse ($users as $u)
+                                <tr wire:key="dbu-{{ $u->id }}" class="hover:bg-surface-2/60">
+                                    <td class="py-3 pr-3 pl-5 font-mono text-[13px] font-medium">{{ $u->name }}</td>
+                                    <td @class(['px-3 py-3 text-[12.5px]', 'font-mono' => $u->hosts !== [], 'text-muted' => $u->hosts === []])>{{ $u->hostsLabel() }}</td>
+                                    <td class="px-3 py-3 text-[12.5px]">
+                                        @forelse ($u->databases as $d)
+                                            <span class="mr-2 inline-block whitespace-nowrap"><span class="font-mono">{!! e($d->name) !!}</span> <span class="text-muted">({{ DatabaseUser::accessLabel($d->pivot->access) }})</span></span>
+                                        @empty
+                                            <span class="text-muted">{{ __('No access') }}</span>
+                                        @endforelse
+                                    </td>
+                                    <td class="py-3 pr-5 pl-3 text-right whitespace-nowrap">
+                                        <button type="button" wire:click="openUser({{ $u->id }})" class="text-[13px] text-accent hover:underline">{{ __('Edit') }}</button>
+                                        <button type="button" wire:click="deleteUser({{ $u->id }})" class="ml-3 text-[13px] text-muted hover:text-crit">{{ __('Delete') }}</button>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="px-5 py-12 text-center text-muted">{{ $search !== '' ? __('No users match your search.') : __('No database users yet.') }}</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+                @if ($users->hasPages())
+                    <div class="num flex items-center justify-end gap-1 border-t border-line px-5 py-3 text-2xs text-muted">
+                        <button type="button" wire:click="previousPage('ku')" @disabled($users->onFirstPage()) class="h-7 rounded-md border border-line px-2.5 text-[12.5px] text-fg hover:bg-surface-2 disabled:opacity-40">{{ __('Previous') }}</button>
+                        <span class="px-2">{{ __('Page :users of :users2', ['users' => $users->currentPage(), 'users2' => $users->lastPage()]) }}</span>
+                        <button type="button" wire:click="nextPage('ku')" @disabled(! $users->hasMorePages()) class="h-7 rounded-md border border-line px-2.5 text-[12.5px] text-fg hover:bg-surface-2 disabled:opacity-40">{{ __('Next') }}</button>
+                    </div>
+                @endif
+            @endif
+        </section>
+    @endif
+
+    @if ($slow && $slow['rows'] !== [])
+        {{-- 站点的慢语句（优化）：给站点所有者的建议。 --}}
+        <section class="min-w-0 overflow-hidden rounded-xl border border-line bg-surface [&>h3:first-child]:border-t-0">
+            @include('livewire.services.partials.slow-queries', ['slow' => $slow, 'showSite' => false])
+            <p class="border-t border-line px-5 py-3 text-2xs text-muted">{{ __('Only queries in this site\'s databases are shown. Values in queries (?) are never shown.') }}</p>
+        </section>
+    @endif
+
+    {{-- 创建数据库 --}}
+    <x-modal :title="__('Create database')" show="creating">
+        <form wire:submit="create">
+            <h2 class="flex h-12 items-center border-b border-line px-5 text-[14.5px] font-semibold">{{ __('Create database') }}</h2>
+            <div class="space-y-4 p-5 text-[13.5px]">
+                <div class="grid gap-4 {{ count($installed) > 1 ? 'sm:grid-cols-[minmax(0,1fr)_10rem]' : '' }}">
+                    <div>
+                        <label for="db-site" class="mb-1.5 block">{{ __('Site') }}</label>
+                        <select id="db-site" wire:model.live="formSite" class="{{ $field }} border-line font-mono">
+                            @foreach ($sites as $s)
+                                <option value="{{ $s->id }}">{{ $s->domain }}</option>
+                            @endforeach
+                        </select>
+                        @error('formSite') <p class="mt-1.5 text-[13px] text-crit">{{ $message }}</p> @enderror
+                    </div>
+                    @if (count($installed) > 1)
+                        <div>
+                            <label for="db-server" class="mb-1.5 block">{{ __('Server') }}</label>
+                            <select id="db-server" wire:model="formServer" class="{{ $field }} border-line">
+                                @foreach ($installed as $srv)
+                                    <option value="{{ $srv }}">{{ $labels[$srv] }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
+                </div>
+                <div>
+                    <label for="db-name" class="mb-1.5 block">{{ __('Database name') }}</label>
+                    <div class="flex overflow-hidden rounded-md border focus-within:border-accent {{ $errors->has('dbSuffix') ? 'border-crit' : 'border-line' }}">
+                        <span class="grid place-items-center border-r border-line bg-surface-2 px-3 font-mono text-[13px] text-muted">{{ $prefix }}</span>
+                        <input id="db-name" wire:model="dbSuffix" required placeholder="{{ __('name') }}" autocomplete="off" spellcheck="false" class="h-9 min-w-0 flex-1 bg-surface px-3 font-mono text-[13px] outline-none">
+                    </div>
+                    @error('dbSuffix') <p class="mt-1.5 text-[13px] text-crit">{{ $message }}</p> @enderror
+                </div>
+                <label class="flex items-center gap-2">
+                    <input type="checkbox" wire:model.live="withUser" class="size-4 accent-accent">
+                    <span>{{ __('Create a new user for this database') }}</span>
+                </label>
+                @if ($withUser)
+                    <div>
+                        <label for="db-user" class="mb-1.5 block">{{ __('Username') }}</label>
+                        <div class="flex overflow-hidden rounded-md border focus-within:border-accent {{ $errors->has('userSuffix') ? 'border-crit' : 'border-line' }}">
+                            <span class="grid place-items-center border-r border-line bg-surface-2 px-3 font-mono text-[13px] text-muted">{{ $prefix }}</span>
+                            <input id="db-user" wire:model="userSuffix" required placeholder="{{ __('user') }}" autocomplete="off" spellcheck="false" class="h-9 min-w-0 flex-1 bg-surface px-3 font-mono text-[13px] outline-none">
+                        </div>
+                        @error('userSuffix') <p class="mt-1.5 text-[13px] text-crit">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="db-pass" class="mb-1.5 block">{{ __('Password') }}</label>
+                        <div class="flex gap-2">
+                            <input id="db-pass" wire:model="password" autocomplete="new-password" spellcheck="false" class="{{ $field }} min-w-0 flex-1 font-mono {{ $errors->has('password') ? 'border-crit' : 'border-line' }}">
+                            <button type="button" wire:click="newPassword('password')" class="h-9 rounded-md border border-line px-3 text-[13px] hover:bg-surface-2">{{ __('Create new') }}</button>
+                        </div>
+                        @error('password')
+                            <p class="mt-1.5 text-[13px] text-crit">{{ $message }}</p>
+                        @else
+                            <p class="mt-1.5 text-2xs text-muted">{{ __('Shown once after it is created; Cpx does not keep the password.') }}</p>
+                        @enderror
+                    </div>
+                    <div>
+                        <label for="db-access" class="mb-1.5 block">{{ __('Privileges') }}</label>
+                        <select id="db-access" wire:model="access" class="{{ $field }} border-line">
+                            @foreach (DatabaseUser::ACCESS as $key => [$label, $hint])
+                                <option value="{{ $key }}">{{ $label }} — {{ $hint }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endif
+            </div>
+            <div class="flex justify-end gap-2 border-t border-line px-5 py-3">
+                <button type="button" wire:click="$set('creating', false)" class="h-9 rounded-md border border-line px-3.5 text-[13.5px] hover:bg-surface-2">{{ __('Cancel') }}</button>
+                <button type="submit" wire:loading.attr="disabled" wire:target="create" class="h-9 rounded-md bg-accent px-3.5 text-[13.5px] font-medium text-accent-fg hover:brightness-110 disabled:opacity-40">{{ __('Create') }}</button>
+            </div>
+        </form>
+    </x-modal>
+
+    {{-- 添加用户 --}}
+    <x-modal :title="__('Add user')" show="addingUser">
+        <form wire:submit="addUser">
+            <h2 class="flex h-12 items-center border-b border-line px-5 text-[14.5px] font-semibold">{{ __('Add user') }}</h2>
+            <div class="space-y-4 p-5 text-[13.5px]">
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="u-db" class="mb-1.5 block">{{ __('Database') }}</label>
+                        <select id="u-db" wire:model.live="userDatabase" class="{{ $field }} border-line font-mono">
+                            @foreach ($userDatabases as $d)
+                                <option value="{{ $d->id }}">{!! e($d->name) !!}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label for="u-access" class="mb-1.5 block">{{ __('Privileges') }}</label>
+                        <select id="u-access" wire:model="newUserAccess" class="{{ $field }} border-line">
+                            @foreach (DatabaseUser::ACCESS as $key => [$label])
+                                <option value="{{ $key }}">{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label for="u-name" class="mb-1.5 block">{{ __('Username') }}</label>
+                    <div class="flex overflow-hidden rounded-md border focus-within:border-accent {{ $errors->has('newUserSuffix') ? 'border-crit' : 'border-line' }}">
+                        <span class="grid place-items-center border-r border-line bg-surface-2 px-3 font-mono text-[13px] text-muted">{{ $userPrefix }}</span>
+                        <input id="u-name" wire:model="newUserSuffix" required placeholder="{{ __('report') }}" autocomplete="off" spellcheck="false" class="h-9 min-w-0 flex-1 bg-surface px-3 font-mono text-[13px] outline-none">
+                    </div>
+                    @error('newUserSuffix') <p class="mt-1.5 text-[13px] text-crit">{{ $message }}</p> @enderror
+                    @error('userDatabase') <p class="mt-1.5 text-[13px] text-crit">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label for="u-pass" class="mb-1.5 block">{{ __('Password') }}</label>
+                    <div class="flex gap-2">
+                        <input id="u-pass" wire:model="newUserPassword" autocomplete="new-password" spellcheck="false" class="{{ $field }} min-w-0 flex-1 font-mono {{ $errors->has('newUserPassword') ? 'border-crit' : 'border-line' }}">
+                        <button type="button" wire:click="newPassword('newUserPassword')" class="h-9 rounded-md border border-line px-3 text-[13px] hover:bg-surface-2">{{ __('Create new') }}</button>
+                    </div>
+                    @error('newUserPassword') <p class="mt-1.5 text-[13px] text-crit">{{ $message }}</p> @enderror
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 border-t border-line px-5 py-3">
+                <button type="button" wire:click="$set('addingUser', false)" class="h-9 rounded-md border border-line px-3.5 text-[13.5px] hover:bg-surface-2">{{ __('Cancel') }}</button>
+                <button type="submit" wire:loading.attr="disabled" wire:target="addUser" class="h-9 rounded-md bg-accent px-3.5 text-[13.5px] font-medium text-accent-fg hover:brightness-110 disabled:opacity-40">{{ __('Add the user') }}</button>
+            </div>
+        </form>
+    </x-modal>
+
+    @include('livewire.databases.user-dialog')
+    @include('livewire.databases.credentials')
+</div>

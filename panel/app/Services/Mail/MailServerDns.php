@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Services\Mail;
+
+use App\Enums\ZoneStatus;
+use App\Models\DnsZone;
+use App\Services\Dns\DnsSettings;
+use App\Services\Dns\Zones;
+
+/**
+ * 当邮件服务器自身的名称位于此处托管的区域中时
+ * （cpx.example 中的 mail.cpx.example），将其指向本服务器，
+ * 以便邮件客户端、webmail 和 Let's Encrypt 能够找到它。
+ */
+class MailServerDns
+{
+    public function __construct(
+        private readonly Zones $zones,
+        private readonly DnsSettings $dns,
+    ) {}
+
+    public function apply(string $hostname): ?string
+    {
+        $zone = DnsZone::where('name', $hostname)->first() ?? $this->zones->parentZone($hostname);
+        if ($zone === null || $zone->status === ZoneStatus::Deleting) {
+            return null;
+        }
+        $name = $hostname === $zone->name ? '@' : substr($hostname, 0, -strlen('.'.$zone->name));
+        $at = $zone->records()->where('name', $name);
+        if ((clone $at)->where('type', 'CNAME')->exists()) {
+            return null;
+        }
+        $wanted = [];
+        foreach (['A' => $this->dns->ipv4(), 'AAAA' => $this->dns->ipv6()] as $type => $ip) {
+            if ($ip !== null && (clone $at)->where('type', $type)->doesntExist()) {
+                $wanted[] = ['name' => $name, 'type' => $type, 'content' => $ip, 'ttl' => $zone->default_ttl];
+            }
+        }
+        if ($wanted === []) {
+            return null;
+        }
+
+        return $this->zones->change($zone, fn (DnsZone $zone) => $zone->records()->createMany($wanted));
+    }
+}

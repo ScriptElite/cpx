@@ -1,0 +1,233 @@
+      <!-- 标题 -->
+      <div>
+        <nav class="text-[13px] text-muted flex items-center gap-1.5" aria-label="位置"><a href="dns.html" class="hover:text-accent">域名与 DNS</a><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i><span class="font-mono text-fg">coffee.example</span></nav>
+        <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-3 justify-between">
+          <div class="flex items-center gap-3 min-w-0">
+            <h1 class="text-[22px] font-semibold tracking-tight font-mono truncate">coffee.example</h1>
+            <span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full bg-ok-soft text-ok"><i class="w-1.5 h-1.5 rounded-full bg-ok"></i>DNS 在此服务器</span>
+          </div>
+          <a href="dns.html" class="h-9 px-3.5 rounded-md border border-line bg-surface hover:bg-surface-2 text-[13.5px] font-medium flex items-center gap-2"><i data-lucide="arrow-left" class="w-4 h-4"></i>域名列表</a>
+        </div>
+        <p class="mt-1 text-[13px] text-muted">管理该域名的 DNS 记录和区域设置。名称服务器：<span class="font-mono">ns1.cpx-example.net</span>, <span class="font-mono">ns2.cpx-example.net</span></p>
+      </div>
+
+      <section class="rounded-xl border border-line bg-surface min-w-0">
+        <div class="px-5 flex gap-5 border-b border-line text-[13.5px] overflow-x-auto scroll-thin" role="tablist">
+          <button role="tab" data-tab="t-rec" class="tab h-12 border-b-2 -mb-px whitespace-nowrap">记录</button>
+          <button role="tab" data-tab="t-set" class="tab h-12 border-b-2 -mb-px whitespace-nowrap">设置</button>
+        </div>
+
+        <!-- 记录 -->
+        <div id="t-rec" class="panel">
+          <div class="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-line">
+            <button id="newRec" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i>添加记录</button>
+            <button id="delSel" disabled class="h-9 px-3.5 rounded-md border border-line bg-surface hover:bg-surface-2 text-[13.5px] disabled:opacity-40 disabled:cursor-not-allowed">删除</button>
+            <button id="resetOpen" class="h-9 px-3.5 rounded-md border border-line bg-surface hover:bg-surface-2 text-[13.5px]">恢复默认</button>
+            <div class="ml-auto flex gap-2 w-full sm:w-auto">
+              <select id="ftype" aria-label="类型" class="h-9 px-2.5 rounded-md border border-line bg-surface text-[13.5px]"><option value="">全部类型</option><option>A</option><option>AAAA</option><option>CNAME</option><option>MX</option><option>TXT</option><option>CAA</option><option>NS</option></select>
+              <label class="relative flex-1 sm:w-56">
+                <span class="sr-only">搜索记录</span>
+                <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="q" type="search" placeholder="搜索" class="w-full h-9 pl-9 pr-3 rounded-md bg-surface-2 border border-transparent focus:border-accent focus:bg-surface outline-none text-[13.5px]">
+              </label>
+            </div>
+          </div>
+          <div class="relative overflow-x-auto scroll-thin">
+            <table class="w-full text-[13.5px] min-w-[720px] table-fixed">
+              <thead>
+                <tr class="text-left text-2xs uppercase tracking-[.06em] text-muted border-b border-line">
+                  <th class="w-10 pl-5 py-2.5"><input id="all" type="checkbox" aria-label="全选" class="w-4 h-4 accent-[rgb(var(--accent))]"></th>
+                  <th class="font-medium px-3 py-2.5 w-[30%]">主机</th>
+                  <th class="font-medium px-3 py-2.5 w-20">类型</th>
+                  <th class="font-medium px-3 py-2.5">值</th>
+                  <th class="font-medium px-3 py-2.5 w-20">TTL</th>
+                  <th class="px-3 w-24"></th>
+                </tr>
+              </thead>
+              <tbody id="rows" class="divide-y divide-line"></tbody>
+            </table>
+          </div>
+          <p class="px-5 py-3 border-t border-line text-2xs text-muted num" id="count"></p>
+        </div>
+
+        <!-- 设置 -->
+        <form id="t-set" class="panel px-5 py-5 max-w-3xl" hidden>
+          <div class="divide-y divide-line">
+            <div class="grid sm:grid-cols-[220px_1fr] gap-2 sm:gap-6 py-3.5 items-center">
+              <span class="text-[13.5px]">DNS 服务</span>
+              <label class="flex items-center gap-2.5 text-[13.5px]"><input type="checkbox" checked class="w-4 h-4 accent-[rgb(var(--accent))]">为该域名启用（PowerDNS 4.9.2）</label>
+            </div>
+            <div class="grid sm:grid-cols-[220px_1fr] gap-2 sm:gap-6 py-3.5 items-start">
+              <span class="text-[13.5px] sm:pt-0.5">DNSSEC</span>
+              <div class="text-[13.5px]">
+                <label class="flex items-center gap-2.5"><input type="checkbox" class="w-4 h-4 accent-[rgb(var(--accent))]">签名区域</label>
+                <p class="text-2xs text-muted mt-1">启用后，需要将 DS 记录添加到您的域名注册商处。</p>
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-[220px_1fr] gap-2 sm:gap-6 py-3.5 items-start">
+              <span class="text-[13.5px] sm:pt-0.5">名称服务器</span>
+              <p class="font-mono text-[13px] leading-6">ns1.cpx-example.net<br>ns2.cpx-example.net</p>
+            </div>
+            <div class="grid sm:grid-cols-[220px_1fr] gap-2 sm:gap-6 py-3.5 items-center">
+              <label for="dttl" class="text-[13.5px]">默认 TTL</label>
+              <select id="dttl" class="w-full sm:w-64 h-9 px-2.5 rounded-md border border-line bg-surface text-[13.5px]"><option>5 分钟 (300)</option><option selected>1 小时 (3600)</option><option>1 天 (86400)</option></select>
+            </div>
+          </div>
+          <details class="mt-2 text-[13.5px]">
+            <summary class="cursor-pointer text-accent text-[13px] py-2">高级 (SOA)</summary>
+            <div class="divide-y divide-line">
+              <div class="grid sm:grid-cols-[220px_1fr] gap-2 sm:gap-6 py-3 items-center"><span>主名称服务器</span><span class="font-mono text-[13px]">ns1.cpx-example.net.</span></div>
+              <div class="grid sm:grid-cols-[220px_1fr] gap-2 sm:gap-6 py-3 items-center"><label for="soa1">管理员邮箱</label><input id="soa1" value="hostmaster@coffee.example" class="w-full sm:w-80 h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none font-mono text-[13px]"></div>
+              <div class="grid sm:grid-cols-[220px_1fr] gap-2 sm:gap-6 py-3 items-center"><span>序列号</span><span class="font-mono text-[13px] num">2026101808</span></div>
+              <div class="grid sm:grid-cols-[220px_1fr] gap-2 sm:gap-6 py-3 items-center"><label for="soa2">刷新 / 重试</label><div class="flex items-center gap-2"><input id="soa2" value="10800" class="w-24 h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none text-[13.5px] num"><span class="text-muted">/</span><input aria-label="重试" value="3600" class="w-24 h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none text-[13.5px] num"><span class="text-[13px] text-muted">秒</span></div></div>
+              <div class="grid sm:grid-cols-[220px_1fr] gap-2 sm:gap-6 py-3 items-center"><label for="soa3">过期 / 负缓存 TTL</label><div class="flex items-center gap-2"><input id="soa3" value="604800" class="w-24 h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none text-[13.5px] num"><span class="text-muted">/</span><input aria-label="负缓存 TTL" value="3600" class="w-24 h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none text-[13.5px] num"><span class="text-[13px] text-muted">秒</span></div></div>
+            </div>
+          </details>
+          <div class="mt-5 flex flex-wrap gap-2">
+            <button type="submit" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium">保存</button>
+            <button type="reset" class="h-9 px-3.5 rounded-md border border-line hover:bg-surface-2 text-[13.5px]">取消</button>
+            <button type="button" data-toast="coffee.example.zone 已下载。" class="sm:ml-auto h-9 px-3.5 rounded-md border border-line hover:bg-surface-2 text-[13.5px] flex items-center gap-2"><i data-lucide="download" class="w-4 h-4"></i>导出区域文件</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 添加 / 编辑记录 -->
+      <div id="recModal" hidden class="fixed inset-0 z-50 bg-black/40 grid place-items-center p-4">
+        <form id="recForm" class="w-full max-w-lg rounded-xl border border-line bg-surface shadow-xl" role="dialog" aria-modal="true" aria-labelledby="recTitle">
+          <h2 id="recTitle" class="px-5 h-12 flex items-center border-b border-line text-[14.5px] font-semibold">添加记录</h2>
+          <div class="p-5 space-y-4 text-[13.5px]">
+            <div>
+              <label for="fT" class="block mb-1.5">记录类型</label>
+              <select id="fT" class="w-full h-9 px-2.5 rounded-md border border-line bg-surface"><option>A</option><option>AAAA</option><option>CNAME</option><option>MX</option><option>TXT</option><option>CAA</option><option>NS</option></select>
+            </div>
+            <div>
+              <label for="fH" class="block mb-1.5">主机</label>
+              <div class="flex rounded-md border border-line focus-within:border-accent overflow-hidden">
+                <input id="fH" placeholder="@" class="flex-1 min-w-0 h-9 px-3 bg-surface outline-none font-mono text-[13px]">
+                <span class="px-3 grid place-items-center bg-surface-2 text-muted font-mono text-[13px] border-l border-line">.coffee.example</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-[1fr_auto] gap-3">
+              <div class="min-w-0">
+                <label for="fV" id="fVl" class="block mb-1.5">IPv4 地址</label>
+                <input id="fV" required class="w-full h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none font-mono text-[13px]">
+              </div>
+              <div id="fPw" hidden>
+                <label for="fP" class="block mb-1.5">优先级</label>
+                <input id="fP" value="10" inputmode="numeric" class="w-20 h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none text-[13.5px] num">
+              </div>
+            </div>
+            <div>
+              <label for="fL" class="block mb-1.5">TTL</label>
+              <select id="fL" class="w-full h-9 px-2.5 rounded-md border border-line bg-surface"><option value="300">5 分钟</option><option value="3600" selected>1 小时</option><option value="14400">4 小时</option><option value="86400">1 天</option></select>
+            </div>
+          </div>
+          <div class="px-5 py-3 border-t border-line flex justify-end gap-2">
+            <button type="button" data-close class="h-9 px-3.5 rounded-md border border-line hover:bg-surface-2 text-[13.5px]">取消</button>
+            <button type="submit" id="recOk" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium">添加记录</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 恢复默认确认 -->
+      <div id="resetModal" hidden class="fixed inset-0 z-50 bg-black/40 grid place-items-center p-4">
+        <div class="w-full max-w-md rounded-xl border border-line bg-surface shadow-xl p-5 text-[13.5px]" role="dialog" aria-modal="true" aria-labelledby="rsTitle">
+          <p id="rsTitle" class="font-semibold">要将 DNS 区域恢复为默认吗？</p>
+          <p class="mt-1 text-[13px] text-muted">手动添加和修改的所有记录将被删除；将重新写入 Cpx 模板中的记录。此操作无法撤销。</p>
+          <div class="mt-4 flex justify-end gap-2">
+            <button data-close class="h-9 px-3.5 rounded-md border border-line hover:bg-surface-2 text-[13.5px]">取消</button>
+            <button id="resetOk" class="h-9 px-3.5 rounded-md bg-crit text-on-crit text-[13.5px] font-medium">恢复默认</button>
+          </div>
+        </div>
+      </div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const D = 'coffee.example';
+  let recs = [
+    ['@', 'NS', 'ns1.cpx-example.net.', 86400],
+    ['@', 'NS', 'ns2.cpx-example.net.', 86400],
+    ['@', 'A', '203.0.113.21', 3600],
+    ['@', 'AAAA', '2001:db8:4:2a::21', 3600],
+    ['www', 'CNAME', D + '.', 3600],
+    ['mail', 'A', '203.0.113.21', 3600],
+    ['old', 'A', '104.21.8.17', 3600],
+    ['@', 'MX', 'mail.' + D + '.', 3600, 10],
+    ['@', 'TXT', 'v=spf1 a mx ip4:203.0.113.21 ip6:2001:db8:4:2a::21 ~all', 3600],
+    ['default._domainkey', 'TXT', 'v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu7x2Lq', 3600],
+    ['_dmarc', 'TXT', 'v=DMARC1; p=quarantine; rua=mailto:dmarc@' + D + '; adkim=s', 3600],
+    ['@', 'CAA', '0 issue "letsencrypt.org"', 3600],
+  ];
+  const ttl = s => s >= 86400 ? s / 86400 + ' 天' : s >= 3600 ? s / 3600 + ' 小时' : s / 60 + ' 分钟';
+  const rows = $('rows');
+  const draw = () => {
+    const q = $('q').value.toLowerCase(), t = $('ftype').value;
+    const list = recs.map((r, i) => [r, i]).filter(([r]) => (!t || r[1] === t) && (r[0] + ' ' + r[2]).toLowerCase().includes(q));
+    rows.innerHTML = list.map(([[h, ty, v, l, p], i]) => {
+      const warn = h === 'old' && ty === 'A' ? ' <span class="ml-1 inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full bg-warn-soft text-warn font-sans whitespace-nowrap"><i class="w-1.5 h-1.5 rounded-full bg-warn"></i>未指向此服务器</span>' : '';
+      return `<tr class="hover:bg-surface-2/60">
+        <td class="pl-5 py-3"><input type="checkbox" data-i="${i}" class="sel w-4 h-4 accent-[rgb(var(--accent))]" aria-label="选择 ${h} ${ty}"></td>
+        <td class="px-3 py-3 font-mono text-[13px] truncate" title="${h === '@' ? D : h + '.' + D}">${h === '@' ? D : h + '<span class="text-muted">.' + D + '</span>'}</td>
+        <td class="px-3 py-3"><span class="text-2xs font-medium px-2 py-0.5 rounded bg-surface-2 border border-line font-mono">${ty}</span></td>
+        <td class="px-3 py-3"><div class="flex items-center min-w-0"><span class="font-mono text-[13px] truncate" title="${v.replace(/"/g, '&quot;')}">${p != null ? '<span class="text-muted">' + p + '</span> ' : ''}${v.replace(/</g, '&lt;')}</span>${warn}</div></td>
+        <td class="px-3 py-3 text-muted num">${ttl(l)}</td>
+        <td class="px-3 py-3 text-right"><button data-edit="${i}" class="text-[13px] text-muted hover:text-fg">编辑</button></td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="6" class="px-5 py-8 text-center text-muted">没有匹配的记录。</td></tr>';
+    $('count').textContent = `${list.length} / ${recs.length} 条记录 · 最后修改 今天 21:14`;
+    $('all').checked = false; sync();
+  };
+  const delSel = $('delSel');
+  const sync = () => { const n = rows.querySelectorAll('.sel:checked').length; delSel.disabled = !n; delSel.textContent = n ? `删除 (${n})` : '删除'; };
+  rows.addEventListener('change', sync);
+  $('all').onchange = () => { rows.querySelectorAll('.sel').forEach(c => c.checked = $('all').checked); sync(); };
+  $('q').oninput = draw; $('ftype').onchange = draw;
+  delSel.onclick = () => {
+    const ids = [...rows.querySelectorAll('.sel:checked')].map(c => +c.dataset.i);
+    recs = recs.filter((_, i) => !ids.includes(i)); draw();
+    toast(`${ids.length} 条记录已删除。`, true);
+  };
+
+  // 添加 / 编辑
+  const F = { A: ['IPv4 地址', '203.0.113.21'], AAAA: ['IPv6 地址', '2001:db8:4:2a::21'], CNAME: ['目标域名', D + '.'], MX: ['邮件服务器', 'mail.' + D + '.'], TXT: ['值', 'v=spf1 a mx ~all'], CAA: ['值', '0 issue "letsencrypt.org"'], NS: ['名称服务器', 'ns1.cpx-example.net.'] };
+  const m = $('recModal'); let editing = -1;
+  const setType = () => { const t = $('fT').value; $('fVl').textContent = F[t][0]; $('fV').placeholder = F[t][1]; $('fPw').hidden = t !== 'MX'; };
+  $('fT').onchange = setType;
+  const open = i => {
+    editing = i; const r = recs[i] || ['', 'A', '', 3600];
+    $('recTitle').textContent = i < 0 ? '添加记录' : '编辑记录'; $('recOk').textContent = i < 0 ? '添加记录' : '保存';
+    $('fT').value = r[1]; $('fT').disabled = i >= 0; $('fH').value = r[0] === '@' ? '' : r[0]; $('fV').value = r[2]; $('fL').value = r[3]; $('fP').value = r[4] ?? 10;
+    setType(); m.hidden = false; $(i < 0 ? 'fT' : 'fV').focus();
+  };
+  $('newRec').onclick = () => open(-1);
+  rows.addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if (b) open(+b.dataset.edit); });
+  $('recForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const t = $('fT').value, h = $('fH').value.trim() || '@', v = $('fV').value.trim();
+    if (t === 'A' && !/^\d{1,3}(\.\d{1,3}){3}$/.test(v)) { toast('请输入有效的 IPv4 地址，例如 203.0.113.21。'); $('fV').focus(); return; }
+    const r = [h, t, v, +$('fL').value]; if (t === 'MX') r.push(+$('fP').value || 10);
+    if (editing < 0) recs.push(r); else recs[editing] = r;
+    draw(); m.hidden = true;
+    toast(`${t} 记录已${editing < 0 ? '添加' : '更新'}：${h === '@' ? D : h + '.' + D}`);
+  });
+
+  $('resetOpen').onclick = () => $('resetModal').hidden = false;
+  $('resetOk').onclick = () => { recs = recs.filter(r => r[0] !== 'old'); $('resetModal').hidden = true; draw(); toast('DNS 区域已恢复为默认模板。'); };
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.fixed').hidden = true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.fixed.inset-0').forEach(x => x.hidden = true); });
+  $('t-set').addEventListener('submit', e => { e.preventDefault(); toast('DNS 设置已保存，序列号已更新为 2026101809。'); });
+  draw();
+
+  // 选项卡
+  const tabs = document.querySelectorAll('.tab');
+  const setTab = id => {
+    tabs.forEach(t => {
+      const on = t.dataset.tab === id;
+      t.setAttribute('aria-selected', on);
+      t.className = 'tab h-12 border-b-2 -mb-px whitespace-nowrap ' + (on ? 'border-accent font-medium text-fg' : 'border-transparent text-muted hover:text-fg');
+    });
+    document.querySelectorAll('.panel').forEach(p => p.hidden = p.id !== id);
+  };
+  tabs.forEach(t => t.onclick = () => setTab(t.dataset.tab));
+  setTab('t-rec');
+</script>

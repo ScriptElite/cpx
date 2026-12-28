@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cpx 面板</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+  /* 布局：深青色侧边栏 + 浅色工作区；概览在上，详情在下。4px 网格。 */
+  :root {
+    --bg: 245 247 247; --surface: 255 255 255; --surface-2: 240 243 243; --line: 222 228 229;
+    --fg: 17 25 28; --muted: 90 104 109;
+    --accent: 13 116 121; --accent-fg: 255 255 255; --accent-soft: 223 240 240;
+    --ok: 21 128 76; --ok-soft: 224 243 232;
+    --warn: 176 104 0; --warn-soft: 252 241 220;
+    --crit: 196 38 46; --crit-soft: 252 231 231; --on-crit: 255 255 255;
+    --info: 37 99 185; --info-soft: 226 236 251;
+    --nav: 14 31 34; --nav-fg: 222 233 234; --nav-muted: 132 157 161; --nav-line: 33 54 58; --nav-active: 26 52 56;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: 11 16 18; --surface: 18 25 27; --surface-2: 25 33 36; --line: 38 50 53;
+      --fg: 228 235 236; --muted: 140 156 160;
+      --accent: 52 184 188; --accent-fg: 5 22 24; --accent-soft: 19 50 52;
+      --ok: 76 200 132; --ok-soft: 17 46 32;
+      --warn: 236 170 62; --warn-soft: 55 39 14;
+      --crit: 242 104 104; --crit-soft: 60 22 24; --on-crit: 40 8 10;
+      --info: 112 162 240; --info-soft: 21 36 62;
+      --nav: 8 13 15; --nav-fg: 222 233 234; --nav-muted: 120 140 145; --nav-line: 27 38 41; --nav-active: 22 38 41;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: 11 16 18; --surface: 18 25 27; --surface-2: 25 33 36; --line: 38 50 53;
+    --fg: 228 235 236; --muted: 140 156 160;
+    --accent: 52 184 188; --accent-fg: 5 22 24; --accent-soft: 19 50 52;
+    --ok: 76 200 132; --ok-soft: 17 46 32;
+    --warn: 236 170 62; --warn-soft: 55 39 14;
+    --crit: 242 104 104; --crit-soft: 60 22 24; --on-crit: 40 8 10;
+    --info: 112 162 240; --info-soft: 21 36 62;
+    --nav: 8 13 15; --nav-fg: 222 233 234; --nav-muted: 120 140 145; --nav-line: 27 38 41; --nav-active: 22 38 41;
+    color-scheme: dark;
+  }
+  html, body { height: 100%; }
+  html, body { overflow-x: clip; }
+  body { background: rgb(var(--bg)); color: rgb(var(--fg)); font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; -webkit-font-smoothing: antialiased; }
+  .num { font-variant-numeric: tabular-nums; }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; border-radius: 6px; }
+  .scroll-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+  .scroll-thin::-webkit-scrollbar-thumb { background: rgb(var(--line)); border-radius: 8px; }
+  .drawer { transition: transform .22s ease; }
+  @media (prefers-reduced-motion: reduce) { .drawer, .toast { transition: none !important; } }
+  main > .fixed { margin-top: 0 !important; }
+  [hidden] { display: none !important; }
+  .toast { transition: opacity .2s ease, transform .2s ease; }
+</style>
+
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+  const v = n => `rgb(var(--${n}) / <alpha-value>)`;
+  tailwind.config = {
+    theme: { extend: {
+      colors: {
+        bg: v('bg'), surface: v('surface'), 'surface-2': v('surface-2'), line: v('line'),
+        fg: v('fg'), muted: v('muted'),
+        accent: v('accent'), 'accent-fg': v('accent-fg'), 'accent-soft': v('accent-soft'),
+        ok: v('ok'), 'ok-soft': v('ok-soft'), warn: v('warn'), 'warn-soft': v('warn-soft'),
+        crit: v('crit'), 'on-crit': v('on-crit'), 'crit-soft': v('crit-soft'), info: v('info'), 'info-soft': v('info-soft'),
+        nav: v('nav'), 'nav-fg': v('nav-fg'), 'nav-muted': v('nav-muted'), 'nav-line': v('nav-line'), 'nav-active': v('nav-active'),
+      },
+      fontFamily: {
+        sans: ['"IBM Plex Sans"', 'system-ui', '-apple-system', '"Segoe UI"', 'sans-serif'],
+        mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+      },
+      fontSize: { '2xs': ['11px', '16px'] },
+    } }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+</head>
+<body>
+<div class="flex min-h-full">
+
+  <!-- 侧边栏 -->
+  <aside id="sidebar" class="drawer fixed inset-y-0 left-0 z-40 w-64 -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:shrink-0 bg-nav text-nav-fg flex flex-col border-r border-nav-line">
+    <div class="h-14 flex items-center gap-2.5 px-5 border-b border-nav-line">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <rect width="26" height="26" rx="6" fill="rgb(var(--accent))"/>
+        <rect x="6" y="6.5" width="14" height="3" rx="1.5" fill="rgb(var(--accent-fg))"/>
+        <rect x="6" y="11.5" width="9" height="3" rx="1.5" fill="rgb(var(--accent-fg))" opacity=".75"/>
+        <rect x="11" y="16.5" width="9" height="3" rx="1.5" fill="rgb(var(--accent-fg))"/>
+      </svg>
+      <span class="text-[17px] font-semibold tracking-tight">Cpx</span>
+      <span class="ml-auto text-2xs font-mono text-nav-muted">v1.4.1</span>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto scroll-thin px-3 py-4 space-y-6 text-[13.5px]" aria-label="主菜单">
+      <div>
+        <div class="space-y-0.5">
+          <a href="index.html" aria-current="page" class="flex items-center gap-3 px-3 h-9 rounded-md bg-nav-active text-white font-medium"><i data-lucide="layout-dashboard" class="w-4 h-4 text-accent"></i>概览</a>
+          <a href="live-monitor.html" class="flex items-center gap-3 px-3 h-9 rounded-md text-nav-fg/80 hover:bg-nav-active hover:text-white"><i data-lucide="activity" class="w-4 h-4"></i>实时监控<span class="ml-auto min-w-5 h-5 px-1.5 rounded-full bg-crit text-on-crit text-2xs font-semibold grid place-items-center num">2</span></a>
+          <a href="ai-assistant.html" class="flex items-center gap-3 px-3 h-9 rounded-md text-nav-fg/80 hover:bg-nav-active hover:text-white"><i data-lucide="sparkles" class="w-4 h-4"></i>Cpx AI</a>
+        </div>
+      </div>
+      <div>
+        <p class="px-3 mb-1.5 text-2xs uppercase tracking-[.08em] text-nav-muted font-medium">托管</p>
+        <div class="space-y-0.5">
+          <a href="sites.html" class="flex items-center gap-3 px-3 h-9 rounded-md text-nav-fg/80 hover:bg-nav-active hover:text-white"><i data-lucide="globe" class="w-4 h-4"></i>站点<span class="ml-auto text-2xs text-nav-muted num">24</span></a>
+          <a href="laravel.html" class="flex items-center gap-3 px-3 h-9 rounded-md text-nav-fg/80 hover:bg-nav-active hover:text-white"><i data-lucide="layers" class="w-4 h-4"></i>Laravel<span class="ml-auto text-2xs text-nav-muted num">7</span></a>
+          <a href="dns.html" class="flex items-center gap-3 px-3 h-9 rounded-md text-nav-fg/80 hover:bg-nav-active hover:text-white"><i data-lucide="network" class="w-4 h-4"></i>域名与 DNS</a>
+          <a href="mail.html" class="flex items-center gap-3 px-3 h-9 rounded-md text-nav-fg/80 hover:bg-nav-active hover:text-white"><i data-lucide="mail" class="w-4 h-4"></i>邮件</a>
+          <a href="databases.html" class="flex items-center gap-3 px-3 h-9 rounded-md text-nav-fg/80 hover:bg-nav-active hover:text-white"><i data-lucide="database" class="w-4 h-4"></i>数据库</a>
+          <a href="ssl.html" class="flex items-center gap-3 px-3 h-9 rounded-md text-nav-fg/80 hover:bg-nav-active hover:text-white"><i data-lucide="shield-check" class="w-4 h-4"></i>SSL 证书</a>
+        </div>
+      </div>
+      <div>
+        <p class="px-3 mb-1.5 text-2xs uppercase tracking-[.08em] text-nav-muted font-medium">账户</p>
+        <div class="space-y-0.5">
+          <a href="customers.html" class="flex items-center gap-3 px-3 h-9 rounded-md text-nav-fg/80 hover:bg-nav-active hover:text-white"><i data-lucide="users" class="w-4 h-4"></i>客户与套餐</a>
+        </div>
+      </div>
+      <div>
+        <p class="px-3 mb-1.5 text-2xs uppercase tracking-[.08em] text-nav-muted font-medium">服务器</p>
+        <div class="space-y-0.5">
+          <a href="security.html" class="flex items-center gap-3 px-3 h-9 rounded-md text-nav-fg/80 hover:bg-nav-active hover:text-white"><i data-lucide="shield-alert" class="w-4 h-4"></i>安全</a>
+          <a href="backups.html" class="flex items-center gap-3 px-3 h-9 rounded-md text-nav-fg/80 hover:bg-nav-active hover:text-white"><i data-lucide="archive" class="w-4 h-4"></i>备份</a>
+          <a href="services.html" class="flex items-center gap-3 px-3 h-9 rounded-md text-nav-fg/80 hover:bg-nav-active hover:text-white"><i data-lucide="server-cog" class="w-4 h-4"></i>服务</a>
+          <a href="components.html" class="flex items-center gap-3 px-3 h-9 rounded-md text-nav-fg/80 hover:bg-nav-active hover:text-white"><i data-lucide="package-plus" class="w-4 h-4"></i>软件管理</a>
+          <a href="settings.html" class="flex items-center gap-3 px-3 h-9 rounded-md text-nav-fg/80 hover:bg-nav-active hover:text-white"><i data-lucide="settings" class="w-4 h-4"></i>工具与设置</a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="p-3 border-t border-nav-line space-y-3">
+      <a href="updates.html" class="flex items-center gap-2 rounded-md bg-nav-active px-3 h-9 text-[13px] hover:text-white"><i data-lucide="download" class="w-4 h-4 text-accent"></i>Cpx 1.4.2 已就绪<span class="ml-auto text-2xs text-accent font-medium">更新</span></a>
+      <a href="design-system.html" class="block px-3 text-2xs text-nav-muted hover:text-white">设计系统（草稿）</a>
+      <div class="flex items-center gap-3 px-1">
+        <div class="w-8 h-8 rounded-full bg-accent/20 text-accent grid place-items-center text-xs font-semibold">张</div>
+        <div class="min-w-0 leading-tight">
+          <p class="text-[13px] font-medium truncate">张伟</p>
+          <p class="text-2xs text-nav-muted">服务器管理员</p>
+        </div>
+        <button class="ml-auto text-nav-muted hover:text-white" aria-label="退出登录"><i data-lucide="log-out" class="w-4 h-4"></i></button>
+      </div>
+    </div>
+  </aside>
+  <div id="scrim" class="fixed inset-0 z-30 bg-black/40 hidden lg:hidden"></div>
+
+  <!-- 工作区 -->
+  <div class="flex-1 min-w-0 flex flex-col">
+    <header class="sticky top-0 z-20 h-14 bg-surface/90 backdrop-blur border-b border-line flex items-center gap-3 px-4 lg:px-8">
+      <button id="menuBtn" class="lg:hidden -ml-1 p-2 rounded-md hover:bg-surface-2" aria-label="打开菜单"><i data-lucide="menu" class="w-5 h-5"></i></button>
+
+      <button class="hidden sm:flex items-center gap-2 h-9 px-3 rounded-md border border-line bg-surface hover:bg-surface-2 text-[13px]">
+        <span class="w-2 h-2 rounded-full bg-ok"></span>
+        <span class="font-mono">srv-sh-01</span>
+        <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-muted"></i>
+      </button>
+
+      <label class="flex-1 max-w-xl relative">
+        <span class="sr-only">搜索</span>
+        <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+        <input id="search" type="search" placeholder="搜索站点、域名、邮箱或命令" class="w-full h-9 pl-9 pr-14 rounded-md bg-surface-2 border border-transparent focus:border-accent focus:bg-surface outline-none text-[13.5px] placeholder:text-muted">
+        <kbd class="hidden md:block absolute right-2.5 top-1/2 -translate-y-1/2 text-2xs font-mono text-muted border border-line rounded px-1.5 py-0.5 bg-surface">Ctrl K</kbd>
+      </label>
+
+      <div class="ml-auto flex items-center gap-1">
+        <button id="aiBtn" class="flex items-center gap-2 h-9 px-3 rounded-md bg-accent-soft text-accent hover:bg-accent/15 text-[13px] font-medium">
+          <i data-lucide="sparkles" class="w-4 h-4"></i><span class="hidden md:inline">Cpx AI</span>
+        </button>
+        <button class="relative p-2 rounded-md hover:bg-surface-2 text-muted hover:text-fg" aria-label="通知">
+          <i data-lucide="bell" class="w-[18px] h-[18px]"></i><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-crit ring-2 ring-surface"></span>
+        </button>
+        <button id="themeBtn" class="p-2 rounded-md hover:bg-surface-2 text-muted hover:text-fg" aria-label="切换主题">
+          <i data-lucide="sun-moon" class="w-[18px] h-[18px]"></i>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 lg:px-8 py-6 lg:py-8 space-y-6 max-w-[1440px] w-full mx-auto">
+      <!-- 标题 -->
+      <div class="flex flex-wrap items-end gap-4 justify-between">
+        <div>
+          <h1 class="text-[22px] font-semibold tracking-tight">概览</h1>
+          <p class="mt-1 text-[13px] text-muted">
+            <span class="font-mono text-fg">srv-sh-01</span> · Ubuntu 24.04.1 LTS · 8 核, 32 GB · 已连续运行 <span class="num">41 天</span>
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button class="h-9 px-3.5 rounded-md border border-line bg-surface hover:bg-surface-2 text-[13.5px] font-medium flex items-center gap-2"><i data-lucide="layers" class="w-4 h-4 text-accent"></i>部署 Laravel 应用</button>
+          <button class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i>新建站点</button>
+        </div>
+      </div>
+
+      <!-- 需要关注 -->
+      <section aria-labelledby="attn" class="rounded-xl border border-line bg-surface overflow-hidden">
+        <div class="flex items-center gap-3 px-5 h-12 border-b border-line">
+          <h2 id="attn" class="text-[14.5px] font-semibold">当前需要关注</h2>
+          <span class="text-2xs font-medium px-2 py-0.5 rounded-full bg-crit-soft text-crit num">1 个严重</span>
+          <span class="text-2xs font-medium px-2 py-0.5 rounded-full bg-warn-soft text-warn num">2 个警告</span>
+          <a href="#" class="ml-auto text-[13px] text-accent hover:underline hidden sm:inline">前往实时监控</a>
+        </div>
+
+        <ul class="divide-y divide-line">
+          <li class="relative flex flex-col md:flex-row md:items-center gap-3 md:gap-6 px-5 py-4">
+            <span class="absolute left-0 inset-y-0 w-1 bg-crit"></span>
+            <div class="flex gap-3 min-w-0 flex-1">
+              <i data-lucide="shield-alert" class="w-5 h-5 text-crit shrink-0 mt-0.5"></i>
+              <div class="min-w-0">
+                <p class="font-medium"><span class="font-mono">shoponline.com</span> 正遭受攻击</p>
+                <p class="mt-0.5 text-[13px] text-muted">来自 3 个 IP 地址的请求正以每秒 <b class="text-fg num">1,240</b> 次打到 <span class="font-mono">/wp-login.php</span>。PHP 进程池已满（12/12），站点响应延迟 4.8 秒。</p>
+              </div>
+            </div>
+            <div class="flex gap-2 shrink-0 pl-8 md:pl-0">
+              <button class="h-8 px-3 rounded-md border border-line hover:bg-surface-2 text-[13px]">详情</button>
+              <button data-toast="已封禁 3 个 IP 地址，时长 1 小时。" data-undo="1" class="h-8 px-3 rounded-md bg-crit text-on-crit hover:brightness-110 text-[13px] font-medium flex items-center gap-1.5"><i data-lucide="ban" class="w-3.5 h-3.5"></i>封禁 3 个 IP 1 小时</button>
+            </div>
+          </li>
+          <li class="relative flex flex-col md:flex-row md:items-center gap-3 md:gap-6 px-5 py-4">
+            <span class="absolute left-0 inset-y-0 w-1 bg-warn"></span>
+            <div class="flex gap-3 min-w-0 flex-1">
+              <i data-lucide="cpu" class="w-5 h-5 text-warn shrink-0 mt-0.5"></i>
+              <div class="min-w-0">
+                <p class="font-medium"><span class="font-mono">logistics.example</span> CPU 已达限额的 92%</p>
+                <p class="mt-0.5 text-[13px] text-muted">队列工作进程已连续 18 分钟重试同一个任务：<span class="font-mono">App\Jobs\SendInvoiceJob</span>（已尝试 412 次）。很可能是一个有问题的任务。</p>
+              </div>
+            </div>
+            <div class="flex gap-2 shrink-0 pl-8 md:pl-0">
+              <button data-toast="logistics.example 队列已暂停。" data-undo="1" class="h-8 px-3 rounded-md border border-line hover:bg-surface-2 text-[13px]">暂停队列</button>
+              <button data-toast="已为 logistics.example 设置 30 分钟 CPU 限额：1 核。" data-undo="1" class="h-8 px-3 rounded-md bg-fg text-bg hover:opacity-90 text-[13px] font-medium flex items-center gap-1.5"><i data-lucide="gauge" class="w-3.5 h-3.5"></i>限制 30 分钟</button>
+            </div>
+          </li>
+          <li class="relative flex flex-col md:flex-row md:items-center gap-3 md:gap-6 px-5 py-4">
+            <span class="absolute left-0 inset-y-0 w-1 bg-warn"></span>
+            <div class="flex gap-3 min-w-0 flex-1">
+              <i data-lucide="shield-check" class="w-5 h-5 text-warn shrink-0 mt-0.5"></i>
+              <div class="min-w-0">
+                <p class="font-medium">SSL 证书将在 6 天后到期</p>
+                <p class="mt-0.5 text-[13px] text-muted"><span class="font-mono">old.coffee.example</span> 的 Let's Encrypt 续期失败：该域名已不再指向此服务器（A 记录 104.21.8.17）。</p>
+              </div>
+            </div>
+            <div class="flex gap-2 shrink-0 pl-8 md:pl-0">
+              <button class="h-8 px-3 rounded-md border border-line hover:bg-surface-2 text-[13px]">检查 DNS</button>
+              <button data-toast="已重新尝试续期，结果将显示在通知中。" class="h-8 px-3 rounded-md border border-line hover:bg-surface-2 text-[13px] font-medium">重试</button>
+            </div>
+          </li>
+        </ul>
+
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 bg-accent-soft/60 border-t border-line text-[13px]">
+          <i data-lucide="sparkles" class="w-4 h-4 text-accent shrink-0"></i>
+          <p class="min-w-0 flex-1"><b class="font-medium">Cpx AI</b> 于 23:41 封禁了 <span class="font-mono">185.220.101.47</span>，时长 1 小时。原因：2 分钟内出现 9,300 次登录失败。 <span class="text-muted">您已授权此类操作无需确认。</span></p>
+          <button data-toast="已解除封禁：185.220.101.47" class="text-accent font-medium hover:underline flex items-center gap-1"><i data-lucide="undo-2" class="w-3.5 h-3.5"></i>撤销</button>
+        </div>
+      </section>
+
+      <!-- 服务器资源 -->
+      <section aria-label="服务器资源" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="rounded-xl border border-line bg-surface p-4">
+          <div class="flex items-center gap-2 text-[13px] text-muted"><i data-lucide="cpu" class="w-4 h-4"></i>处理器</div>
+          <div class="mt-2 flex items-baseline gap-2"><span class="text-[26px] font-semibold tracking-tight num">38%</span><span class="text-[12.5px] text-muted num">负载 3.04 · 2.71 · 2.40</span></div>
+          <svg class="spark mt-3 w-full h-12" data-values="22,24,23,27,31,29,26,28,35,41,44,39,36,33,37,42,48,46,40,38" data-color="accent" preserveAspectRatio="none" viewBox="0 0 200 48"></svg>
+          <p class="mt-2 text-2xs text-muted">最近 60 分钟 · 8 核</p>
+        </div>
+        <div class="rounded-xl border border-line bg-surface p-4">
+          <div class="flex items-center gap-2 text-[13px] text-muted"><i data-lucide="memory-stick" class="w-4 h-4"></i>内存</div>
+          <div class="mt-2 flex items-baseline gap-2"><span class="text-[26px] font-semibold tracking-tight num">21.4 GB</span><span class="text-[12.5px] text-muted num">/ 32 GB</span></div>
+          <div class="mt-3 h-12 flex flex-col justify-center gap-2">
+            <div class="h-2.5 rounded-full bg-surface-2 overflow-hidden flex">
+              <span class="h-full bg-accent" style="width:46%" title="站点"></span>
+              <span class="h-full bg-info" style="width:14%" title="数据库"></span>
+              <span class="h-full bg-muted/50" style="width:7%" title="面板"></span>
+            </div>
+            <div class="flex flex-wrap gap-x-3 gap-y-1 text-2xs text-muted">
+              <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-sm bg-accent"></i>站点 14.7</span>
+              <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-sm bg-info"></i>数据库 4.5</span>
+              <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-sm bg-muted/50"></i>面板 2.2</span>
+            </div>
+          </div>
+          <p class="mt-2 text-2xs text-muted">交换分区使用 0 MB</p>
+        </div>
+        <div class="rounded-xl border border-line bg-surface p-4">
+          <div class="flex items-center gap-2 text-[13px] text-muted"><i data-lucide="hard-drive" class="w-4 h-4"></i>磁盘</div>
+          <div class="mt-2 flex items-baseline gap-2"><span class="text-[26px] font-semibold tracking-tight num">312 GB</span><span class="text-[12.5px] text-muted num">/ 480 GB NVMe</span></div>
+          <svg class="spark mt-3 w-full h-12" data-values="281,283,286,288,290,291,295,297,299,301,303,304,306,308,309,312" data-color="info" preserveAspectRatio="none" viewBox="0 0 200 48"></svg>
+          <p class="mt-2 text-2xs text-muted">最近 30 天 · 按此速度 74 天后写满</p>
+        </div>
+        <div class="rounded-xl border border-line bg-surface p-4">
+          <div class="flex items-center gap-2 text-[13px] text-muted"><i data-lucide="arrow-down-up" class="w-4 h-4"></i>网络流量</div>
+          <div class="mt-2 flex items-baseline gap-2"><span class="text-[26px] font-semibold tracking-tight num">84 Mbit/s</span><span class="text-[12.5px] text-muted num">上行 22</span></div>
+          <svg class="spark mt-3 w-full h-12" data-values="31,30,34,29,33,36,35,38,40,52,71,88,94,90,86,84" data-color="warn" preserveAspectRatio="none" viewBox="0 0 200 48"></svg>
+          <p class="mt-2 text-2xs text-muted">最近 60 分钟 · 自 23:30 起持续上升</p>
+        </div>
+      </section>
+
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <!-- 资源占用最多的站点 -->
+        <section aria-labelledby="top" class="xl:col-span-2 rounded-xl border border-line bg-surface min-w-0">
+          <div class="flex flex-wrap items-center gap-3 px-5 h-12 border-b border-line">
+            <h2 id="top" class="text-[14.5px] font-semibold">资源占用最多的站点</h2>
+            <span class="text-2xs text-muted">最近 5 分钟</span>
+            <div class="ml-auto flex rounded-md border border-line p-0.5 text-[12.5px]" role="tablist">
+              <button role="tab" aria-selected="true" class="px-2.5 h-7 rounded bg-surface-2 font-medium">CPU</button>
+              <button role="tab" class="px-2.5 h-7 rounded text-muted hover:text-fg">内存</button>
+              <button role="tab" class="px-2.5 h-7 rounded text-muted hover:text-fg">数据库</button>
+              <button role="tab" class="px-2.5 h-7 rounded text-muted hover:text-fg">邮件</button>
+            </div>
+          </div>
+          <div class="relative overflow-x-auto scroll-thin">
+            <table class="w-full text-[13px] min-w-[720px]">
+              <thead>
+                <tr class="text-left text-2xs uppercase tracking-[.06em] text-muted">
+                  <th class="font-medium px-5 py-2.5">站点</th>
+                  <th class="font-medium px-3 py-2.5 w-40">CPU（占限额）</th>
+                  <th class="font-medium px-3 py-2.5 text-right">内存</th>
+                  <th class="font-medium px-3 py-2.5 text-right">PHP 进程</th>
+                  <th class="font-medium px-3 py-2.5 text-right">查询/秒</th>
+                  <th class="font-medium px-3 py-2.5 text-right">邮件/时</th>
+                  <th class="font-medium px-3 py-2.5">状态</th>
+                  <th class="px-3 py-2.5"><span class="sr-only">操作</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-line num whitespace-nowrap" id="topSites"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 服务 -->
+        <section aria-labelledby="svc" class="rounded-xl border border-line bg-surface">
+          <div class="flex items-center gap-3 px-5 h-12 border-b border-line">
+            <h2 id="svc" class="text-[14.5px] font-semibold">服务</h2>
+            <span class="text-2xs font-medium px-2 py-0.5 rounded-full bg-ok-soft text-ok">11 / 12 正常</span>
+          </div>
+          <div class="px-5 py-3">
+            <p class="text-2xs uppercase tracking-[.06em] text-muted font-medium mb-1">客户服务</p>
+            <ul class="text-[13px] divide-y divide-line" id="svcCustomer"></ul>
+            <p class="text-2xs uppercase tracking-[.06em] text-muted font-medium mt-4 mb-1">面板自身服务</p>
+            <ul class="text-[13px] divide-y divide-line" id="svcPanel"></ul>
+            <p class="mt-3 text-2xs text-muted flex gap-1.5"><i data-lucide="info" class="w-3.5 h-3.5 shrink-0"></i>面板使用自带的 PHP、Nginx、PostgreSQL 和 Redis 副本运行。即使客户服务崩溃，面板仍保持可用。</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <!-- Laravel 应用 -->
+        <section aria-labelledby="lv" class="xl:col-span-2 rounded-xl border border-line bg-surface min-w-0">
+          <div class="flex items-center gap-3 px-5 h-12 border-b border-line">
+            <h2 id="lv" class="text-[14.5px] font-semibold">Laravel 应用</h2>
+            <a href="#" class="ml-auto text-[13px] text-accent hover:underline">全部（7）</a>
+          </div>
+          <ul class="divide-y divide-line" id="apps"></ul>
+        </section>
+
+        <!-- 最近活动 -->
+        <section aria-labelledby="act" class="rounded-xl border border-line bg-surface">
+          <div class="flex items-center gap-3 px-5 h-12 border-b border-line">
+            <h2 id="act" class="text-[14.5px] font-semibold">最近活动</h2>
+            <a href="#" class="ml-auto text-[13px] text-accent hover:underline">活动日志</a>
+          </div>
+          <ol class="px-5 py-4 space-y-4 text-[13px]" id="activity"></ol>
+        </section>
+      </div>
+
+      <p class="text-2xs text-muted pb-4">显示的是示例数据。Cpx 设计稿，2026 年 10 月。</p>
+    
+
+<script>
+  const sites = [
+    { name: 'shoponline.com', kind: 'WordPress 6.8', cpu: 97, mem: '2.1 GB', php: [12, 12], qps: 340, mail: 12, st: ['crit', '遭受攻击'] },
+    { name: 'logistics.example', kind: 'Laravel 12', cpu: 92, mem: '1.6 GB', php: [5, 8], qps: 2870, mail: 0, st: ['warn', 'CPU 过高'] },
+    { name: 'api.fastcargo.example', kind: 'Laravel 12', cpu: 48, mem: '1.4 GB', php: [6, 16], qps: 1120, mail: 0, st: ['ok', '正常'] },
+    { name: 'news.example', kind: 'Laravel 11', cpu: 31, mem: '640 MB', php: [2, 8], qps: 88, mail: 1840, st: ['warn', '批量邮件'] },
+    { name: 'coffee.example', kind: 'WooCommerce', cpu: 22, mem: '860 MB', php: [4, 8], qps: 210, mail: 48, st: ['ok', '正常'] },
+    { name: 'clinic.example', kind: '静态 + PHP 8.4', cpu: 3, mem: '96 MB', php: [1, 4], qps: 4, mail: 2, st: ['ok', '正常'] },
+  ];
+  const tone = { ok: ['bg-ok-soft text-ok', 'bg-ok'], warn: ['bg-warn-soft text-warn', 'bg-warn'], crit: ['bg-crit-soft text-crit', 'bg-crit'] };
+  const fmt = n => n.toLocaleString('zh-CN');
+  document.getElementById('topSites').innerHTML = sites.map(s => {
+    const bar = s.cpu >= 90 ? (s.st[0] === 'crit' ? 'bg-crit' : 'bg-warn') : 'bg-accent';
+    const phpFull = s.php[0] === s.php[1];
+    return `<tr class="hover:bg-surface-2/60">
+      <td class="px-5 py-3"><a href="#" class="font-mono font-medium hover:text-accent">${s.name}</a><div class="text-2xs text-muted mt-0.5 font-sans">${s.kind}</div></td>
+      <td class="px-3 py-3"><div class="flex items-center gap-2"><div class="flex-1 h-1.5 rounded-full bg-surface-2 overflow-hidden"><span class="block h-full ${bar}" style="width:${s.cpu}%"></span></div><span class="w-9 text-right">${s.cpu}%</span></div></td>
+      <td class="px-3 py-3 text-right">${s.mem}</td>
+      <td class="px-3 py-3 text-right ${phpFull ? 'text-crit font-semibold' : ''}">${s.php[0]}/${s.php[1]}</td>
+      <td class="px-3 py-3 text-right">${fmt(s.qps)}</td>
+      <td class="px-3 py-3 text-right ${s.mail > 1000 ? 'text-warn font-semibold' : ''}">${fmt(s.mail)}</td>
+      <td class="px-3 py-3"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full ${tone[s.st[0]][0]}"><i class="w-1.5 h-1.5 rounded-full ${tone[s.st[0]][1]}"></i>${s.st[1]}</span></td>
+      <td class="px-3 py-3 text-right"><button class="p-1.5 rounded hover:bg-surface-2 text-muted" aria-label="${s.name} 的操作"><i data-lucide="ellipsis" class="w-4 h-4"></i></button></td>
+    </tr>`;
+  }).join('');
+
+  const svc = (list) => list.map(([n, v, st, note]) => `<li class="flex items-center gap-2.5 py-2">
+      <i class="w-2 h-2 rounded-full shrink-0 ${st === 'ok' ? 'bg-ok' : 'bg-warn'}"></i>
+      <span class="font-medium">${n}</span><span class="text-muted font-mono text-[12px]">${v}</span>
+      <span class="ml-auto text-2xs ${st === 'ok' ? 'text-muted' : 'text-warn font-medium'}">${note}</span></li>`).join('');
+  document.getElementById('svcCustomer').innerHTML = svc([
+    ['Nginx', '1.26.2', 'ok', '运行中'], ['PHP-FPM', '8.3 · 8.4 · 8.5', 'ok', '3 个版本'],
+    ['MySQL', '8.4.3', 'ok', '运行中'], ['Redis', '7.4.1', 'ok', '运行中'],
+    ['PowerDNS', '4.9.2', 'ok', '61 个区域'], ['Postfix', '3.8.6', 'warn', '队列中 312 封邮件'],
+    ['Dovecot', '2.3.21', 'ok', '148 个邮箱'], ['Rspamd', '3.10', 'ok', '运行中'],
+  ]);
+  document.getElementById('svcPanel').innerHTML = svc([
+    ['Cpx Agent', '1.4.1', 'ok', '已连接'], ['面板 PHP', '8.5.1', 'ok', '运行中'],
+    ['面板 PostgreSQL', '17.2', 'ok', '运行中'], ['面板 Nginx', '1.26.2', 'ok', '运行中'],
+  ]);
+
+  const apps = [
+    { name: 'api.fastcargo.example', branch: 'main', commit: '8f3c2a1', msg: '为快递追踪接口添加缓存', when: '12 分钟前', st: ['ok', '已上线'], q: '4 个进程 · 0 个排队', cron: '调度器 1 分钟前' },
+    { name: 'panel.logistics.example', branch: 'release/2.8', commit: 'c41e9d0', msg: '更新了发票 PDF 模板', when: '刚刚', st: ['run', '部署中 · 3/5 composer install'], q: '2 个进程 · 1,204 个排队', cron: '调度器 1 分钟前' },
+    { name: 'news.example', branch: 'main', commit: '2b77e5f', msg: '十月简报活动', when: '昨天 18:20', st: ['ok', '已上线'], q: '3 个进程 · 6,530 个排队', cron: '调度器 1 分钟前' },
+    { name: 'staging.fastcargo.example', branch: 'develop', commit: 'e90a114', msg: '升级至 Laravel 12.33', when: '2 小时前', st: ['crit', '失败 · migrate 步骤'], q: '1 个进程 · 0 个排队', cron: '旧版本仍在线' },
+  ];
+  const appTone = { ok: 'bg-ok-soft text-ok', run: 'bg-info-soft text-info', crit: 'bg-crit-soft text-crit' };
+  document.getElementById('apps').innerHTML = apps.map(a => `<li class="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center gap-3">
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="#" class="font-mono font-medium hover:text-accent">${a.name}</a>
+          <span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full ${appTone[a.st[0]]}">${a.st[0] === 'run' ? '<i data-lucide="loader-circle" class="w-3 h-3 animate-spin motion-reduce:animate-none"></i>' : ''}${a.st[1]}</span>
+        </div>
+        <p class="mt-1 text-[12.5px] text-muted flex flex-wrap items-center gap-x-3 gap-y-0.5">
+          <span class="flex items-center gap-1"><i data-lucide="git-branch" class="w-3.5 h-3.5"></i><span class="font-mono">${a.branch}</span></span>
+          <span class="truncate max-w-[22rem]"><span class="font-mono">${a.commit}</span> ${a.msg}</span>
+          <span>${a.when}</span>
+        </p>
+        <p class="mt-0.5 text-2xs text-muted">队列：${a.q} · ${a.cron}</p>
+      </div>
+      <div class="flex gap-2 shrink-0">
+        ${a.st[0] === 'crit' ? '<button class="h-8 px-3 rounded-md border border-line hover:bg-surface-2 text-[13px]">打开日志</button>' : '<button class="h-8 px-3 rounded-md border border-line hover:bg-surface-2 text-[13px] flex items-center gap-1.5"><i data-lucide="history" class="w-3.5 h-3.5"></i>回滚</button>'}
+        <button ${a.st[0] === 'run' ? 'disabled' : ''} data-toast="${a.name} 部署已开始。" class="h-8 px-3 rounded-md bg-accent text-accent-fg hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed text-[13px] font-medium flex items-center gap-1.5"><i data-lucide="rocket" class="w-3.5 h-3.5"></i>部署</button>
+      </div>
+    </li>`).join('');
+
+  const acts = [
+    ['sparkles', 'accent', '<b class="font-medium">Cpx AI</b> 封禁了 185.220.101.47，时长 1 小时', '23:41'],
+    ['rocket', 'info', '<b class="font-medium">张伟</b> 部署了 api.fastcargo.example 的新版本', '23:38'],
+    ['network', 'muted', '<b class="font-medium">张伟</b> 修改了 coffee.example 的 MX 记录', '22:15'],
+    ['circle-x', 'crit', 'staging.fastcargo.example 部署失败，上一版本仍在线', '21:47'],
+    ['mail-plus', 'muted', '<b class="font-medium">李娜</b> 创建了 appointment@clinic.example 邮箱', '21:02'],
+    ['archive', 'ok', '夜间备份完成：24 个站点，18.6 GB，14 分钟', '03:00'],
+  ];
+  document.getElementById('activity').innerHTML = acts.map(([ic, c, t, w]) => `<li class="flex gap-3">
+      <span class="w-7 h-7 rounded-full bg-surface-2 grid place-items-center shrink-0 text-${c}"><i data-lucide="${ic}" class="w-3.5 h-3.5"></i></span>
+      <div class="min-w-0 pt-0.5"><p>${t}</p><p class="text-2xs text-muted mt-0.5 num">${w}</p></div></li>`).join('');
+
+</script>
+
+</main>
+  </div>
+</div>
+
+<!-- AI 助手抽屉 -->
+<aside id="ai" class="drawer invisible fixed inset-y-0 right-0 z-50 w-full sm:w-[420px] translate-x-full bg-surface border-l border-line shadow-2xl flex flex-col" aria-label="Cpx AI" aria-hidden="true">
+  <div class="h-14 flex items-center gap-2.5 px-4 border-b border-line">
+    <span class="w-7 h-7 rounded-md bg-accent-soft text-accent grid place-items-center"><i data-lucide="sparkles" class="w-4 h-4"></i></span>
+    <div class="leading-tight">
+      <p class="font-semibold text-[14px]">Cpx AI</p>
+      <p class="text-2xs text-muted">由 Claude 驱动 · 无服务器 root 访问权限</p>
+    </div>
+    <button id="aiClose" class="ml-auto p-2 rounded-md hover:bg-surface-2 text-muted" aria-label="关闭"><i data-lucide="x" class="w-4 h-4"></i></button>
+  </div>
+  <div class="flex-1 overflow-y-auto scroll-thin p-4 space-y-4 text-[13.5px]">
+    <div class="flex justify-end"><p class="max-w-[85%] rounded-lg rounded-br-sm bg-surface-2 px-3.5 py-2.5">shoponline 为什么这么慢？</p></div>
+    <div class="space-y-3">
+      <p>站点正在遭受攻击。从 23:28 起，三个 IP 地址正在向 <span class="font-mono text-[12.5px]">/wp-login.php</span> 平均每秒发送 1,240 个请求。这些请求占满了全部 12 个 PHP 工作进程，导致真实访客排队等待。</p>
+      <div class="rounded-lg border border-line overflow-hidden">
+        <table class="w-full text-[12.5px] num">
+          <thead class="bg-surface-2 text-muted text-left"><tr><th class="font-medium px-3 py-1.5">IP</th><th class="font-medium px-3 py-1.5">国家</th><th class="font-medium px-3 py-1.5 text-right">请求/秒</th></tr></thead>
+          <tbody class="divide-y divide-line font-mono">
+            <tr><td class="px-3 py-1.5">45.155.205.233</td><td class="px-3 py-1.5 font-sans">荷兰</td><td class="px-3 py-1.5 text-right">612</td></tr>
+            <tr><td class="px-3 py-1.5">193.42.33.117</td><td class="px-3 py-1.5 font-sans">俄罗斯</td><td class="px-3 py-1.5 text-right">418</td></tr>
+            <tr><td class="px-3 py-1.5">103.153.79.6</td><td class="px-3 py-1.5 font-sans">越南</td><td class="px-3 py-1.5 text-right">210</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>我建议分两步：第一步封禁这些 IP，第二步对站点登录页设置速率限制。</p>
+
+      <div id="approval" class="rounded-lg border border-accent/40 bg-accent-soft/50 p-3.5">
+        <p class="text-2xs uppercase tracking-[.08em] text-accent font-semibold">等待你的确认</p>
+        <p class="mt-1.5 font-medium">对登录页设置速率限制</p>
+        <p class="mt-1 text-[12.5px] text-muted">对 shoponline.com 的 <span class="font-mono">/wp-login.php</span>，每个 IP 每分钟最多 10 个请求。将修改 Nginx 配置，重新加载不会造成中断。</p>
+        <details class="mt-2 text-[12.5px]">
+          <summary class="cursor-pointer text-accent">查看变更</summary>
+          <pre class="mt-2 p-2.5 rounded bg-surface border border-line font-mono text-[11.5px] overflow-x-auto"><span class="text-ok">+ limit_req_zone $binary_remote_addr zone=wplogin:10m rate=10r/m;</span>
+<span class="text-ok">+ location = /wp-login.php {</span>
+<span class="text-ok">+     limit_req zone=wplogin burst=5 nodelay;</span>
+<span class="text-ok">+ }</span></pre>
+        </details>
+        <div class="mt-3 flex gap-2">
+          <button id="approveBtn" class="h-8 px-3 rounded-md bg-accent text-accent-fg text-[13px] font-medium hover:brightness-110">确认并应用</button>
+          <button id="rejectBtn" class="h-8 px-3 rounded-md border border-line bg-surface hover:bg-surface-2 text-[13px]">取消</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <form id="aiForm" class="p-3 border-t border-line">
+    <div class="flex items-end gap-2 rounded-lg border border-line bg-surface-2 focus-within:border-accent p-2">
+      <label for="aiInput" class="sr-only">消息</label>
+      <textarea id="aiInput" rows="1" placeholder="询问关于你服务器的问题" class="flex-1 resize-none bg-transparent outline-none text-[13.5px] px-1.5 py-1 placeholder:text-muted"></textarea>
+      <button class="w-8 h-8 rounded-md bg-accent text-accent-fg grid place-items-center" aria-label="发送"><i data-lucide="arrow-up" class="w-4 h-4"></i></button>
+    </div>
+    <p class="mt-1.5 px-1 text-2xs text-muted">除封禁 IP 和临时限制外，所有操作都需要你的确认。</p>
+  </form>
+</aside>
+
+<!-- 通知 -->
+<div id="toast" class="toast fixed bottom-5 left-1/2 -translate-x-1/2 translate-y-3 opacity-0 pointer-events-none z-[60] flex items-center gap-3 rounded-lg bg-fg text-bg px-4 h-11 text-[13.5px] shadow-xl max-w-[calc(100vw-32px)]" role="status" aria-live="polite">
+  <i data-lucide="circle-check" class="w-4 h-4 shrink-0"></i><span id="toastText" class="truncate"></span>
+  <button id="toastUndo" class="font-semibold underline underline-offset-2 shrink-0" hidden>撤销</button>
+</div>
+
+<script>
+  // 迷你图表：<svg class="spark" data-values="1,2,3" data-color="accent" viewBox="0 0 200 48" preserveAspectRatio="none">
+  window.renderSparks = (rootEl = document) => rootEl.querySelectorAll('.spark').forEach(svg => {
+    const vals = svg.dataset.values.split(',').map(Number);
+    const min = Math.min(...vals), max = Math.max(...vals), W = 200, H = 48, pad = 4;
+    const x = i => (i / (vals.length - 1)) * W;
+    const y = v => H - pad - ((v - min) / (max - min || 1)) * (H - pad * 2);
+    const line = vals.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    const c = `rgb(var(--${svg.dataset.color}))`;
+    const lx = x(vals.length - 1), ly = y(vals[vals.length - 1]);
+    svg.innerHTML = `
+      <line x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}" stroke="rgb(var(--line))" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>
+      <path d="${line} L${W},${H} L0,${H} Z" fill="${c}" fill-opacity=".12"/>
+      <path d="${line}" fill="none" stroke="${c}" stroke-width="1.75" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+      <circle cx="${lx - 2}" cy="${ly}" r="2.5" fill="${c}"/>`;
+  });
+  renderSparks();
+
+  // 主题
+  const root = document.documentElement;
+  try { const t = localStorage.getItem('cpx-theme'); if (t) root.dataset.theme = t; } catch (e) {}
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('cpx-theme', root.dataset.theme); } catch (e) {}
+  });
+
+  // 菜单与 AI 抽屉
+  const sb = document.getElementById('sidebar'), scrim = document.getElementById('scrim');
+  const setMenu = open => { sb.classList.toggle('-translate-x-full', !open); scrim.classList.toggle('hidden', !open); };
+  document.getElementById('menuBtn').onclick = () => setMenu(true);
+  scrim.onclick = () => setMenu(false);
+  const ai = document.getElementById('ai');
+  const setAi = open => { ai.classList.toggle('translate-x-full', !open); ai.classList.toggle('invisible', !open); ai.setAttribute('aria-hidden', String(!open)); if (open) document.getElementById('aiInput').focus(); };
+  document.getElementById('aiBtn').onclick = () => setAi(true);
+  document.getElementById('aiClose').onclick = () => setAi(false);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { setAi(false); setMenu(false); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); document.getElementById('search').focus(); }
+  });
+  document.getElementById('aiForm').addEventListener('submit', e => { e.preventDefault(); });
+
+  // 通知
+  let tt;
+  const toast = (msg, undo) => {
+    const el = document.getElementById('toast');
+    document.getElementById('toastText').textContent = msg;
+    document.getElementById('toastUndo').hidden = !undo;
+    el.classList.remove('opacity-0', 'translate-y-3');
+    clearTimeout(tt); tt = setTimeout(() => el.classList.add('opacity-0', 'translate-y-3'), 4200);
+  };
+  document.getElementById('toastUndo').onclick = () => toast('操作已撤销。');
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-toast]');
+    if (b && !b.disabled) toast(b.dataset.toast, b.dataset.undo === '1');
+  });
+  document.getElementById('approveBtn').onclick = () => {
+    document.getElementById('approval').innerHTML = '<p class="flex items-center gap-2 text-ok font-medium"><i data-lucide="circle-check" class="w-4 h-4"></i>已应用：登录页速率限制已生效</p><p class="mt-1 text-[12.5px] text-muted">Nginx 已重新加载，没有中断。你可以在 设置 &gt; 变更历史 中撤销。</p>';
+    lucide.createIcons(); toast('速率限制已应用。', true);
+  };
+  document.getElementById('rejectBtn').onclick = () => {
+    document.getElementById('approval').innerHTML = '<p class="text-muted">建议已拒绝，未做任何变更。</p>';
+  };
+
+  lucide.createIcons();
+</script>
+</body>
+</html>

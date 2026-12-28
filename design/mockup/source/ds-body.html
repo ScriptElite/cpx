@@ -1,0 +1,330 @@
+<header class="sticky top-0 z-20 bg-surface/90 backdrop-blur border-b border-line">
+  <div class="max-w-6xl mx-auto h-14 flex items-center gap-3 px-4 lg:px-8">
+    <svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true">
+      <rect width="26" height="26" rx="6" fill="rgb(var(--accent))"/>
+      <rect x="6" y="6.5" width="14" height="3" rx="1.5" fill="rgb(var(--accent-fg))"/>
+      <rect x="6" y="11.5" width="9" height="3" rx="1.5" fill="rgb(var(--accent-fg))" opacity=".75"/>
+      <rect x="11" y="16.5" width="9" height="3" rx="1.5" fill="rgb(var(--accent-fg))"/>
+    </svg>
+    <span class="font-semibold tracking-tight">Cpx</span>
+    <span class="text-muted">/</span>
+    <span class="text-[13.5px]">设计系统</span>
+    <nav class="ml-auto flex items-center gap-1">
+      <a href="index.html" class="h-9 px-3 rounded-md hover:bg-surface-2 text-[13px] flex items-center gap-1.5"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span class="hidden sm:inline">主面板</span></a>
+      <button id="themeBtn" class="p-2 rounded-md hover:bg-surface-2 text-muted hover:text-fg" aria-label="切换主题"><i data-lucide="sun-moon" class="w-[18px] h-[18px]"></i></button>
+    </nav>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-4 lg:px-8 py-10 space-y-14">
+
+  <section class="max-w-3xl">
+    <p class="text-2xs uppercase tracking-[.1em] text-accent font-semibold">Cpx 界面 · 版本 0.1</p>
+    <h1 class="mt-2 text-[28px] leading-tight font-semibold tracking-tight">平静的界面，一键介入</h1>
+    <p class="mt-3 text-[15px] leading-relaxed text-muted">使用 Cpx 的人通常是为了解决一个问题才打开面板。因此界面先展示哪里出了问题，再展示可以做什么。颜色只用来表达状态，不做装饰。所有组件都用 Tailwind 类编写，可以原样迁移到 Livewire、Blade 或其他结构。</p>
+    <div class="mt-6 grid sm:grid-cols-2 gap-x-8 gap-y-4 text-[13.5px]">
+      <div class="flex gap-3"><i data-lucide="siren" class="w-5 h-5 text-accent shrink-0"></i><p><b class="font-medium">问题优先。</b> <span class="text-muted">每个页面都从需要关注的内容开始，运行正常的部分退居幕后。</span></p></div>
+      <div class="flex gap-3"><i data-lucide="undo-2" class="w-5 h-5 text-accent shrink-0"></i><p><b class="font-medium">每个操作都可撤销。</b> <span class="text-muted">封禁、限制、部署：都会在通知中附带“撤销”。</span></p></div>
+      <div class="flex gap-3"><i data-lucide="shapes" class="w-5 h-5 text-accent shrink-0"></i><p><b class="font-medium">状态同时用颜色和形状表达。</b> <span class="text-muted">边缘色条、圆点和图标配合使用；色盲用户也能区分。</span></p></div>
+      <div class="flex gap-3"><i data-lucide="languages" class="w-5 h-5 text-accent shrink-0"></i><p><b class="font-medium">已为翻译做好准备。</b> <span class="text-muted">文本通过键值管理（<span class="font-mono text-[12px]">sites.actions.deploy</span>），数字和日期使用本地格式。</span></p></div>
+    </div>
+  </section>
+
+  <!-- 颜色 -->
+  <section aria-labelledby="c" class="space-y-5">
+    <div class="flex flex-wrap items-end gap-3 justify-between">
+      <div>
+        <h2 id="c" class="text-[18px] font-semibold">颜色</h2>
+        <p class="text-[13px] text-muted mt-1">数值按当前主题读取。用右上角的按钮在浅色和深色主题之间切换。</p>
+      </div>
+    </div>
+    <div class="grid md:grid-cols-2 gap-6" id="swatches"></div>
+  </section>
+
+  <!-- 排版 -->
+  <section aria-labelledby="t" class="space-y-5">
+    <div>
+      <h2 id="t" class="text-[18px] font-semibold">字体</h2>
+      <p class="text-[13px] text-muted mt-1">界面使用 <b class="font-medium text-fg">IBM Plex Sans</b>，域名、IP、路径、命令和版本使用 <b class="font-medium text-fg">IBM Plex Mono</b>。两者都完整支持中文字符。数字在各处均为等宽。</p>
+    </div>
+    <div class="rounded-xl border border-line bg-surface divide-y divide-line">
+      <div class="grid sm:grid-cols-[180px_1fr] gap-2 sm:gap-6 px-5 py-4 items-baseline"><span class="text-2xs text-muted font-mono">22 / 600 · 页面标题</span><span class="text-[22px] font-semibold tracking-tight">总览</span></div>
+      <div class="grid sm:grid-cols-[180px_1fr] gap-2 sm:gap-6 px-5 py-4 items-baseline"><span class="text-2xs text-muted font-mono">26 / 600 · 大号指标</span><span class="text-[26px] font-semibold tracking-tight num">21.4 GB <span class="text-[13px] font-normal text-muted">/ 32 GB</span></span></div>
+      <div class="grid sm:grid-cols-[180px_1fr] gap-2 sm:gap-6 px-5 py-4 items-baseline"><span class="text-2xs text-muted font-mono">14.5 / 600 · 区块标题</span><span class="text-[14.5px] font-semibold">资源占用最高的站点</span></div>
+      <div class="grid sm:grid-cols-[180px_1fr] gap-2 sm:gap-6 px-5 py-4 items-baseline"><span class="text-2xs text-muted font-mono">14 / 400 · 正文</span><span>队列工作进程已经重复尝试同一任务 18 分钟了。</span></div>
+      <div class="grid sm:grid-cols-[180px_1fr] gap-2 sm:gap-6 px-5 py-4 items-baseline"><span class="text-2xs text-muted font-mono">13 / 400 · 次要</span><span class="text-[13px] text-muted">最近 60 分钟 · 8 核</span></div>
+      <div class="grid sm:grid-cols-[180px_1fr] gap-2 sm:gap-6 px-5 py-4 items-baseline"><span class="text-2xs text-muted font-mono">11 / 500 · 标签</span><span class="text-2xs uppercase tracking-[.08em] text-muted font-medium">客户支持</span></div>
+      <div class="grid sm:grid-cols-[180px_1fr] gap-2 sm:gap-6 px-5 py-4 items-baseline"><span class="text-2xs text-muted font-mono">13 / Mono · 技术数据</span><span class="font-mono text-[13px]">shoponline.com · 45.155.205.233 · /var/www/vhosts · php artisan migrate --force</span></div>
+    </div>
+  </section>
+
+  <!-- 间距与圆角 -->
+  <section aria-labelledby="s" class="grid md:grid-cols-2 gap-6">
+    <div class="space-y-4">
+      <h2 id="s" class="text-[18px] font-semibold">间距</h2>
+      <p class="text-[13px] text-muted">4 像素网格。组件内部 8–12，卡片之间 16–24，区块之间 24–32。</p>
+      <div class="rounded-xl border border-line bg-surface p-5 space-y-2.5 font-mono text-2xs text-muted" id="spacing"></div>
+    </div>
+    <div class="space-y-4">
+      <h2 class="text-[18px] font-semibold">圆角与边框</h2>
+      <p class="text-[13px] text-muted">阴影仅用于浮层（抽屉、窗口、通知）。卡片用细边框区分。</p>
+      <div class="rounded-xl border border-line bg-surface p-5 grid grid-cols-2 sm:grid-cols-4 gap-4 text-center text-2xs text-muted">
+        <div><div class="h-14 rounded-md border-2 border-accent/60 bg-accent-soft"></div><p class="mt-2">6 px<br>按钮、输入框</p></div>
+        <div><div class="h-14 rounded-lg border-2 border-accent/60 bg-accent-soft"></div><p class="mt-2">8 px<br>内部卡片</p></div>
+        <div><div class="h-14 rounded-xl border-2 border-accent/60 bg-accent-soft"></div><p class="mt-2">12 px<br>区块卡片</p></div>
+        <div><div class="h-14 rounded-full border-2 border-accent/60 bg-accent-soft"></div><p class="mt-2">完整<br>徽章</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 组件 -->
+  <section aria-labelledby="b" class="space-y-6">
+    <h2 id="b" class="text-[18px] font-semibold">组件</h2>
+
+    <div class="grid lg:grid-cols-2 gap-6">
+      <!-- 按钮 -->
+      <div class="rounded-xl border border-line bg-surface p-5 space-y-4">
+        <h3 class="text-[14.5px] font-semibold">按钮</h3>
+        <div class="flex flex-wrap gap-2">
+          <button class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i>新建站点</button>
+          <button class="h-9 px-3.5 rounded-md border border-line bg-surface hover:bg-surface-2 text-[13.5px] font-medium">取消</button>
+          <button class="h-9 px-3.5 rounded-md text-accent hover:bg-accent-soft text-[13.5px] font-medium">详情</button>
+          <button class="h-9 px-3.5 rounded-md bg-crit text-white hover:brightness-110 text-[13.5px] font-medium flex items-center gap-2"><i data-lucide="ban" class="w-4 h-4"></i>封禁</button>
+          <button class="h-9 px-3.5 rounded-md bg-fg text-bg hover:opacity-90 text-[13.5px] font-medium flex items-center gap-2"><i data-lucide="gauge" class="w-4 h-4"></i>设置限制</button>
+          <button disabled class="h-9 px-3.5 rounded-md bg-accent text-accent-fg opacity-40 cursor-not-allowed text-[13.5px] font-medium">部署</button>
+        </div>
+        <dl class="text-[12.5px] text-muted grid grid-cols-[110px_1fr] gap-y-1.5">
+          <dt class="text-fg font-medium">主要</dt><dd>页面上唯一的主要操作。每个区块最多一个。</dd>
+          <dt class="text-fg font-medium">危险</dt><dd>封禁、删除、停止。删除始终会打开确认窗口。</dd>
+          <dt class="text-fg font-medium">介入</dt><dd>临时限制等资源介入操作。深色、无彩色；能引起注意但不构成告警。</dd>
+        </dl>
+      </div>
+
+      <!-- 徽章 -->
+      <div class="rounded-xl border border-line bg-surface p-5 space-y-4">
+        <h3 class="text-[14.5px] font-semibold">状态徽章</h3>
+        <div class="flex flex-wrap gap-2">
+          <span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full bg-ok-soft text-ok"><i class="w-1.5 h-1.5 rounded-full bg-ok"></i>运行中</span>
+          <span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full bg-warn-soft text-warn"><i class="w-1.5 h-1.5 rounded-full bg-warn"></i>高 CPU</span>
+          <span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full bg-crit-soft text-crit"><i class="w-1.5 h-1.5 rounded-full bg-crit"></i>攻击</span>
+          <span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full bg-info-soft text-info"><i data-lucide="loader-circle" class="w-3 h-3 animate-spin motion-reduce:animate-none"></i>部署中</span>
+          <span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full bg-surface-2 text-muted"><i class="w-1.5 h-1.5 rounded-full bg-muted"></i>已暂停</span>
+          <span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full bg-accent-soft text-accent"><i data-lucide="sparkles" class="w-3 h-3"></i>AI 建议</span>
+        </div>
+        <p class="text-[12.5px] text-muted">绿色：没有问题。橙色：需要查看，但站点仍在运行。红色：访客受到影响。蓝色：正在进行的任务。青色仅用于表示 Cpx 本身和 AI。</p>
+      </div>
+
+      <!-- 表单 -->
+      <div class="rounded-xl border border-line bg-surface p-5 space-y-4">
+        <h3 class="text-[14.5px] font-semibold">表单元素</h3>
+        <div class="space-y-1.5">
+          <label for="f1" class="text-[13px] font-medium">域名</label>
+          <input id="f1" value="newshop.example" class="w-full h-9 px-3 rounded-md border border-line bg-surface focus:border-accent focus:ring-2 focus:ring-accent/20 outline-none font-mono text-[13px]">
+          <p class="text-2xs text-muted">DNS 区域、SSL 和邮件记录会自动创建。</p>
+        </div>
+        <div class="space-y-1.5">
+          <label for="f2" class="text-[13px] font-medium">文档根目录</label>
+          <input id="f2" value="public_html/../" aria-invalid="true" class="w-full h-9 px-3 rounded-md border border-crit bg-surface focus:ring-2 focus:ring-crit/20 outline-none font-mono text-[13px]">
+          <p class="text-2xs text-crit flex items-center gap-1"><i data-lucide="circle-alert" class="w-3.5 h-3.5"></i>文档根目录不能超出站点文件夹。请删除“../”部分。</p>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label for="f3" class="text-[13px] font-medium">PHP 版本</label>
+            <select id="f3" class="w-full h-9 px-2.5 rounded-md border border-line bg-surface focus:border-accent outline-none text-[13px]"><option>PHP 8.5（推荐）</option><option>PHP 8.4</option><option>PHP 8.3</option></select>
+          </div>
+          <div class="space-y-1.5">
+            <span class="text-[13px] font-medium block">缓存</span>
+            <div class="flex rounded-md border border-line p-0.5 text-[12.5px] w-fit" role="tablist">
+              <button role="tab" aria-selected="true" class="px-2.5 h-7 rounded bg-surface-2 font-medium">Redis</button>
+              <button role="tab" class="px-2.5 h-7 rounded text-muted hover:text-fg">文件</button>
+              <button role="tab" class="px-2.5 h-7 rounded text-muted hover:text-fg">关闭</button>
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-6 text-[13px]">
+          <label class="flex items-center gap-2.5 cursor-pointer"><input id="f4" type="checkbox" class="peer sr-only" checked><span class="w-9 h-5 rounded-full bg-line peer-checked:bg-accent relative transition-colors after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-4 peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40"></span>重定向到 HTTPS</label>
+          <label class="flex items-center gap-2 cursor-pointer"><input id="f5" type="checkbox" checked class="w-4 h-4 accent-[rgb(var(--accent))]">零中断部署</label>
+        </div>
+      </div>
+
+      <!-- 警告行与指标 -->
+      <div class="space-y-6">
+        <div class="rounded-xl border border-line bg-surface overflow-hidden">
+          <div class="px-5 py-3 border-b border-line"><h3 class="text-[14.5px] font-semibold">警告行</h3></div>
+          <div class="relative flex flex-col sm:flex-row sm:items-center gap-3 px-5 py-4">
+            <span class="absolute left-0 inset-y-0 w-1 bg-warn"></span>
+            <div class="flex gap-3 min-w-0 flex-1">
+              <i data-lucide="mail-warning" class="w-5 h-5 text-warn shrink-0 mt-0.5"></i>
+              <div class="min-w-0"><p class="font-medium"><span class="font-mono">newsletter.atlas.example</span> 每小时发送 1,840 封邮件</p><p class="mt-0.5 text-[13px] text-muted">套餐限制为每小时 2,000 封。按此速度，4 分钟后将达到上限。</p></div>
+            </div>
+            <button class="h-8 px-3 rounded-md border border-line hover:bg-surface-2 text-[13px] shrink-0 ml-8 sm:ml-0">查看队列</button>
+          </div>
+          <p class="px-5 pb-4 text-2xs text-muted">结构：彩色边缘条 + 图标 + 发生了什么（加粗）+ 原因与影响（用数字）+ 最多两个操作。</p>
+        </div>
+        <div class="rounded-xl border border-line bg-surface p-4">
+          <div class="flex items-center gap-2 text-[13px] text-muted"><i data-lucide="database" class="w-4 h-4"></i>数据库查询</div>
+          <div class="mt-2 flex items-baseline gap-2"><span class="text-[26px] font-semibold tracking-tight num">4,628/秒</span><span class="text-[12.5px] text-muted num">慢查询 14</span></div>
+          <svg class="spark mt-3 w-full h-12" data-values="3100,3300,3250,3600,3900,4100,3950,4200,4400,4380,4520,4628" data-color="info" preserveAspectRatio="none" viewBox="0 0 200 48"></svg>
+          <p class="mt-2 text-2xs text-muted">指标卡：图标和名称、大号数值、上下文、最近 60 分钟图表、说明行。</p>
+        </div>
+      </div>
+
+      <!-- 标签页与表格 -->
+      <div class="rounded-xl border border-line bg-surface lg:col-span-2 min-w-0">
+        <div class="px-5 pt-4">
+          <h3 class="text-[14.5px] font-semibold">标签页与表格</h3>
+          <div class="mt-3 flex gap-5 border-b border-line text-[13.5px] overflow-x-auto scroll-thin" role="tablist">
+            <button role="tab" aria-selected="true" class="pb-2.5 border-b-2 border-accent text-fg font-medium -mb-px whitespace-nowrap">概览</button>
+            <button role="tab" class="pb-2.5 border-b-2 border-transparent text-muted hover:text-fg -mb-px whitespace-nowrap">部署</button>
+            <button role="tab" class="pb-2.5 border-b-2 border-transparent text-muted hover:text-fg -mb-px whitespace-nowrap">队列</button>
+            <button role="tab" class="pb-2.5 border-b-2 border-transparent text-muted hover:text-fg -mb-px whitespace-nowrap">计划任务</button>
+            <button role="tab" class="pb-2.5 border-b-2 border-transparent text-muted hover:text-fg -mb-px whitespace-nowrap">.env</button>
+            <button role="tab" class="pb-2.5 border-b-2 border-transparent text-muted hover:text-fg -mb-px whitespace-nowrap">日志</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto scroll-thin">
+          <table class="w-full text-[13px] min-w-[620px] num">
+            <thead><tr class="text-left text-2xs uppercase tracking-[.06em] text-muted"><th class="font-medium px-5 py-2.5">版本</th><th class="font-medium px-3 py-2.5">Commit</th><th class="font-medium px-3 py-2.5">提交人</th><th class="font-medium px-3 py-2.5 text-right">耗时</th><th class="font-medium px-3 py-2.5">状态</th><th class="px-3"></th></tr></thead>
+            <tbody class="divide-y divide-line">
+              <tr class="hover:bg-surface-2/60"><td class="px-5 py-3 font-mono">#148</td><td class="px-3 py-3"><span class="font-mono">8f3c2a1</span> <span class="text-muted">为物流跟踪接口添加缓存</span></td><td class="px-3 py-3">张伟</td><td class="px-3 py-3 text-right">48 秒</td><td class="px-3 py-3"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full bg-ok-soft text-ok"><i class="w-1.5 h-1.5 rounded-full bg-ok"></i>已上线</span></td><td class="px-3 py-3 text-right text-muted">—</td></tr>
+              <tr class="hover:bg-surface-2/60"><td class="px-5 py-3 font-mono">#147</td><td class="px-3 py-3"><span class="font-mono">a19d07e</span> <span class="text-muted">修复订单摘要中的 N+1 问题</span></td><td class="px-3 py-3">GitHub webhook</td><td class="px-3 py-3 text-right">52 秒</td><td class="px-3 py-3"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full bg-surface-2 text-muted"><i class="w-1.5 h-1.5 rounded-full bg-muted"></i>上一版本</span></td><td class="px-3 py-3 text-right"><button class="text-accent text-[12.5px] font-medium hover:underline">回滚到此版本</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- AI 确认卡片 -->
+      <div class="rounded-xl border border-line bg-surface p-5 space-y-4">
+        <h3 class="text-[14.5px] font-semibold">AI 确认卡片</h3>
+        <div class="rounded-lg border border-accent/40 bg-accent-soft/50 p-3.5 text-[13.5px]">
+          <p class="text-2xs uppercase tracking-[.08em] text-accent font-semibold">等待你的确认</p>
+          <p class="mt-1.5 font-medium">停止队列中的出错任务</p>
+          <p class="mt-1 text-[12.5px] text-muted">logistics.example 队列中的 412 个 <span class="font-mono">SendInvoiceJob</span> 任务会被标记为“失败”。其他任务继续运行。</p>
+          <div class="mt-3 flex gap-2">
+            <button class="h-8 px-3 rounded-md bg-accent text-accent-fg text-[13px] font-medium">确认并应用</button>
+            <button class="h-8 px-3 rounded-md border border-line bg-surface hover:bg-surface-2 text-[13px]">取消</button>
+          </div>
+        </div>
+        <p class="text-[12.5px] text-muted">当 AI 提出变更时，会说明要做什么、会影响什么，并在需要时展示完整差异。除封禁 IP 和临时限制外，任何操作都必须经此卡片确认后才会执行。</p>
+      </div>
+
+      <!-- 删除确认 -->
+      <div class="rounded-xl border border-line bg-surface p-5 space-y-4">
+        <h3 class="text-[14.5px] font-semibold">不可撤销的操作</h3>
+        <div class="rounded-xl border border-line bg-surface shadow-xl p-5 text-[13.5px]">
+          <div class="flex gap-3">
+            <span class="w-9 h-9 rounded-full bg-crit-soft text-crit grid place-items-center shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></span>
+            <div class="min-w-0">
+              <p class="font-semibold">确定要删除 clinic.example 吗？</p>
+              <p class="mt-1 text-[12.5px] text-muted">文件（1.2 GB）、2 个数据库、6 个邮箱和 DNS 区域将被删除。最近一次备份于今天凌晨 03:00 完成。</p>
+            </div>
+          </div>
+          <label for="f6" class="block mt-4 text-[12.5px]">输入域名以确认</label>
+          <input id="f6" placeholder="clinic.example" class="mt-1.5 w-full h-9 px-3 rounded-md border border-line bg-surface focus:border-crit outline-none font-mono text-[13px]">
+          <div class="mt-4 flex justify-end gap-2">
+            <button class="h-8 px-3 rounded-md border border-line hover:bg-surface-2 text-[13px]">取消</button>
+            <button disabled id="delBtn" class="h-8 px-3 rounded-md bg-crit text-white text-[13px] font-medium disabled:opacity-40 disabled:cursor-not-allowed">删除站点</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 空状态与通知 -->
+      <div class="rounded-xl border border-line bg-surface p-5 space-y-4">
+        <h3 class="text-[14.5px] font-semibold">空状态</h3>
+        <div class="rounded-lg border border-dashed border-line py-8 px-6 text-center">
+          <span class="mx-auto w-10 h-10 rounded-full bg-accent-soft text-accent grid place-items-center"><i data-lucide="layers" class="w-5 h-5"></i></span>
+          <p class="mt-3 font-medium">还没有 Laravel 应用</p>
+          <p class="mt-1 text-[13px] text-muted max-w-sm mx-auto">连接一个 Git 仓库；Cpx 会从 composer.json 中读取并配置 PHP 版本、队列和计划任务。</p>
+          <button class="mt-4 h-9 px-3.5 rounded-md bg-accent text-accent-fg text-[13.5px] font-medium inline-flex items-center gap-2"><i data-lucide="git-branch" class="w-4 h-4"></i>连接仓库</button>
+        </div>
+      </div>
+      <div class="rounded-xl border border-line bg-surface p-5 space-y-4">
+        <h3 class="text-[14.5px] font-semibold">通知</h3>
+        <div class="flex items-center gap-3 rounded-lg bg-fg text-bg px-4 h-11 text-[13.5px] shadow-xl w-fit max-w-full">
+          <i data-lucide="circle-check" class="w-4 h-4 shrink-0"></i><span class="truncate">3 个 IP 地址已被封禁 1 小时。</span>
+          <button class="font-semibold underline underline-offset-2 shrink-0">撤销</button>
+        </div>
+        <p class="text-[12.5px] text-muted">显示在屏幕底部，持续 4 秒。每个可撤销的操作都带有“撤销”。错误通知不会自动消失，需由用户关闭。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 文案规范 -->
+  <section aria-labelledby="w" class="grid md:grid-cols-2 gap-6">
+    <div>
+      <h2 id="w" class="text-[18px] font-semibold">文案规则</h2>
+      <ul class="mt-4 space-y-2.5 text-[13.5px]">
+        <li class="flex gap-2.5"><i data-lucide="check" class="w-4 h-4 text-ok shrink-0 mt-0.5"></i>按钮要说明会做什么：“部署”“封禁 3 个 IP 1 小时”。不使用“确定”和“发送”。</li>
+        <li class="flex gap-2.5"><i data-lucide="check" class="w-4 h-4 text-ok shrink-0 mt-0.5"></i>错误消息要说明哪里出错以及如何修正。</li>
+        <li class="flex gap-2.5"><i data-lucide="check" class="w-4 h-4 text-ok shrink-0 mt-0.5"></i>优先使用用户熟悉的名称：“计划任务”，必要时在旁边标注 <span class="font-mono text-[12.5px]">schedule:run</span>。</li>
+        <li class="flex gap-2.5"><i data-lucide="check" class="w-4 h-4 text-ok shrink-0 mt-0.5"></i>数字使用本地格式：1,240 个请求、21.4 GB、92%。时间采用 24 小时制：23:41。</li>
+        <li class="flex gap-2.5"><i data-lucide="check" class="w-4 h-4 text-ok shrink-0 mt-0.5"></i>技术值（域名、IP、路径、命令）始终使用等宽字体。</li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="text-[18px] font-semibold">页面布局</h2>
+      <ul class="mt-4 space-y-2.5 text-[13.5px] text-muted">
+        <li><b class="text-fg font-medium">侧边栏</b>深青色，256 px。分区：托管、服务器。在平板和手机上从左侧打开。</li>
+        <li><b class="text-fg font-medium">顶栏</b>服务器选择器、全局搜索框（Ctrl K）、Cpx AI、通知、主题。</li>
+        <li><b class="text-fg font-medium">页面</b>最大 1440 px。顺序：标题和主要操作、需要关注的内容、概览数字、详情表格。</li>
+        <li><b class="text-fg font-medium">AI 抽屉</b>在每个页面从右侧打开，并了解该页面的上下文。</li>
+      </ul>
+    </div>
+  </section>
+
+  <p class="text-2xs text-muted">Cpx 设计系统草稿 · 2026 年 10 月</p>
+</main>
+
+<script>
+  const groups = [
+    ['表面', [['bg', '页面背景'], ['surface', '卡片'], ['surface-2', '次要表面、悬停'], ['line', '边框与分隔线']]],
+    ['文本与品牌', [['fg', '主要文本'], ['muted', '次要文本'], ['accent', 'Cpx、链接、主要操作'], ['accent-soft', '强调背景、AI']]],
+    ['状态', [['ok', '没有问题'], ['warn', '需要查看'], ['crit', '访客受影响'], ['info', '进行中的任务']]],
+    ['侧边栏', [['nav', '菜单背景'], ['nav-active', '选中项'], ['nav-fg', '菜单文本'], ['nav-muted', '菜单标签']]],
+  ];
+  const hex = name => {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue('--' + name).trim().split(/\s+/).map(Number);
+    return '#' + raw.map(n => n.toString(16).padStart(2, '0')).join('').toUpperCase();
+  };
+  const draw = () => {
+    document.getElementById('swatches').innerHTML = groups.map(([g, items]) => `
+      <div class="rounded-xl border border-line bg-surface p-4">
+        <p class="text-2xs uppercase tracking-[.08em] text-muted font-medium mb-3">${g}</p>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">${items.map(([n, d]) => `
+          <div class="min-w-0"><div class="h-14 rounded-lg border border-line" style="background:rgb(var(--${n}))"></div>
+          <p class="mt-2 font-mono text-[12px] text-fg truncate">${n}</p><p class="font-mono text-2xs text-muted">${hex(n)}</p><p class="text-2xs text-muted mt-0.5 leading-snug">${d}</p></div>`).join('')}
+        </div>
+      </div>`).join('');
+  };
+  draw();
+
+  document.getElementById('spacing').innerHTML = [4, 8, 12, 16, 24, 32, 48].map(n =>
+    `<div class="flex items-center gap-3"><span class="w-10 text-right">${n}</span><span class="h-3 rounded-sm bg-accent/70" style="width:${n * 3}px"></span><span>${n / 4}</span></div>`).join('');
+
+  document.querySelectorAll('.spark').forEach(svg => {
+    const vals = svg.dataset.values.split(',').map(Number);
+    const min = Math.min(...vals), max = Math.max(...vals), W = 200, H = 48, pad = 4;
+    const x = i => (i / (vals.length - 1)) * W;
+    const y = v => H - pad - ((v - min) / (max - min || 1)) * (H - pad * 2);
+    const line = vals.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    const c = `rgb(var(--${svg.dataset.color}))`;
+    svg.innerHTML = `<line x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}" stroke="rgb(var(--line))" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>
+      <path d="${line} L${W},${H} L0,${H} Z" fill="${c}" fill-opacity=".12"/>
+      <path d="${line}" fill="none" stroke="${c}" stroke-width="1.75" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+      <circle cx="${W - 2}" cy="${y(vals[vals.length - 1])}" r="2.5" fill="${c}"/>`;
+  });
+
+  const del = document.getElementById('delBtn');
+  document.getElementById('f6').addEventListener('input', e => { del.disabled = e.target.value.trim() !== 'clinic.example'; });
+
+  const root = document.documentElement;
+  try { const t = localStorage.getItem('cpx-theme'); if (t) root.dataset.theme = t; } catch (e) {}
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('cpx-theme', root.dataset.theme); } catch (e) {}
+    draw();
+  });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+  lucide.createIcons();
+</script>

@@ -1,0 +1,113 @@
+name: Release
+
+# 推送版本标签（v1.2.3，beta 通道用 v1.2.3-beta.1）会构建发布归档和
+# 面向 Linux、macOS 的 cpx 命令行，并把它们作为 GitHub Release 发布。
+# 在 main 上带版本号运行 “Run workflow” 会做同样的事，并自行创建标签。
+# 已安装的服务器会在“工具与设置 → 更新”下通过每日检查（或“立即检查”）
+# 发现它。
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 从当前 main 发布的版本号，例如 0.2.0 或 0.2.0-beta.1
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.mod
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer
+          coverage: none
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: panel/package-lock.json
+
+      - name: Check the tag
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::Run the release from main"; exit 1; }
+            tag=v${INPUT_VERSION#v}
+            git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null && { echo "::error::$tag already exists"; exit 1; }
+          else
+            tag=$GITHUB_REF_NAME
+          fi
+          v=${tag#v}
+          [[ $v =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$ ]] || { echo "::error::$tag is not a version tag (v1.2.3 or v1.2.3-beta.1)"; exit 1; }
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+
+      # 发布说明使用英文书写（见 release-notes/README.md）。
+      # 下面这些只在旧语言中出现的字母不会出现在英文文本里，
+      # 可用于发现误用旧语言书写的说明。
+      - name: Check the release notes
+        run: |
+          f=release-notes/$VERSION.md
+          [ -f "$f" ] || exit 0
+          if grep -nP '[\x{011F}\x{011E}\x{0131}\x{0130}\x{015F}\x{015E}]' "$f"; then
+            echo "::error file=$f::Release notes must be written in English (see release-notes/README.md)"
+            exit 1
+          fi
+
+      - name: Agent tests
+        working-directory: agent
+        run: go test ./...
+
+      - name: Command line tests
+        working-directory: cli
+        run: go test ./...
+
+      # 发布不会在 Go 标准库、Go 模块或随附的 Composer 包存在已知漏洞时
+      # 发出。
+      - name: Known vulnerabilities
+        run: |
+          (cd agent && go run golang.org/x/vuln/cmd/govulncheck@v1.8.0 ./...)
+          (cd cli && go run golang.org/x/vuln/cmd/govulncheck@v1.8.0 ./...)
+          (cd panel && composer audit --locked --no-dev)
+
+      - name: Build the release
+        run: scripts/build-release.sh "$VERSION" dist
+
+      # 仅在构建干净完成后执行，失败的运行不会留下标签。
+      # 使用工作流令牌推送的标签不会再次触发它。
+      - name: Create the tag
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          git tag "$TAG"
+          git push origin "refs/tags/$TAG"
+
+      # 发布说明：有 release-notes/<version>.md 时使用它，
+      # 否则使用 GitHub 的已合并 pull request 列表。
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          args=(--title "Cpx $VERSION" --verify-tag)
+          [[ $VERSION == *-* ]] && args+=(--prerelease) || args+=(--latest)
+          if [ -f "release-notes/$VERSION.md" ]; then
+            args+=(--notes-file "release-notes/$VERSION.md")
+          else
+            args+=(--generate-notes)
+          fi
+          gh release create "$TAG" dist/* "${args[@]}"

@@ -1,0 +1,141 @@
+      <!-- 标题 -->
+      <div>
+        <nav class="text-[13px] text-muted flex items-center gap-1.5" aria-label="位置"><a href="sites.html" class="hover:text-accent">站点</a><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i><span class="font-mono text-fg">coffee.example</span></nav>
+        <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-3 justify-between">
+          <div class="flex items-center gap-3 min-w-0">
+            <h1 class="text-[22px] font-semibold tracking-tight font-mono truncate"><a href="#" class="hover:text-accent">coffee.example</a></h1>
+            <div class="relative">
+              <button id="stBtn" class="inline-flex items-center gap-1.5 text-[13px] font-medium px-2 py-1 rounded-md hover:bg-surface-2"><i class="w-2 h-2 rounded-full bg-ok"></i><span id="stTxt">运行中</span><i data-lucide="chevron-down" class="w-3.5 h-3.5 text-muted"></i></button>
+              <div id="stMenu" hidden class="absolute left-0 top-full mt-1 z-20 w-48 rounded-lg border border-line bg-surface shadow-lg py-1 text-[13.5px]">
+                <button data-toast="coffee.example 已暂停。" data-undo="1" class="w-full text-left px-3 py-2 hover:bg-surface-2">暂停</button>
+                <button data-toast="站点已关闭，访客看到的是维护页面。" data-undo="1" class="w-full text-left px-3 py-2 hover:bg-surface-2">切换到维护模式</button>
+              </div>
+            </div>
+            <div class="relative">
+              <button id="moreBtn" class="w-8 h-8 grid place-items-center rounded-md text-muted hover:bg-surface-2 hover:text-fg" aria-label="更多操作"><i data-lucide="more-vertical" class="w-4 h-4"></i></button>
+              <div id="moreMenu" hidden class="absolute left-0 top-full mt-1 z-20 w-52 rounded-lg border border-line bg-surface shadow-lg py-1 text-[13.5px]">
+                <a href="#" class="block px-3 py-2 hover:bg-surface-2">更改域名</a>
+                <a href="#" class="block px-3 py-2 hover:bg-surface-2">转移到其他客户</a>
+                <button id="delOpen" class="w-full text-left px-3 py-2 hover:bg-surface-2 text-crit">删除站点</button>
+              </div>
+            </div>
+          </div>
+          <a href="#" class="h-9 px-3.5 rounded-md border border-line bg-surface hover:bg-surface-2 text-[13.5px] font-medium flex items-center gap-2"><i data-lucide="external-link" class="w-4 h-4"></i>打开站点</a>
+        </div>
+      </div>
+
+      <!-- 状态栏 -->
+      <section class="rounded-xl border border-line bg-surface grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 divide-line [&>div]:p-4 [&>div]:border-line [&>div]:border-b xl:[&>div]:border-b-0 [&>div:not(:last-child)]:border-r text-[13px]">
+        <div><p class="text-2xs text-muted">Web 服务器</p><p class="mt-1 font-medium">Nginx · PHP 8.3</p><a href="php-settings.html" class="text-2xs text-accent hover:underline">更改</a></div>
+        <div><p class="text-2xs text-muted">SSL</p><p class="mt-1 font-medium text-ok">有效，82 天</p><span class="text-2xs text-muted">Let's Encrypt，自动</span></div>
+        <div><p class="text-2xs text-muted">最近备份</p><p class="mt-1 font-medium">今天 03:00</p><a href="backups.html" class="text-2xs text-accent hover:underline">恢复</a></div>
+        <div><p class="text-2xs text-muted">磁盘</p><p class="mt-1 font-medium num">6.8 / 20 GB</p><div class="mt-1.5 h-1.5 rounded-full bg-surface-2 overflow-hidden"><span class="block h-full bg-accent" style="width:34%"></span></div></div>
+        <div><p class="text-2xs text-muted">流量（10 月）</p><p class="mt-1 font-medium num">182 / 500 GB</p><div class="mt-1.5 h-1.5 rounded-full bg-surface-2 overflow-hidden"><span class="block h-full bg-accent" style="width:36%"></span></div></div>
+        <div><p class="text-2xs text-muted">服务器</p><p class="mt-1 font-mono text-[12.5px]">203.0.113.21</p><span class="text-2xs text-muted font-mono">srv-sh-01 · httpdocs/</span></div>
+      </section>
+
+      <!-- 工具 -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-[15px] font-semibold">站点工具</h2>
+        <label class="relative w-full sm:w-64">
+          <span class="sr-only">搜索工具</span>
+          <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="tq" type="search" placeholder="搜索工具，例如 cron" class="w-full h-9 pl-9 pr-3 rounded-md bg-surface border border-line focus:border-accent outline-none text-[13.5px]">
+        </label>
+      </div>
+      <div id="tools" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-start"></div>
+      <p id="tnone" hidden class="text-[13px] text-muted">没有与您的搜索匹配的工具。</p>
+
+      <!-- 删除确认 -->
+      <div id="delModal" hidden class="fixed inset-0 z-50 bg-black/40 grid place-items-center p-4">
+        <div class="w-full max-w-md rounded-xl border border-line bg-surface shadow-xl p-5 text-[13.5px]" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+          <p id="delTitle" class="font-semibold">确定要删除 coffee.example 吗？</p>
+          <p class="mt-1 text-[13px] text-muted">将删除文件、2 个数据库、6 个邮箱和 DNS 区域。最近一次备份在今天 03:00 完成。</p>
+          <label for="delInput" class="block mt-4 text-[13px]">输入域名以确认</label>
+          <input id="delInput" autocomplete="off" class="mt-1.5 w-full h-9 px-3 rounded-md border border-line bg-surface focus:border-crit outline-none font-mono text-[13px]" placeholder="coffee.example">
+          <div class="mt-4 flex justify-end gap-2">
+            <button id="delCancel" class="h-9 px-3.5 rounded-md border border-line hover:bg-surface-2 text-[13.5px]">取消</button>
+            <button id="delOk" disabled class="h-9 px-3.5 rounded-md bg-crit text-on-crit text-[13.5px] font-medium disabled:opacity-40 disabled:cursor-not-allowed">删除站点</button>
+          </div>
+        </div>
+      </div>
+
+<script>
+  // Cpx 站点工具：按用途分组的卡片，每行一个工具。[图标, 名称, 状态, 链接, 色调, 搜索关键词]
+  const GROUPS = [
+    ['文件和数据', 'folder', [
+      ['folder', '文件管理器', '', 'files-detail.html'],
+      ['hard-drive-upload', 'FTP 账户', '2 个账户', '#'],
+      ['database', '数据库', '2 个数据库', 'databases.html'],
+      ['archive-restore', '备份', '今天 03:00', 'backups.html'],
+      ['key-round', '连接信息', 'FTP、SSH、数据库', '#'],
+      ['copy', '复制站点', '用于预发布环境', '#'],
+    ]],
+    ['开发', 'code', [
+      ['code', 'PHP 与 Web 服务器', 'PHP 8.3 · Nginx', 'php-settings.html', '', 'php ini handler apache nginx'],
+      ['terminal', 'SSH 终端', '在浏览器中', '#'],
+      ['clock', '定时任务', '3 个任务', '#', '', 'cron'],
+      ['git-branch', 'Git 部署', '未连接', '#'],
+      ['package', 'Composer', '', '#'],
+      ['hexagon', 'Node.js', '已关闭', '#'],
+      ['file-text', '日志', '访问与错误', '#', '', 'log'],
+    ]],
+    ['应用', 'blocks', [
+      ['blocks', 'WordPress', '2 个更新', '#', 'warn'],
+      ['layers', 'Laravel', '未安装', 'laravel.html'],
+      ['download', '从其他服务器迁移', '', '#', '', 'import 导入'],
+      ['zap', '缓存与速度', '缓存已关闭', '#', 'warn', '性能 cache'],
+      ['gauge', '资源使用情况', '正常', 'live-monitor.html'],
+    ]],
+    ['域名与 DNS', 'network', [
+      ['network', 'DNS 记录', '12 条记录', 'dns-detail.html'],
+      ['globe', '子域名', '2', '#'],
+      ['link', '附加域名', 'old.coffee.example', '#', '', 'alias 别名'],
+      ['corner-up-right', '重定向', '1', '#', '', 'redirect'],
+    ]],
+    ['邮件', 'mail', [
+      ['mail', '邮箱', '6 / 10', 'mail-detail.html'],
+      ['forward', '转发规则', '3', 'mail-detail.html'],
+      ['inbox', 'Webmail', 'Roundcube', '#'],
+      ['badge-check', 'DKIM, SPF, DMARC', '正常', 'dns-detail.html', 'ok'],
+    ]],
+    ['安全', 'shield', [
+      ['shield-check', 'SSL 证书', '82 天', 'ssl.html', 'ok'],
+      ['folder-lock', '密码保护目录', '', '#'],
+      ['shield', '防火墙（WAF）', '监控模式', '#', '', 'modsecurity'],
+      ['scan-search', '恶意软件扫描', '昨天，无异常', 'security.html', '', '病毒'],
+    ]],
+  ];
+  const TONE = { warn: 'text-warn', ok: 'text-ok' };
+  const toolsEl = document.getElementById('tools');
+  const draw = q => {
+    let any = 0;
+    toolsEl.innerHTML = GROUPS.map(([g, gic, items]) => {
+      const list = items.filter(t => !q || (t[1] + ' ' + (t[5] || '') + ' ' + g).toLocaleLowerCase().includes(q));
+      if (!list.length) return '';
+      any += list.length;
+      return `<section class="rounded-xl border border-line bg-surface">
+        <h3 class="px-4 h-11 flex items-center gap-2 border-b border-line text-[13.5px] font-semibold"><i data-lucide="${gic}" class="w-4 h-4 text-accent"></i>${g}</h3>
+        <ul class="p-1.5">${list.map(([ic, name, st, href, tone]) => `
+          <li><a href="${href}" class="flex items-center gap-3 px-2.5 h-10 rounded-md hover:bg-surface-2 text-[13.5px]">
+            <i data-lucide="${ic}" class="w-4 h-4 text-muted shrink-0"></i><span class="truncate">${name}</span>
+            <span class="ml-auto text-2xs whitespace-nowrap ${TONE[tone] || 'text-muted'}">${st}</span></a></li>`).join('')}
+        </ul></section>`;
+    }).join('');
+    document.getElementById('tnone').hidden = !!any;
+    lucide.createIcons();
+  };
+  document.getElementById('tq').oninput = e => draw(e.target.value.trim().toLocaleLowerCase());
+  draw('');
+
+  // 下拉菜单
+  const pop = (b, m) => { document.getElementById(b).onclick = e => { e.stopPropagation(); const el = document.getElementById(m); const was = el.hidden; document.querySelectorAll('#stMenu,#moreMenu').forEach(x => x.hidden = true); el.hidden = !was; }; };
+  pop('stBtn', 'stMenu'); pop('moreBtn', 'moreMenu');
+  document.addEventListener('click', () => document.querySelectorAll('#stMenu,#moreMenu').forEach(x => x.hidden = true));
+
+  const dm = document.getElementById('delModal'), di = document.getElementById('delInput'), dok = document.getElementById('delOk');
+  document.getElementById('delOpen').onclick = () => { dm.hidden = false; di.value = ''; dok.disabled = true; di.focus(); };
+  document.getElementById('delCancel').onclick = () => { dm.hidden = true; };
+  di.oninput = () => { dok.disabled = di.value.trim() !== 'coffee.example'; };
+  dok.onclick = () => { dm.hidden = true; toast('删除操作已开始。'); };
+</script>

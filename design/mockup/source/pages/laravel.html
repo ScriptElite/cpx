@@ -1,0 +1,123 @@
+      <!-- 标题 -->
+      <div>
+        <h1 class="text-[22px] font-semibold tracking-tight">Laravel</h1>
+        <p class="mt-1 text-[13px] text-muted">服务器上的 Laravel 应用。点击应用可管理部署、队列、计划任务和 .env。</p>
+      </div>
+
+      <section class="rounded-xl border border-line bg-surface min-w-0">
+        <div class="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-line">
+          <button id="newBtn" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i>安装 Laravel 应用</button>
+          <button id="scanBtn" class="h-9 px-3.5 rounded-md border border-line bg-surface hover:bg-surface-2 text-[13.5px] flex items-center gap-2"><i data-lucide="scan-search" class="w-4 h-4"></i>查找现有应用</button>
+          <label class="ml-auto relative w-full sm:w-64">
+            <span class="sr-only">搜索应用</span>
+            <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="q" type="search" placeholder="搜索应用" class="w-full h-9 pl-9 pr-3 rounded-md bg-surface-2 border border-transparent focus:border-accent focus:bg-surface outline-none text-[13.5px]">
+          </label>
+        </div>
+        <div class="relative overflow-x-auto scroll-thin">
+          <table class="w-full text-[13.5px] min-w-[720px]">
+            <thead><tr class="text-left text-2xs uppercase tracking-[.06em] text-muted border-b border-line"><th class="font-medium px-5 py-2.5">应用</th><th class="font-medium px-3 py-2.5">Laravel</th><th class="font-medium px-3 py-2.5">PHP</th><th class="font-medium px-3 py-2.5">分支</th><th class="font-medium px-3 py-2.5">最近部署</th><th class="font-medium px-3 py-2.5">队列</th></tr></thead>
+            <tbody id="rows" class="divide-y divide-line">
+              <tr class="hover:bg-surface-2/60 cursor-pointer" data-name="api.fastcargo.example"><td class="px-5 py-3"><a href="laravel-detail.html" class="font-mono text-[13px] font-medium hover:text-accent">api.fastcargo.example</a><div class="text-2xs text-muted mt-0.5">快捷物流</div></td><td class="px-3 py-3 whitespace-nowrap">12.33</td><td class="px-3 py-3 whitespace-nowrap">8.5</td><td class="px-3 py-3 whitespace-nowrap"><span class="font-mono">main</span></td><td class="px-3 py-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap bg-ok-soft text-ok"><i class="w-1.5 h-1.5 rounded-full bg-ok"></i>今天 23:38</span></td><td class="px-3 py-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap bg-ok-soft text-ok"><i class="w-1.5 h-1.5 rounded-full bg-ok"></i>4 个工作进程</span></td></tr>
+<tr class="hover:bg-surface-2/60 cursor-pointer" data-name="panel.logistics.example"><td class="px-5 py-3"><a href="laravel-detail.html" class="font-mono text-[13px] font-medium hover:text-accent">panel.logistics.example</a><div class="text-2xs text-muted mt-0.5">快捷物流</div></td><td class="px-3 py-3 whitespace-nowrap">12.30</td><td class="px-3 py-3 whitespace-nowrap">8.4</td><td class="px-3 py-3 whitespace-nowrap"><span class="font-mono">release/2.8</span></td><td class="px-3 py-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap bg-info-soft text-info"><i class="w-1.5 h-1.5 rounded-full bg-info"></i>部署中</span></td><td class="px-3 py-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap bg-warn-soft text-warn"><i class="w-1.5 h-1.5 rounded-full bg-warn"></i>1,204 待处理</span></td></tr>
+<tr class="hover:bg-surface-2/60 cursor-pointer" data-name="logistics.example"><td class="px-5 py-3"><a href="laravel-detail.html" class="font-mono text-[13px] font-medium hover:text-accent">logistics.example</a><div class="text-2xs text-muted mt-0.5">快捷物流</div></td><td class="px-3 py-3 whitespace-nowrap">12.30</td><td class="px-3 py-3 whitespace-nowrap">8.4</td><td class="px-3 py-3 whitespace-nowrap"><span class="font-mono">main</span></td><td class="px-3 py-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap bg-ok-soft text-ok"><i class="w-1.5 h-1.5 rounded-full bg-ok"></i>昨天 17:02</span></td><td class="px-3 py-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap bg-warn-soft text-warn"><i class="w-1.5 h-1.5 rounded-full bg-warn"></i>存在挂起任务</span></td></tr>
+<tr class="hover:bg-surface-2/60 cursor-pointer" data-name="news.example"><td class="px-5 py-3"><a href="laravel-detail.html" class="font-mono text-[13px] font-medium hover:text-accent">news.example</a><div class="text-2xs text-muted mt-0.5">阿特拉斯出版</div><div class="text-2xs text-warn mt-0.5 flex items-center gap-1"><i data-lucide="triangle-alert" class="w-3 h-3"></i>composer.lock 需要 PHP ^8.4，站点为 PHP 8.3</div></td><td class="px-3 py-3 whitespace-nowrap">11.45</td><td class="px-3 py-3 whitespace-nowrap">8.3</td><td class="px-3 py-3 whitespace-nowrap"><span class="font-mono">main</span></td><td class="px-3 py-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap bg-ok-soft text-ok"><i class="w-1.5 h-1.5 rounded-full bg-ok"></i>昨天 18:20</span></td><td class="px-3 py-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap bg-ok-soft text-ok"><i class="w-1.5 h-1.5 rounded-full bg-ok"></i>3 个工作进程</span></td></tr>
+<tr class="hover:bg-surface-2/60 cursor-pointer" data-name="staging.fastcargo.example"><td class="px-5 py-3"><a href="laravel-detail.html" class="font-mono text-[13px] font-medium hover:text-accent">staging.fastcargo.example</a><div class="text-2xs text-muted mt-0.5">快捷物流</div></td><td class="px-3 py-3 whitespace-nowrap">12.33</td><td class="px-3 py-3 whitespace-nowrap">8.5</td><td class="px-3 py-3 whitespace-nowrap"><span class="font-mono">develop</span></td><td class="px-3 py-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap bg-crit-soft text-crit"><i class="w-1.5 h-1.5 rounded-full bg-crit"></i>失败 21:47</span></td><td class="px-3 py-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap bg-ok-soft text-ok"><i class="w-1.5 h-1.5 rounded-full bg-ok"></i>1 个工作进程</span></td></tr>
+<tr class="hover:bg-surface-2/60 cursor-pointer" data-name="shoponline.com"><td class="px-5 py-3"><a href="laravel-detail.html" class="font-mono text-[13px] font-medium hover:text-accent">shoponline.com</a><div class="text-2xs text-muted mt-0.5">商城在线</div></td><td class="px-3 py-3 whitespace-nowrap">12.33</td><td class="px-3 py-3 whitespace-nowrap">8.5</td><td class="px-3 py-3 whitespace-nowrap"><span class="font-mono">main</span></td><td class="px-3 py-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap bg-ok-soft text-ok"><i class="w-1.5 h-1.5 rounded-full bg-ok"></i>10月14日</span></td><td class="px-3 py-3 whitespace-nowrap"><span class="text-muted">无</span></td></tr>
+<tr class="hover:bg-surface-2/60 cursor-pointer" data-name="atlas.example"><td class="px-5 py-3"><a href="laravel-detail.html" class="font-mono text-[13px] font-medium hover:text-accent">atlas.example</a><div class="text-2xs text-muted mt-0.5">阿特拉斯出版</div></td><td class="px-3 py-3 whitespace-nowrap">11.45</td><td class="px-3 py-3 whitespace-nowrap">8.3</td><td class="px-3 py-3 whitespace-nowrap"><span class="font-mono">main</span></td><td class="px-3 py-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap bg-ok-soft text-ok"><i class="w-1.5 h-1.5 rounded-full bg-ok"></i>10月9日</span></td><td class="px-3 py-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-2xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap bg-ok-soft text-ok"><i class="w-1.5 h-1.5 rounded-full bg-ok"></i>1 个工作进程</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="px-5 py-3 border-t border-line text-2xs text-muted num" id="count">7 / 7 个应用</p>
+      </section>
+
+      <!-- 安装 -->
+      <div id="newModal" hidden class="fixed inset-0 z-50 bg-black/40 grid place-items-center p-4">
+        <form id="newForm" class="w-full max-w-2xl max-h-[calc(100vh-2rem)] flex flex-col rounded-xl border border-line bg-surface shadow-xl" role="dialog" aria-modal="true" aria-labelledby="newTitle">
+          <h2 id="newTitle" class="px-5 h-12 shrink-0 flex items-center border-b border-line text-[14.5px] font-semibold">安装 Laravel 应用</h2>
+          <div class="p-5 overflow-y-auto scroll-thin grid grid-cols-1 sm:grid-cols-[170px_1fr] gap-x-5 gap-y-4 text-[13.5px]">
+            <p class="sm:pt-1 font-medium">来源</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="srcs">
+              <label class="flex items-start gap-2.5 p-3 rounded-lg border border-line cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-accent-soft/40"><input type="radio" name="src" value="new" checked class="mt-0.5 w-4 h-4 accent-[rgb(var(--accent))]"><span><span class="font-medium">新项目</span><span class="block text-2xs text-muted">使用最新版 Laravel 创建的空白应用</span></span></label>
+              <label class="flex items-start gap-2.5 p-3 rounded-lg border border-line cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-accent-soft/40"><input type="radio" name="src" value="git" class="mt-0.5 w-4 h-4 accent-[rgb(var(--accent))]"><span><span class="font-medium">从 Git 仓库</span><span class="block text-2xs text-muted">GitHub、GitLab、Bitbucket 或其他地址</span></span></label>
+            </div>
+
+            <p data-for="new" class="sm:pt-1 font-medium">起始套件</p>
+            <div data-for="new" class="flex flex-wrap gap-2" id="kits"></div>
+
+            <p data-for="git" hidden class="sm:pt-2 font-medium">仓库</p>
+            <div data-for="git" hidden class="space-y-2">
+              <div class="flex flex-wrap gap-2">
+                <span class="h-8 px-2.5 rounded-md border border-ok/40 bg-ok-soft text-ok text-[13px] flex items-center gap-1.5"><i data-lucide="github" class="w-4 h-4"></i>GitHub 已连接 · fastcargo</span>
+                <button type="button" data-toast="将打开 GitLab 授权页面以完成连接。" class="h-8 px-2.5 rounded-md border border-line hover:bg-surface-2 text-[13px] flex items-center gap-1.5"><i data-lucide="gitlab" class="w-4 h-4"></i>连接 GitLab</button>
+                <button type="button" data-toast="将打开 Bitbucket 授权页面以完成连接。" class="h-8 px-2.5 rounded-md border border-line hover:bg-surface-2 text-[13px]">连接 Bitbucket</button>
+              </div>
+              <input id="repo" list="repos" placeholder="从 fastcargo/ 仓库中选择或粘贴地址" class="w-full h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none font-mono text-[13px]">
+              <datalist id="repos"><option>fastcargo/api</option><option>fastcargo/courier-panel</option><option>fastcargo/website</option></datalist>
+              <div class="flex gap-2"><input id="branch" value="main" aria-label="分支" class="w-40 h-9 px-3 rounded-md border border-line bg-surface focus:border-accent outline-none font-mono text-[13px]"><p class="text-2xs text-muted self-center">如果私有仓库位于其他服务商，安装时会向您显示部署密钥。</p></div>
+            </div>
+
+            <label for="site" class="sm:pt-2 font-medium">站点</label>
+            <div><select id="site" class="w-full h-9 px-2.5 rounded-md border border-line bg-surface"><option>创建新子域名</option><option>fastcargo.example</option><option>coffee.example</option><option>clinic.example</option></select><p class="mt-1 text-2xs text-muted">站点根目录将自动设置为 <span class="font-mono">public/</span>。</p></div>
+
+            <label for="php" class="sm:pt-2 font-medium">PHP 版本</label>
+            <div><select id="php" class="w-48 h-9 px-2.5 rounded-md border border-line bg-surface"><option>8.5</option><option>8.4</option><option>8.3</option></select></div>
+
+            <label for="db" class="sm:pt-2 font-medium">数据库</label>
+            <div><select id="db" class="w-full h-9 px-2.5 rounded-md border border-line bg-surface"><option>创建新的 MySQL 数据库</option><option>创建新的 PostgreSQL 数据库</option><option>使用现有数据库</option><option>不使用数据库</option></select><p class="mt-1 text-2xs text-muted">相关信息将自动写入 <span class="font-mono">.env</span> 文件。</p></div>
+
+            <p class="sm:pt-1 font-medium">前端</p>
+            <div class="flex flex-wrap items-center gap-3"><label class="flex items-center gap-2.5"><input type="checkbox" checked class="w-4 h-4 accent-[rgb(var(--accent))]">安装时同时安装依赖并构建</label><select aria-label="包管理器" class="h-8 px-2 rounded-md border border-line bg-surface text-[13px] font-mono"><option>npm</option><option>pnpm</option><option>yarn</option><option>bun</option></select></div>
+
+            <p class="sm:pt-1 font-medium">立即安装</p>
+            <div class="space-y-1.5">
+              <label class="flex items-center gap-2.5"><input type="checkbox" checked class="w-4 h-4 accent-[rgb(var(--accent))]">队列工作进程（Redis）</label>
+              <label class="flex items-center gap-2.5"><input type="checkbox" checked class="w-4 h-4 accent-[rgb(var(--accent))]">计划任务调度器</label>
+              <label class="flex items-center gap-2.5"><input type="checkbox" checked class="w-4 h-4 accent-[rgb(var(--accent))]">Let's Encrypt SSL</label>
+            </div>
+          </div>
+          <div class="px-5 py-3 shrink-0 border-t border-line flex justify-end gap-2">
+            <button type="button" id="newCancel" class="h-9 px-3.5 rounded-md border border-line hover:bg-surface-2 text-[13.5px]">取消</button>
+            <button type="submit" class="h-9 px-3.5 rounded-md bg-accent text-accent-fg hover:brightness-110 text-[13.5px] font-medium">安装</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 扫描 -->
+      <div id="scanModal" hidden class="fixed inset-0 z-50 bg-black/40 grid place-items-center p-4">
+        <div class="w-full max-w-2xl rounded-xl border border-line bg-surface shadow-xl min-w-0" role="dialog" aria-modal="true" aria-labelledby="scanTitle">
+          <h2 id="scanTitle" class="px-5 h-12 flex items-center border-b border-line text-[14.5px] font-semibold">现有 Laravel 应用</h2>
+          <p class="px-5 pt-4 text-[13px] text-muted">已扫描 24 个站点，发现 2 个未接入 Cpx 的 Laravel 应用。</p>
+          <ul class="px-5 py-3 divide-y divide-line text-[13.5px]" id="found"></ul>
+          <div class="px-5 py-3 border-t border-line flex justify-end gap-2">
+            <button type="button" data-close class="h-9 px-3.5 rounded-md border border-line hover:bg-surface-2 text-[13.5px]">关闭</button>
+          </div>
+        </div>
+      </div>
+
+<script>
+  const rows = document.getElementById('rows');
+  rows.addEventListener('click', e => { if (e.target.closest('a,button,input')) return; const tr = e.target.closest('tr'); if (tr) location.href = 'laravel-detail.html'; });
+  document.getElementById('q').oninput = e => {
+    const q = e.target.value.trim().toLowerCase(); let n = 0;
+    rows.querySelectorAll('tr').forEach(tr => { const show = tr.dataset.name.includes(q); tr.hidden = !show; n += show; });
+    document.getElementById('count').textContent = q ? `${n} 个应用` : '7 / 7 个应用';
+  };
+  const nm = document.getElementById('newModal');
+  document.getElementById('newBtn').onclick = () => { nm.hidden = false; nm.querySelector('input,select').focus(); };
+  document.getElementById('newCancel').onclick = () => nm.hidden = true;
+  document.getElementById('newForm').addEventListener('submit', e => { e.preventDefault(); nm.hidden = true; toast('安装已开始。可在应用的“部署”页面查看进度。'); });
+  const kits = ['无', 'React', 'Vue', 'Livewire'];
+  document.getElementById('kits').innerHTML = kits.map((k, i) => `<label class="h-9 px-3 rounded-md border border-line flex items-center gap-2 cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-accent-soft/40"><input type="radio" name="kit" ${i === 0 ? 'checked' : ''} class="w-4 h-4 accent-[rgb(var(--accent))]">${k}</label>`).join('');
+  document.getElementById('srcs').onchange = e => document.querySelectorAll('[data-for]').forEach(el => el.hidden = el.dataset.for !== e.target.value);
+  const found = [
+    ['clinic.example/appointments', 'Laravel 11.45 · PHP 8.3', '站点根目录不是 public/，绑定时会自动修正。', 'warn'],
+    ['old.coffee.example', 'Laravel 10.48 · PHP 8.1', 'composer.lock 需要 PHP ^8.1；PHP 8.1 已结束安全支持。', 'crit'],
+  ];
+  const sm = document.getElementById('scanModal');
+  document.getElementById('found').innerHTML = found.map(([n, v, note, k]) => `<li class="py-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+    <div class="min-w-0"><p class="font-mono text-[13px] font-medium">${n}</p><p class="text-2xs text-muted">${v}</p><p class="text-2xs ${k === 'crit' ? 'text-crit' : 'text-warn'}">${note}</p></div>
+    <button type="button" data-toast="${n} 已接入 Cpx。" class="ml-auto h-8 px-3 rounded-md bg-accent text-accent-fg text-[13px] font-medium">接入</button></li>`).join('');
+  document.getElementById('scanBtn').onclick = () => { sm.hidden = false; };
+  sm.querySelector('[data-close]').onclick = () => sm.hidden = true;
+</script>
