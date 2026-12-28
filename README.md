@@ -1,4 +1,4 @@
-<h1> <picture> <source media="(prefers-color-scheme: dark)" srcset="docs/images/cpx-logo-dark.svg"> <img src="docs/images/cpx-logo.svg" alt="Cpx" height="48"> </picture> </h1>
+<h1> <picture> <source media="(prefers-color-scheme: dark)" srcset="docs/images/cpx-logo-dark.svg"> <img src="docs/images/cpx-mark.svg" alt="Cpx" height="48"> </picture> </h1>
 
 **面向 Ubuntu 和 Debian 服务器的开源虚拟主机控制面板，内置一流的 Laravel 应用工具集。**
 
