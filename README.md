@@ -8,9 +8,9 @@ Cpx 在一个面板中为您和您的客户管理网站、DNS、邮件、数据�
 
 [文档](docs/README.md) · [安装](docs/installation.md) · [命令行](docs/cli.md) · [API](docs/api.md)
 
-![Cpx 概览：问题优先展示，随后是站点、资源与备份](docs/images/overview-en.png)
+![Cpx 概览：问题优先展示，随后是站点、资源与备份](https://cpx.pp.ua/assets/images/admin-dashboard.png)
 
-> **状态说明：** Cpx 目前尚处于早期阶段（0.1 系列）且迭代迅速。下方列出的大多数功能在 CI 中均有真实服务器测试，但 Cpx 尚未在生产托管环境中长期运行。请先在全新服务器上进行试用；详情请参阅[状态与路线图](#%E7%8A%B6%E6%80%81%E4%B8%8E%E8%B7%AF%E7%BA%BF%E5%9B%BE)。
+> **状态说明：** Cpx 目前尚处于早期阶段（0.2 系列）且迭代迅速。下方列出的大多数功能在 CI 中均有真实服务器测试，但 Cpx 尚未在生产托管环境中长期运行。请先在全新服务器上进行试用；详情请参阅[状态与路线图](#%E7%8A%B6%E6%80%81%E4%B8%8E%E8%B7%AF%E7%BA%BF%E5%9B%BE)。
 
 ## 核心亮点
 
@@ -26,7 +26,7 @@ Cpx 在一个面板中为您和您的客户管理网站、DNS、邮件、数据�
 
 **应用模板。** 只需通过 Git 仓库或可后续自动更新的发布压缩包（zip）描述一次您的 Laravel 应用，包含其数据库配置、`.env` 变量、安装向导问题及初始化命令，即可一键将其安装到任意站点。模板保存在您的面板数据库中，而非本代码仓库内。
 
-![Laravel 应用的部署界面](docs/images/laravel-en.png)
+![Laravel 应用的部署界面](https://cpx.pp.ua/assets/images/laravel.png)
 
 **命令行工具。** `cpx` 可在服务器或本地电脑上直接操控面板：管理站点、域名、DNS、证书、邮件、数据库、备份、服务、客户以及 Laravel 部署。它支持通过浏览器登录、输出适合脚本处理的 `--json` 格式，并可在 CI 中使用应用令牌运行。
 
@@ -35,7 +35,7 @@ cpx login panel.example.com:8443
 cpx deploy -a api.example.com --wait
 ```
 
-![命令行中的 cpx](docs/images/cli-en.png)
+![命令行中的 cpx](https://cpx.pp.ua/assets/images/cli.png)
 
 **全功能托管面板。**
 
@@ -54,9 +54,9 @@ cpx deploy -a api.example.com --wait
 * **Cpx AI**：一个能够读取服务器状态、解释故障原因并提出修复建议（经您批准后执行）的智能助手。在无人干预的情况下，它仅被允许临时封禁 IP 或限制站点资源（您可以关闭此权限）。该功能使用您自己的 Claude API 密钥。
 * **其他特性**：面板内在线更新（更新前自动备份、失败自动回滚）、支持撤销的操作日志、管理员角色权限、邮件与 Webhook 通知、REST API，以及全界面中英双语支持。
 
-![站点管理工具](docs/images/site-en.png)
+![站点管理工具](https://cpx.pp.ua/assets/images/sites.png)
 
-![实时监控界面](docs/images/monitor-en.png)
+![实时监控界面](https://cpx.pp.ua/assets/images/monitor.png)
 
 ## 安装教程
 
