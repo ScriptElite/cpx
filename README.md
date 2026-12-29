@@ -4,7 +4,7 @@
 
 Cpx 在一个面板中为您和您的客户管理网站、DNS、邮件、数据库、SSL 证书和备份，并内置零停机发布、预览环境、队列管理及命令行工具，用于部署 Laravel 应用。
 
-[![最新版本](https://img.shields.io/github/v/release/ScriptElite/cpx)](https://github.com/ScriptElite/cpx/releases/latest) [![开源协议: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE) ![Ubuntu 24.04+](https://img.shields.io/badge/Ubuntu-24.04%2B-E95420?logo=ubuntu&logoColor=white) ![Debian 12+](https://img.shields.io/badge/Debian-12%2B-A81D33?logo=debian&logoColor=white)
+[![Latest release](https://img.shields.io/github/v/release/ScriptElite/cpx)](https://github.com/ScriptElite/cpx/releases/latest) [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE) ![Ubuntu 24.04+](https://img.shields.io/badge/Ubuntu-24.04%2B-E95420?logo=ubuntu&logoColor=white) ![Debian 12+](https://img.shields.io/badge/Debian-12%2B-A81D33?logo=debian&logoColor=white)
 
 [文档](docs/README.md) · [安装](docs/installation.md) · [命令行](docs/cli.md) · [API](docs/api.md)
 
