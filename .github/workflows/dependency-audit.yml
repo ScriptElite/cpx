@@ -1,0 +1,67 @@
+name: Dependency audit
+
+# 每周一扫一遍已知漏洞：Composer、npm、Go 三边都查。
+# Dependabot 安全更新负责"有修复就开 PR"，这个工作流负责
+# "还没有修复、或被忽略的漏洞"也要能被看见，失败即告警
+# （GitHub 会给仓库管理员发工作流失败邮件）。
+on:
+  schedule:
+    - cron: "0 1 * * 1" # 每周一 09:00（Asia/Shanghai）
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  composer:
+    name: Composer audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: panel
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: composer audit --locked
+
+  npm:
+    name: npm audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: panel
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: panel/package-lock.json
+      - run: npm ci
+      # 前端全是构建期依赖，只对 high 及以上告警，避免噪音。
+      - run: npm audit --audit-level=high
+
+  go:
+    name: govulncheck
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.mod
+      - name: Install govulncheck
+        run: go install golang.org/x/vuln/cmd/govulncheck@latest
+      - name: Agent
+        working-directory: agent
+        run: govulncheck ./...
+      - name: CLI
+        working-directory: cli
+        run: govulncheck ./...

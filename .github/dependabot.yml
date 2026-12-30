@@ -1,0 +1,75 @@
+# Dependabot：每周检查四类依赖，自动开更新 PR。
+# 补丁与小版本分组打包（配合 dependabot-auto-merge.yml 自动合并）；
+# 大版本单独成 PR、永不自动合并，只作提醒，人工评估后再升。
+# 安全更新不受每周节奏限制，Dependabot 会在发现漏洞时立即开 PR
+# （需在仓库 Settings → Security 中开启 Dependabot alerts 与
+# Dependabot security updates）。
+version: 2
+updates:
+  # 面板 PHP 依赖。生产依赖只有 6 个，升级时真正可能卡住的是
+  # Livewire；anthropic-ai/sdk 还是 0.x，小版本也可能改 API，
+  # 因此不进自动合并分组，单独成 PR 人工看。
+  - package-ecosystem: composer
+    directory: /panel
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      panel-minor-patch:
+        patterns: ["*"]
+        exclude-patterns: ["anthropic-ai/sdk"]
+        update-types: ["minor", "patch"]
+    ignore:
+      # 大版本不自动提 PR 也可以，但保留提醒价值；只靠
+      # auto-merge 工作流排除大版本即可，这里不 ignore。
+      - dependency-name: "anthropic-ai/sdk"
+        update-types: ["version-update:semver-major"]
+
+  # 面板前端依赖（全部是构建期依赖，风险低）。
+  - package-ecosystem: npm
+    directory: /panel
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      frontend-minor-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  # Go agent。注意 goftp 是 fork 版锁定提交，Dependabot 对
+  # pseudo-version 的更新支持有限，这条主要覆盖 x/crypto 等
+  # 官方模块；fork 依赖仍需人工定期检查上游。
+  - package-ecosystem: gomod
+    directory: /agent
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    groups:
+      agent-minor-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: gomod
+    directory: /cli
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    groups:
+      cli-minor-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  # CI 本身用的 actions，月更即可。
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    groups:
+      actions-minor-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
