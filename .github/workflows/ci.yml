@@ -148,7 +148,7 @@ jobs:
           go-version-file: agent/go.mod
           cache-dependency-path: agent/go.mod
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -813,7 +813,7 @@ jobs:
           tools: composer
           coverage: none
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -967,7 +967,7 @@ jobs:
           go-version-file: agent/go.mod
           cache-dependency-path: agent/go.mod
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
