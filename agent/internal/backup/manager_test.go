@@ -147,7 +147,7 @@ func TestBackupHoldsFilesDatabasesMailAndTheSiteDescription(t *testing.T) {
 		t.Fatalf("unexpected inspection %+v", in)
 	}
 	log, _ := m.ReadRun("run-1", 0)
-	if !strings.Contains(log.Data, "✓ Backup completed") {
+	if !strings.Contains(log.Data, "✓ Backup finished") {
 		t.Fatalf("log: %s", log.Data)
 	}
 }
@@ -171,7 +171,7 @@ func TestBackupOfASiteWhoseAccountIsGoneKeepsTheRest(t *testing.T) {
 		t.Fatal(err)
 	}
 	ir := res.Items[0]
-	if ir.Error != "" || ir.Skipped["files"] != "the system account (shop) does not exist on the server" {
+	if ir.Error != "" || ir.Skipped["files"] != "the system account (shop) is not on the server" {
 		t.Fatalf("unexpected item %+v", ir)
 	}
 	got := members(t, sim.Path(archivePath("k1", domain)))
@@ -180,7 +180,7 @@ func TestBackupOfASiteWhoseAccountIsGoneKeepsTheRest(t *testing.T) {
 		t.Fatalf("members %v, want %v", got, want)
 	}
 	log, _ := m.ReadRun("run-1", 0)
-	if !strings.Contains(log.Data, "files not backed up") {
+	if !strings.Contains(log.Data, "no files were backed up") {
 		t.Fatalf("log: %s", log.Data)
 	}
 }
@@ -399,7 +399,7 @@ func TestOneBackupAtATime(t *testing.T) {
 
 func TestEncryptionRoundTripAndTampering(t *testing.T) {
 	for _, size := range []int{0, 10, encChunk, encChunk*2 + 17} {
-		plain := bytes.Repeat([]byte("cpx"), size/6+1)[:size]
+		plain := bytes.Repeat([]byte("cpx"), size/3+1)[:size]
 		var buf bytes.Buffer
 		w, err := newEncryptWriter(&buf, "a long passphrase")
 		if err != nil {

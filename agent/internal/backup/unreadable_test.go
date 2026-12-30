@@ -94,7 +94,7 @@ func TestUnreadableFileDoesNotFailTheArchive(t *testing.T) {
 	if err != nil {
 		t.Fatalf("tar failed on an unreadable file: %v", err)
 	}
-	if len(warns) != 1 || !strings.Contains(warns[0], "./app/.env.bak") || !strings.Contains(warns[0], "owner "+nobody.Username) {
+	if len(warns) != 1 || !strings.Contains(warns[0], "./app/.env.bak") || !strings.Contains(warns[0], "make "+nobody.Username+" its owner") {
 		t.Fatalf("warnings %q", warns)
 	}
 

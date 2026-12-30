@@ -12,7 +12,7 @@ import (
 
 func TestParseFail2ban(t *testing.T) {
 	names := parseJailList("Status\n|- Number of jail:\t3\n`- Jail list:\tsshd, cpx-panel, recidive\n")
-	if strings.Join(names, ",") != "recidive,cpx-panel,sshd" {
+	if strings.Join(names, ",") != "cpx-panel,recidive,sshd" {
 		t.Fatalf("jails = %v", names)
 	}
 	bans := parseBans("203.0.113.5 \t2026-10-19 13:00:00 + 3600 = 2026-10-19 14:00:00\n2001:db8::1 \t2026-10-19 13:00:00 + -1 = 9999-12-31 23:59:59\nnot an ip\n", time.UTC)

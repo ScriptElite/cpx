@@ -31,6 +31,9 @@ func newSite(t *testing.T) (*Manager, *host.Simulator, string) {
 	if err := os.WriteFile(filepath.Join(dir, "public_html", "index.php"), []byte("<?php echo 'hi';\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.Chmod(filepath.Join(dir, "public_html", "index.php"), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	return NewManager(sim, "/unused"), sim, dir
 }
 

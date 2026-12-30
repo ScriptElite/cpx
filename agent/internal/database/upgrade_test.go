@@ -143,7 +143,7 @@ func TestPostgreSQLUpgrade(t *testing.T) {
 	if err := json.Unmarshal([]byte(read(t, sim, res.Kept.Dump+"/manifest.json")), &man); err != nil || len(man.Databases["acme_shop"]) == 0 || man.Users[0] != "acme_app" {
 		t.Errorf("manifest %+v %v", man, err)
 	}
-	contains(t, "log", log.String(), "▸ Running pre-checks", "PostgreSQL 16 → 18", "▸ Verifying", "1 database, 1 user")
+	contains(t, "log", log.String(), "▸ Running the checks", "PostgreSQL 16 → 18", "▸ Verifying", "1 database, 1 user")
 	if strings.Contains(log.String(), "↺") {
 		t.Errorf("rolled back:\n%s", log.String())
 	}
@@ -205,7 +205,7 @@ func TestPostgreSQLUpgradeRollsBack(t *testing.T) {
 			if m.KeptVersion(PostgreSQL) != nil || m.Upgrading() != "" {
 				t.Error("kept or still upgrading")
 			}
-			contains(t, "log", log.String(), "↺ Going back to the old version", "Saving a dump before the upgrade")
+			contains(t, "log", log.String(), "↺ Going back to the old version", "The dump taken before the upgrade is kept")
 			if _, err := m.CreateDatabase(ctx, DatabaseSpec{Server: PostgreSQL, Name: "acme_after"}); err != nil {
 				t.Errorf("after the rollback: %v", err)
 			}

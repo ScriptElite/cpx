@@ -59,7 +59,7 @@ func TestGitDeployChecksOutIntoTheFolder(t *testing.T) {
 		t.Fatalf("return: %+v %v", res, err)
 	}
 	log, err := m.ReadGitRun(target.Domain, "g3", 0)
-	if err != nil || !strings.Contains(log.Data, "Going back to the previous version") || strings.Contains(log.Data, "git fetch") {
+	if err != nil || !strings.Contains(log.Data, "Going back to an earlier version") || strings.Contains(log.Data, "git fetch") {
 		t.Fatalf("log: %q %v", log.Data, err)
 	}
 

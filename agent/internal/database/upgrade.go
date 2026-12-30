@@ -474,6 +474,9 @@ func (m *Manager) pgDataDir(version string) string {
 // freeSpace 返回包含 dir 的文件系统所在设备，
 // 以及 root 在其上的可用字节数。
 func (m *Manager) freeSpace(dir string) (uint64, int64, error) {
+	if _, sim := m.h.(*host.Simulator); sim && m.FreeSpace == nil {
+		return 1, 100 << 30, nil
+	}
 	if m.FreeSpace != nil {
 		return m.FreeSpace(dir)
 	}

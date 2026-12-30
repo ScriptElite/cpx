@@ -206,7 +206,7 @@ func TestBackupAndRestore(t *testing.T) {
 	if strings.Join(members, " ") != "manifest.json code.tar.gz env storage.tar.gz database.sqlite.gz" {
 		t.Errorf("members %v", members)
 	}
-	if log, _ := m.ReadRun(target.Domain, "backup-b1", 0); !strings.Contains(log.Data, "✓ Backup taken") {
+	if log, _ := m.ReadRun(target.Domain, "backup-b1", 0); !strings.Contains(log.Data, "✓ Backup done") {
 		t.Errorf("log:\n%s", log.Data)
 	}
 	if _, err := m.Backup(ctx, BackupSpec{App: app, ID: "b1", Parts: []string{"env"}}); err == nil {

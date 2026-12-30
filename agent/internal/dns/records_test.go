@@ -28,7 +28,7 @@ func TestNormalizeBuildsRecordSets(t *testing.T) {
 	sets, err := zoneSpec(
 		Record{Name: "@", Type: "A", TTL: 3600, Content: "203.0.113.21"},
 		Record{Name: "@", Type: "AAAA", TTL: 3600, Content: "2001:db8:0004:002a:0000:0000:0000:0021"},
-		Record{Name: "www", Type: "cname", TTL: 300, Content: "Coffeeworkshop.com."},
+		Record{Name: "www", Type: "cname", TTL: 300, Content: "Coffeeworkshop.example."},
 		Record{Name: "@", Type: "MX", TTL: 3600, Content: "10 mail.coffeeworkshop.example"},
 		Record{Name: "_dmarc", Type: "TXT", TTL: 3600, Content: `v=DMARC1; p=none; rua="mailto:x@y.z"`},
 		Record{Name: "_sip._tcp", Type: "SRV", TTL: 3600, Content: "10 5 5060 sip.coffeeworkshop.example"},

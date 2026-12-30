@@ -118,7 +118,7 @@ func TestUpgradeAllChecksComponents(t *testing.T) {
 		t.Error("nginx still shows an update")
 	}
 	log, _ := m.ReadRun("p2", 0)
-	for _, want := range []string{"upgrade -y -q", "--with-new-pkgs", "▸ nginx denetleniyor", "▸ php8.3 denetleniyor", "needs to be restarted", "✓ Updated"} {
+	for _, want := range []string{"upgrade -y -q", "--with-new-pkgs", "▸ Checking nginx", "▸ Checking php8.3", "needs to be restarted", "✓ Updated"} {
 		if !strings.Contains(log.Data, want) {
 			t.Errorf("log lacks %q:\n%s", want, log.Data)
 		}

@@ -590,7 +590,7 @@ func TestHandEditedEnvMovesBackToShared(t *testing.T) {
 		}
 	}
 	log, _ := m.ReadRun(target.Domain, "deploy-2", 0)
-	if !strings.Contains(log.Data, "was edited by hand in releases/1") {
+	if !strings.Contains(log.Data, "had been edited by hand in releases/1") {
 		t.Errorf("log does not say so:\n%s", log.Data)
 	}
 

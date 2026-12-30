@@ -52,7 +52,7 @@ func Detect(choice string, getenv func(string) string, readFile ...func(string) 
 	}
 	for _, k := range []string{"LC_ALL", "LANG"} {
 		if v := strings.ToLower(getenv(k)); v != "" {
-			if strings.HasPrefix(v, "en") {
+			if strings.HasPrefix(v, "en") || v == "c" || strings.HasPrefix(v, "c.") || strings.HasPrefix(v, "posix") {
 				return "en"
 			}
 			return "zh"

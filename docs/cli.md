@@ -1,12 +1,12 @@
-<!-- This file is generated: cd cli && go test ./internal/app -run TestReferenceIsCurrent -update -->
+<!-- 此文件由生成：cd cli && go test ./internal/app -run TestReferenceIsCurrent -update -->
 
 # 命令行参考
 
-Cpx 命令行：站点、域名、DNS、SSL、邮件、数据库、备份、服务和 Laravel 应用程序。
+Cpx 命令行：站点、域名、DNS、SSL、邮件、数据库、备份、服务与 Laravel 应用。
 
-首先登录到面板：cpx login panel.example.com:8443
+先登录面板：cpx login panel.example.com:8443
 
-每个命令还可以通过 `--help` 显示自身的帮助：`cpx sites create --help`。
+每个命令都可用 `--help` 查看自身帮助：`cpx sites create --help`。
 
 ## 全局选项
 
@@ -14,13 +14,13 @@ Cpx 命令行：站点、域名、DNS、SSL、邮件、数据库、备份、服�
 
 | 选项 | |
 | --- | --- |
-| `--profile <name>` | 要使用的配置文件（默认：最后登录的；CPX_PROFILE） |
-| `--json` | 以 JSON 形式打印输出 |
-| `--lang <en>` | 语言（英语） |
+| `--profile <名称>` | 使用的配置文件（默认：最近登录的；CPX_PROFILE） |
+| `--json` | 以 JSON 输出 |
+| `--lang <en>` | 语言（默认中文，可选用 en） |
 | `--url <address>` | 面板地址（CPX_URL） |
-| `--token <key>` | API 密钥或应用程序令牌（CPX_TOKEN） |
+| `--token <键>` | API 密钥或应用令牌（CPX_TOKEN） |
 | `-y, --yes` | 不询问直接执行 |
-| `--no-color` | 输出不带颜色（NO_COLOR） |
+| `--no-color` | 无颜色输出（NO_COLOR） |
 | `-h, --help` | 显示帮助 |
 
 ## 账户
@@ -31,17 +31,17 @@ Cpx 命令行：站点、域名、DNS、SSL、邮件、数据库、备份、服�
 cpx login [panel-address] [options]
 ```
 
-登录到 Cpx 面板。浏览器中会打开一个批准页面；批准后，会为本计算机创建一个密钥，并列在账户安全下。
+Signs in to a Cpx panel. An approval page opens in the browser; when you approve it, a key is created for this computer and listed under Account security.
 
-对于 CI 或脚本，使用 --token 传入 API 密钥，或传入应用程序“访问与 API”部分中的令牌。在服务器本机上以 root 身份运行时，--local 无需浏览器即可登录。
+For CI or scripts, pass an API key with --token, or a token from an application's Access and API section. On the server itself as root, --local signs in without a browser.
 
 | 选项 | |
 | --- | --- |
-| `--local` | 在服务器上以 root 身份运行，不使用浏览器 |
-| `--email <email>` | --local：密钥所代表的管理员（默认：第一个完全管理员） |
+| `--local` | 在服务器上以 root 身份运行，无需浏览器 |
+| `--email <邮箱>` | --local：该密钥所代表的管理员（默认：首位全权管理员） |
 | `--read-only` | --local：只能读取的密钥 |
 | `--fingerprint <sha256>` | 面板证书的预期 SHA-256 指纹 |
-| `--no-browser` | 不打开浏览器；仅打印链接 |
+| `--no-browser` | 不打开浏览器，只打印链接 |
 
 示例：
 
@@ -57,9 +57,9 @@ sudo cpx login --local
 cpx setup-url
 ```
 
-为尚无管理员的面板创建一个一次性设置链接。打开该链接的人将创建第一个管理员账户，并继续进入设置向导。链接有效期为 24 小时；更新的链接会替换它。
+Creates a one-time setup link for a panel that has no administrator yet. Whoever opens it creates the first administrator account and continues to the setup wizard. The link is valid for 24 hours; a newer one replaces it.
 
-install.sh 在安装结束时写入第一个链接。在服务器本机上以 root 身份运行。
+install.sh writes the first link at the end of installation. Runs on the server itself as root.
 
 示例：
 
@@ -73,9 +73,9 @@ sudo cpx setup-url
 cpx reset-password <email>
 ```
 
-为管理员、客户或团队成员账户创建一次性密码重置链接。打开链接的人可设置新密码；登录时仍会要求两步验证。链接有效期为 60 分钟；更新的链接会替换它。
+Creates a one-time password reset link for an administrator, customer or team member account. Whoever opens it sets a new password; two-step verification is still asked at sign-in. The link is valid for 60 minutes; a newer one replaces it.
 
-当面板无法发送邮件或邮件未送达时使用。在服务器本机上以 root 身份运行。
+Use it when the panel cannot send mail or the message did not arrive. Runs on the server itself as root.
 
 示例：
 
@@ -89,9 +89,9 @@ sudo cpx reset-password jane@example.com
 cpx change-email <old-email> <new-email>
 ```
 
-无需等待验证链接即可更改管理员、客户或团队成员账户的登录地址。通知接收者、Let's Encrypt 联系地址和客户记录也会迁移到新地址；待处理的地址更改会被取消。
+Changes the sign-in address of an administrator, customer or team member account without waiting for a verification link. Notification recipients, the Let's Encrypt contact address and the customer record move to the new address too; a pending address change is cancelled.
 
-当发送到新地址的验证邮件未送达时使用。在服务器本机上以 root 身份运行。
+Use it when the verification email sent to the new address did not arrive. Runs on the server itself as root.
 
 示例：
 
@@ -105,7 +105,7 @@ sudo cpx change-email jane@example.com jane@example.com
 cpx logout
 ```
 
-退出该配置文件，并在面板上关闭其密钥
+退出配置文件并关闭其在面板上的密钥
 
 ### cpx profile
 
@@ -113,15 +113,15 @@ cpx logout
 cpx profile <command>
 ```
 
-列出你已登录的面板并在它们之间切换
+列出你已登录的面板并在其间切换
 
-别名：`profiles`
+也称： `profiles`
 
 | 命令 | |
 | --- | --- |
 | [`list`](#cpx-profile-list) | 列出配置文件 |
-| [`use`](#cpx-profile-use) | 更改默认配置文件 |
-| [`remove`](#cpx-profile-remove) | 删除配置文件并在面板上关闭其密钥 |
+| [`use`](#cpx-profile-use) | 修改默认配置文件 |
+| [`remove`](#cpx-profile-remove) | 删除配置文件并关闭其在面板上的密钥 |
 
 ### cpx profile list
 
@@ -131,7 +131,7 @@ cpx profile list
 
 列出配置文件
 
-别名：`ls`
+也称： `ls`
 
 ### cpx profile use
 
@@ -139,7 +139,7 @@ cpx profile list
 cpx profile use <name>
 ```
 
-更改默认配置文件
+修改默认配置文件
 
 ### cpx profile remove
 
@@ -147,9 +147,9 @@ cpx profile use <name>
 cpx profile remove <name>
 ```
 
-删除配置文件并在面板上关闭其密钥
+删除配置文件并关闭其在面板上的密钥
 
-别名：`rm`
+也称： `rm`
 
 ### cpx whoami
 
@@ -157,7 +157,7 @@ cpx profile remove <name>
 cpx whoami
 ```
 
-显示你以谁的身份登录，以及在哪个面板上
+显示你以何身份登录、登录的是哪个面板
 
 ### cpx status
 
@@ -165,7 +165,7 @@ cpx whoami
 cpx status
 ```
 
-显示服务器状态以及需要注意的事项
+显示服务器状态及需要关注的事项
 
 ### cpx fingerprint
 
@@ -173,7 +173,7 @@ cpx status
 cpx fingerprint [panel-address]
 ```
 
-打印面板所显示证书的 SHA-256 指纹。在服务器上不带地址运行它，并与你的计算机在首次登录时显示的内容进行比较。
+打印面板所出示证书的 SHA-256 指纹。在服务器上不带地址运行，与首次登录时你电脑上显示的值比对。
 
 ## 主机
 
@@ -185,14 +185,14 @@ cpx sites <command>
 
 列出、创建和删除站点
 
-别名：`site`
+也称： `site`
 
 | 命令 | |
 | --- | --- |
 | [`list`](#cpx-sites-list) | 列出站点 |
 | [`show`](#cpx-sites-show) | 显示站点详情 |
 | [`create`](#cpx-sites-create) | 创建新站点 |
-| [`delete`](#cpx-sites-delete) | 删除站点及其文件、数据库和邮件 |
+| [`delete`](#cpx-sites-delete) | 删除站点及其文件、数据库与邮件 |
 
 ### cpx sites list
 
@@ -202,7 +202,7 @@ cpx sites list
 
 列出站点
 
-别名：`ls`
+也称： `ls`
 
 ### cpx sites show
 
@@ -218,17 +218,17 @@ cpx sites show <site>
 cpx sites create <domain> [options]
 ```
 
-创建新站点：系统用户、Web 文件夹、Web 服务器配置和 DNS 区域，与在面板中操作相同。
+创建新站点：系统用户、Web 目录、Web 服务器配置与 DNS 区域，与面板中一致。
 
-别名：`add`
+也称： `add`
 
 | 选项 | |
 | --- | --- |
 | `--php <version>` | PHP 版本（默认：服务器的） |
-| `--www` | www. 名称也可访问（默认：是；使用 --no-www 关闭） |
-| `--prefer <bare\|www\|none>` | 首选地址：bare（不含 www，默认）、www，或 none（两者都可打开站点） |
+| `--www` | www. 名称也会打开（默认：是；用 --no-www 关闭） |
+| `--prefer <bare\|www\|none>` | 首选地址：bare（不带 www，默认）、www 或 none（两者都打开站点） |
 | `--customer <id>` | 站点所属的客户（管理员） |
-| `--account <name>` | 系统用户的名称（默认：取自域名） |
+| `--account <名称>` | 系统用户名（默认：取自域名） |
 | `--wait` | 等待站点就绪 |
 
 示例：
@@ -243,14 +243,14 @@ cpx sites create store.example.com --php 8.4 --wait
 cpx sites delete <site> [options]
 ```
 
-删除站点及其文件、数据库和邮件
+删除站点及其文件、数据库与邮件
 
-别名：`rm`
+也称： `rm`
 
 | 选项 | |
 | --- | --- |
 | `--keep-dns` | 保留 DNS 区域 |
-| `--no-backup` | 跳过删除前创建的备份（仅管理员） |
+| `--no-backup` | 跳过删除前的备份（仅管理员） |
 
 ### cpx domains
 
@@ -258,15 +258,15 @@ cpx sites delete <site> [options]
 cpx domains <command>
 ```
 
-子域名、附加域名和重定向
+子域名、附加域名与重定向
 
-别名：`domain`
+也称： `domain`
 
 | 命令 | |
 | --- | --- |
 | [`list`](#cpx-domains-list) | 列出站点的其他名称 |
 | [`add`](#cpx-domains-add) | 添加子域名（blog）或附加域名（example.net） |
-| [`redirect`](#cpx-domains-redirect) | 将路径（/old）或域名重定向到另一个地址 |
+| [`redirect`](#cpx-domains-redirect) | 将路径（/old）或域名重定向到其他地址 |
 | [`remove`](#cpx-domains-remove) | 移除子域名、附加域名或重定向 |
 
 ### cpx domains list
@@ -277,7 +277,7 @@ cpx domains list <site>
 
 列出站点的其他名称
 
-别名：`ls`
+也称： `ls`
 
 ### cpx domains add
 
@@ -285,11 +285,11 @@ cpx domains list <site>
 cpx domains add <site> <name> [options]
 ```
 
-为站点添加名称。不含点的名称或位于站点下的名称（blog、blog.example.com）是拥有自己文件夹的子域名；另一个域名（example.net）是打开同一站点的附加域名。DNS 和 Let's Encrypt 会为你设置好。
+为站点添加一个名称。不含点或位于站点之下的名称（blog、blog.example.com）是带独立目录的子域名；其他域名（example.net）是打开同一站点的附加域名。DNS 与 Let's Encrypt 会自动为你配置。
 
 | 选项 | |
 | --- | --- |
-| `--root <folder>` | 子域名的文件夹，相对于站点的文件夹（默认：subdomains/<name>） |
+| `--root <目录>` | 子域名目录，相对于站点目录（默认：subdomains/<name>） |
 | `--dns` | 为附加域名创建 DNS 区域（默认：是） |
 
 示例：
@@ -305,14 +305,14 @@ cpx domains add example.com example.net --no-dns
 cpx domains redirect <site> <source> <target> [options]
 ```
 
-将路径（/old）或域名重定向到另一个地址
+将路径（/old）或域名重定向到其他地址
 
 | 选项 | |
 | --- | --- |
-| `--code <301\|302>` | 重定向代码（默认：301） |
+| `--code <301\|302>` | 重定向状态码（默认：301） |
 | `--keep-path` | 在域名重定向中保留路径 |
-| `--www` | 在域名重定向中添加 www. 名称 |
-| `--dns` | 为被重定向的域名创建 DNS 区域（默认：是） |
+| `--www` | 为域名重定向添加 www. 名称 |
+| `--dns` | 为重定向域名创建 DNS 区域（默认：是） |
 
 示例：
 
@@ -329,7 +329,7 @@ cpx domains remove <site> <name>
 
 移除子域名、附加域名或重定向
 
-别名：`rm`
+也称： `rm`
 
 ### cpx dns
 
@@ -337,13 +337,13 @@ cpx domains remove <site> <name>
 cpx dns <command>
 ```
 
-DNS 区域和记录
+DNS 区域与记录
 
 | 命令 | |
 | --- | --- |
 | [`zones`](#cpx-dns-zones) | 列出 DNS 区域 |
 | [`records`](#cpx-dns-records) | 列出区域的记录 |
-| [`add`](#cpx-dns-add) | 添加记录（名称：@ 表示区域本身） |
+| [`add`](#cpx-dns-add) | 添加一条记录（名称：@ 表示区域本身） |
 | [`delete`](#cpx-dns-delete) | 删除记录（其编号：cpx dns records） |
 
 ### cpx dns zones
@@ -354,7 +354,7 @@ cpx dns zones
 
 列出 DNS 区域
 
-别名：`list`、`ls`
+也称： `list`, `ls`
 
 ### cpx dns records
 
@@ -364,7 +364,7 @@ cpx dns records <zone>
 
 列出区域的记录
 
-别名：`show`
+也称： `show`
 
 ### cpx dns add
 
@@ -372,12 +372,12 @@ cpx dns records <zone>
 cpx dns add <zone> <type> <name> <value> [options]
 ```
 
-添加记录（名称：@ 表示区域本身）
+添加一条记录（名称：@ 表示区域本身）
 
 | 选项 | |
 | --- | --- |
-| `--ttl <seconds>` | 记录的 TTL（默认：区域的值） |
-| `--priority <number>` | MX 和 SRV 优先级（默认：10） |
+| `--ttl <seconds>` | 记录的 TTL（默认：区域的） |
+| `--priority <number>` | MX 与 SRV 优先级（默认：10） |
 
 示例：
 
@@ -395,7 +395,7 @@ cpx dns delete <zone> <record-no>
 
 删除记录（其编号：cpx dns records）
 
-别名：`rm`
+也称： `rm`
 
 ### cpx ssl
 
@@ -403,15 +403,15 @@ cpx dns delete <zone> <record-no>
 cpx ssl <command>
 ```
 
-站点的证书和 HTTPS
+站点的证书与 HTTPS
 
 | 命令 | |
 | --- | --- |
 | [`list`](#cpx-ssl-list) | 列出站点的证书 |
-| [`show`](#cpx-ssl-show) | 显示站点的证书 |
+| [`show`](#cpx-ssl-show) | 显示站点证书 |
 | [`issue`](#cpx-ssl-issue) | 获取 Let's Encrypt 证书 |
-| [`renew`](#cpx-ssl-renew) | 立即续订证书 |
-| [`https`](#cpx-ssl-https) | 开启或关闭将 HTTP 请求重定向到 HTTPS |
+| [`renew`](#cpx-ssl-renew) | 立即续期证书 |
+| [`https`](#cpx-ssl-https) | 开启或关闭 HTTP 到 HTTPS 的重定向 |
 
 ### cpx ssl list
 
@@ -421,7 +421,7 @@ cpx ssl list
 
 列出站点的证书
 
-别名：`ls`
+也称： `ls`
 
 ### cpx ssl show
 
@@ -429,7 +429,7 @@ cpx ssl list
 cpx ssl show <site>
 ```
 
-显示站点的证书
+显示站点证书
 
 ### cpx ssl issue
 
@@ -441,8 +441,8 @@ cpx ssl issue <site> [options]
 
 | 选项 | |
 | --- | --- |
-| `--wildcard` | 也用于 *.domain（当 DNS 位于此服务器上时） |
-| `--only-domain` | 不包含 www. 和附加域名 |
+| `--wildcard` | 同时适用于 *.domain（当 DNS 在本服务器上时） |
+| `--only-domain` | 不含 www. 与附加域名 |
 | `--wait` | 等待证书签发完成 |
 
 ### cpx ssl renew
@@ -451,11 +451,11 @@ cpx ssl issue <site> [options]
 cpx ssl renew <site> [options]
 ```
 
-立即续订证书
+立即续期证书
 
 | 选项 | |
 | --- | --- |
-| `--wait` | 等待证书续订完成 |
+| `--wait` | 等待证书续期完成 |
 
 ### cpx ssl https
 
@@ -463,7 +463,7 @@ cpx ssl renew <site> [options]
 cpx ssl https <site> on|off
 ```
 
-开启或关闭将 HTTP 请求重定向到 HTTPS
+开启或关闭 HTTP 到 HTTPS 的重定向
 
 ### cpx mail
 
@@ -471,19 +471,19 @@ cpx ssl https <site> on|off
 cpx mail <command>
 ```
 
-邮件域名、邮箱和转发
+邮件域名、邮箱与转发器
 
 | 命令 | |
 | --- | --- |
 | [`domains`](#cpx-mail-domains) | 列出已开启邮件的域名 |
-| [`enable`](#cpx-mail-enable) | 为域名开启邮件（DNS 记录会为你写入） |
-| [`list`](#cpx-mail-list) | 列出邮箱和转发 |
+| [`enable`](#cpx-mail-enable) | 为域名开启邮件（DNS 记录会自动写入） |
+| [`list`](#cpx-mail-list) | 列出邮箱与转发器 |
 | [`create`](#cpx-mail-create) | 创建邮箱 |
-| [`password`](#cpx-mail-password) | 更改邮箱的密码 |
-| [`quota`](#cpx-mail-quota) | 更改邮箱的配额（0 表示不限制） |
+| [`password`](#cpx-mail-password) | 修改邮箱密码 |
+| [`quota`](#cpx-mail-quota) | 修改邮箱配额（0 表示不限） |
 | [`delete`](#cpx-mail-delete) | 删除邮箱 |
-| [`forward`](#cpx-mail-forward) | 将某个地址转发到其他地址（*@domain：全收） |
-| [`unforward`](#cpx-mail-unforward) | 删除转发 |
+| [`forward`](#cpx-mail-forward) | 将地址转发到其他地址（*@domain：全局转发） |
+| [`unforward`](#cpx-mail-unforward) | 删除转发器 |
 
 ### cpx mail domains
 
@@ -499,7 +499,7 @@ cpx mail domains
 cpx mail enable <domain>
 ```
 
-为域名开启邮件（DNS 记录会为你写入）
+为域名开启邮件（DNS 记录会自动写入）
 
 ### cpx mail list
 
@@ -507,9 +507,9 @@ cpx mail enable <domain>
 cpx mail list <domain>
 ```
 
-列出邮箱和转发
+列出邮箱与转发器
 
-别名：`ls`
+也称： `ls`
 
 ### cpx mail create
 
@@ -519,12 +519,12 @@ cpx mail create <address> [options]
 
 创建邮箱
 
-别名：`add`
+也称： `add`
 
 | 选项 | |
 | --- | --- |
-| `--password-stdin` | 从标准输入读取密码（不使用它时，面板会生成一个强密码并只显示一次） |
-| `--quota <MB>` | 配额，单位为 MB（默认：服务器的值；0 表示不限制） |
+| `--password-stdin` | 从标准输入读取密码（不提供时面板生成强密码并只显示一次） |
+| `--quota <MB>` | 配额（MB，默认：服务器的；0 表示不限） |
 
 示例：
 
@@ -539,11 +539,11 @@ printf '%s' "$PASSWORD" | cpx mail create info@example.com --password-stdin
 cpx mail password <address> [options]
 ```
 
-更改邮箱的密码
+修改邮箱密码
 
 | 选项 | |
 | --- | --- |
-| `--password-stdin` | 从标准输入读取密码（不使用它时，面板会生成一个强密码并只显示一次） |
+| `--password-stdin` | 从标准输入读取密码（不提供时面板生成强密码并只显示一次） |
 
 ### cpx mail quota
 
@@ -551,7 +551,7 @@ cpx mail password <address> [options]
 cpx mail quota <address> <MB>
 ```
 
-更改邮箱的配额（0 表示不限制）
+修改邮箱配额（0 表示不限）
 
 ### cpx mail delete
 
@@ -561,7 +561,7 @@ cpx mail delete <address>
 
 删除邮箱
 
-别名：`rm`
+也称： `rm`
 
 ### cpx mail forward
 
@@ -569,12 +569,12 @@ cpx mail delete <address>
 cpx mail forward <address> <target>…
 ```
 
-将某个地址转发到其他地址（*@domain：全收）
+将地址转发到其他地址（*@domain：全局转发）
 
 示例：
 
 ```sh
-cpx mail forward sales@example.com ali@example.com jane@gmail.com
+cpx mail forward sales@example.com alex@example.com jane@gmail.com
 cpx mail forward '*@example.com' info@example.com
 ```
 
@@ -584,7 +584,7 @@ cpx mail forward '*@example.com' info@example.com
 cpx mail unforward <address>
 ```
 
-删除转发
+删除转发器
 
 ### cpx db
 
@@ -594,13 +594,13 @@ cpx db <command>
 
 站点的数据库
 
-别名：`databases`、`database`
+也称： `databases`, `database`
 
 | 命令 | |
 | --- | --- |
 | [`list`](#cpx-db-list) | 列出数据库 |
 | [`create`](#cpx-db-create) | 创建数据库及其用户 |
-| [`delete`](#cpx-db-delete) | 删除数据库（先进行备份） |
+| [`delete`](#cpx-db-delete) | 删除数据库（先备份） |
 
 ### cpx db list
 
@@ -610,11 +610,11 @@ cpx db list [options]
 
 列出数据库
 
-别名：`ls`
+也称： `ls`
 
 | 选项 | |
 | --- | --- |
-| `--site <site>` | 仅此站点的数据库 |
+| `--site <site>` | 仅该站点的数据库 |
 
 ### cpx db create
 
@@ -622,17 +622,17 @@ cpx db list [options]
 cpx db create <site> <name> [options]
 ```
 
-创建数据库以及同名的用户。名称前会加上站点的前缀（shop_）；没有提供密码时，面板会生成一个强密码，并连同连接详情只显示一次。
+创建同名数据库与用户。名称会加上站点前缀（shop_）；不提供密码时面板会生成强密码并随连接信息只显示一次。
 
-别名：`add`
+也称： `add`
 
 | 选项 | |
 | --- | --- |
-| `--user <name>` | 用户的名称（默认：与数据库相同） |
+| `--user <名称>` | 用户名（默认：数据库的） |
 | `--no-user` | 不创建用户 |
 | `--password-stdin` | 从标准输入读取用户密码 |
-| `--access <all\|read>` | 用户的访问权限（默认：all） |
-| `--server <mysql\|postgresql>` | 数据库服务器（默认：第一个安装的） |
+| `--access <all\|read>` | 用户权限（默认：全部） |
+| `--server <mysql\|postgresql>` | 数据库服务器（默认：首个已安装的） |
 
 示例：
 
@@ -646,13 +646,13 @@ cpx db create store.example.com shop
 cpx db delete <name> [options]
 ```
 
-删除数据库（先进行备份）
+删除数据库（先备份）
 
-别名：`rm`
+也称： `rm`
 
 | 选项 | |
 | --- | --- |
-| `--no-backup` | 删除前不创建备份 |
+| `--no-backup` | 删除前不备份 |
 
 ### cpx backups
 
@@ -660,15 +660,15 @@ cpx db delete <name> [options]
 cpx backups <command>
 ```
 
-备份和恢复
+备份与恢复
 
-别名：`backup`
+也称： `backup`
 
 | 命令 | |
 | --- | --- |
 | [`list`](#cpx-backups-list) | 列出备份，最新的在前 |
-| [`show`](#cpx-backups-show) | 显示备份中包含的内容 |
-| [`create`](#cpx-backups-create) | 立即创建备份：某个站点的，或（管理员）整个服务器的 |
+| [`show`](#cpx-backups-show) | 显示备份内容 |
+| [`create`](#cpx-backups-create) | 立即备份：备份站点或（管理员）整台服务器 |
 | [`restore`](#cpx-backups-restore) | 从备份恢复站点 |
 
 ### cpx backups list
@@ -679,12 +679,12 @@ cpx backups list [options]
 
 列出备份，最新的在前
 
-别名：`ls`
+也称： `ls`
 
 | 选项 | |
 | --- | --- |
-| `--site <site>` | 仅包含此站点的备份 |
-| `-n, --limit <number>` | 最多多少个备份（默认：20） |
+| `--site <site>` | 仅该站点的备份 |
+| `-n, --limit <number>` | 最多保留多少份备份（默认：20） |
 
 ### cpx backups show
 
@@ -692,7 +692,7 @@ cpx backups list [options]
 cpx backups show <no>
 ```
 
-显示备份中包含的内容
+显示备份内容
 
 ### cpx backups create
 
@@ -700,7 +700,7 @@ cpx backups show <no>
 cpx backups create [site] [options]
 ```
 
-立即创建备份：某个站点的，或（管理员）整个服务器的
+立即备份：备份站点或（管理员）整台服务器
 
 | 选项 | |
 | --- | --- |
@@ -712,12 +712,12 @@ cpx backups create [site] [options]
 cpx backups restore <no> <site> [options]
 ```
 
-从备份恢复站点。当前的站点状态会先被备份，因此该恢复也可以撤销。
+从备份恢复站点。会先备份站点当前状态，因此恢复也可撤销。
 
 | 选项 | |
 | --- | --- |
-| `--only <part>` | 仅这些部分：files、databases、mail、dns、certificates（逗号分隔） |
-| `--no-safety` | 不先创建安全备份 |
+| `--only <part>` | 仅这些：files、databases、mail、dns、certificates（逗号分隔） |
+| `--no-safety` | 不先做安全备份 |
 | `--wait` | 等待恢复结束 |
 
 示例：
@@ -736,12 +736,12 @@ cpx services <command>
 
 服务器的服务（管理员）
 
-别名：`service`
+也称： `service`
 
 | 命令 | |
 | --- | --- |
 | [`list`](#cpx-services-list) | 列出服务 |
-| [`status`](#cpx-services-status) | 显示服务的状态 |
+| [`status`](#cpx-services-status) | 显示服务状态 |
 | [`start`](#cpx-services-start) | 启动服务 |
 | [`stop`](#cpx-services-stop) | 停止服务 |
 | [`restart`](#cpx-services-restart) | 测试配置并重启服务 |
@@ -755,7 +755,7 @@ cpx services list
 
 列出服务
 
-别名：`ls`
+也称： `ls`
 
 ### cpx services status
 
@@ -763,9 +763,9 @@ cpx services list
 cpx services status <service>
 ```
 
-显示服务的状态
+显示服务状态
 
-别名：`show`
+也称： `show`
 
 ### cpx services start
 
@@ -801,7 +801,7 @@ cpx services logs <service> [options]
 
 | 选项 | |
 | --- | --- |
-| `-n, --lines <number>` | 多少行（默认：50） |
+| `-n, --lines <number>` | 显示多少行（默认：50） |
 
 ### cpx customers
 
@@ -811,13 +811,13 @@ cpx customers <command>
 
 客户及其套餐（管理员）
 
-别名：`customer`
+也称： `customer`
 
 | 命令 | |
 | --- | --- |
 | [`list`](#cpx-customers-list) | 列出客户 |
-| [`show`](#cpx-customers-show) | 客户的站点和套餐使用情况 |
-| [`suspend`](#cpx-customers-suspend) | 暂停客户（站点返回 503，邮件被暂存） |
+| [`show`](#cpx-customers-show) | 客户的站点与套餐用量 |
+| [`suspend`](#cpx-customers-suspend) | 暂停客户（站点返回 503，邮件暂缓） |
 | [`unsuspend`](#cpx-customers-unsuspend) | 解除暂停 |
 | [`packages`](#cpx-customers-packages) | 列出套餐 |
 
@@ -829,7 +829,7 @@ cpx customers list
 
 列出客户
 
-别名：`ls`
+也称： `ls`
 
 ### cpx customers show
 
@@ -837,7 +837,7 @@ cpx customers list
 cpx customers show <no>
 ```
 
-客户的站点和套餐使用情况
+客户的站点与套餐用量
 
 ### cpx customers suspend
 
@@ -845,7 +845,7 @@ cpx customers show <no>
 cpx customers suspend <no> [options]
 ```
 
-暂停客户（站点返回 503，邮件被暂存）
+暂停客户（站点返回 503，邮件暂缓）
 
 | 选项 | |
 | --- | --- |
@@ -873,12 +873,12 @@ cpx customers packages
 cpx firewall <command>
 ```
 
-IP 封禁：让被拦截的地址重新进入，解除国家/地区封禁
+IP 封禁：重新放行被封禁的地址，解除国家/地区封禁
 
 | 命令 | |
 | --- | --- |
 | [`countries`](#cpx-firewall-countries) | 国家/地区封禁 |
-| [`unblock`](#cpx-firewall-unblock) | 解除所有阻止某个 IP 地址进入的封禁 |
+| [`unblock`](#cpx-firewall-unblock) | 解除所有封禁某 IP 地址的规则 |
 
 ### cpx firewall countries
 
@@ -898,9 +898,9 @@ cpx firewall countries <command>
 cpx firewall countries off
 ```
 
-解除在 安全 -> IP 封禁 -> 国家/地区 中被封禁的每个国家/地区的封禁。作用范围（仅网站或整个服务器）会保留供下次封禁使用；单独封禁的地址和允许的地址不会被更改。
+Lifts the block on every country blocked in Security -> IP blocks -> Countries. The scope (web sites only or the whole server) is kept for the next block; individually blocked addresses and allowed addresses are not changed.
 
-当因你所在的国家/地区被封禁而无法访问面板或站点时使用。它在服务器本机上以 root 身份运行；如果 SSH 也被关闭，请从你的服务商控制台连接。
+Use it when you cannot reach the panel or the sites because your own country is blocked. It runs on the server itself as root; if SSH is closed too, connect from your provider's console.
 
 示例：
 
@@ -914,9 +914,9 @@ sudo cpx firewall countries off
 cpx firewall unblock <address>
 ```
 
-解除所有阻止该地址进入的封禁：该地址自身的封禁、包含它的被封禁范围，以及 Fail2ban 封禁。被解除的封禁会显示在面板的 安全 -> IP 封禁 -> 历史 下。
+Lifts every block that keeps the address out: the address's own block, a blocked range that contains it, and Fail2ban bans. The lifted blocks show in the panel under Security -> IP blocks -> History.
 
-当因你自己的地址被封禁而无法进入面板时使用。它在服务器本机上以 root 身份运行；如果 SSH 也被关闭，请从你的服务商控制台连接。
+Use it when you cannot enter the panel because your own address is blocked. It runs on the server itself as root; if SSH is closed too, connect from your provider's console.
 
 示例：
 
@@ -932,7 +932,7 @@ sudo cpx firewall unblock 203.0.113.77
 cpx apps
 ```
 
-列出你可以访问的 Laravel 应用程序
+列出你可访问的 Laravel 应用
 
 ### cpx deploy
 
@@ -940,15 +940,15 @@ cpx apps
 cpx deploy [options]
 ```
 
-从仓库部署应用程序：新版本安装在 releases/ 下，通过健康检查后上线；如果失败，上一个版本保持在线。
+从仓库部署应用：新版本安装在 releases/ 下，通过健康检查后上线；若失败，上一个版本继续在线。
 
 | 选项 | |
 | --- | --- |
-| `-a, --app <domain>` | Laravel 应用程序（CPX_APP；使用令牌时不需要） |
-| `--ref <branch\|tag\|commit>` | 要部署的分支、标签或提交（默认：应用程序的分支） |
-| `--no-migrate` | 本次部署不运行迁移 |
+| `-a, --app <域名>` | Laravel 应用（CPX_APP；使用令牌时无需指定） |
+| `--ref <branch\|tag\|commit>` | 要部署的分支、标签或提交（默认：应用的分支） |
+| `--no-migrate` | 本次部署不执行迁移 |
 | `--no-frontend` | 本次部署不构建前端（npm run build） |
-| `--wait` | 显示输出直到结束；失败时以非零状态退出 |
+| `--wait` | 显示输出直到结束；失败时以非零退出码退出 |
 | `--timeout <duration>` | --wait 的最长等待时间（默认：60m） |
 
 示例：
@@ -964,12 +964,12 @@ CPX_URL=https://panel.example.com:8443 CPX_TOKEN=sfx_… cpx deploy --ref "$GITH
 cpx deployments [options]
 ```
 
-列出最新的部署
+列出最近的部署
 
 | 选项 | |
 | --- | --- |
-| `-a, --app <domain>` | Laravel 应用程序（CPX_APP；使用令牌时不需要） |
-| `-n, --limit <number>` | 显示多少个部署（默认：10） |
+| `-a, --app <域名>` | Laravel 应用（CPX_APP；使用令牌时无需指定） |
+| `-n, --limit <number>` | 显示多少条部署记录（默认：10） |
 
 ### cpx rollback
 
@@ -981,9 +981,9 @@ cpx rollback [options]
 
 | 选项 | |
 | --- | --- |
-| `-a, --app <domain>` | Laravel 应用程序（CPX_APP；使用令牌时不需要） |
-| `--to <no>` | 要回退到的部署编号（默认：前一个） |
-| `--wait` | 显示输出直到结束；失败时以非零状态退出 |
+| `-a, --app <域名>` | Laravel 应用（CPX_APP；使用令牌时无需指定） |
+| `--to <否>` | 要回退到的部署编号（默认：上一个） |
+| `--wait` | 显示输出直到结束；失败时以非零退出码退出 |
 | `--timeout <duration>` | --wait 的最长等待时间（默认：60m） |
 
 ### cpx preview
@@ -994,7 +994,7 @@ cpx preview <command>
 
 预览环境（<branch>.domain）
 
-别名：`previews`
+也称： `previews`
 
 | 命令 | |
 | --- | --- |
@@ -1011,7 +1011,7 @@ cpx preview create <branch> [options]
 
 | 选项 | |
 | --- | --- |
-| `-a, --app <domain>` | Laravel 应用程序（CPX_APP；使用令牌时不需要） |
+| `-a, --app <域名>` | Laravel 应用（CPX_APP；使用令牌时无需指定） |
 
 ### cpx preview delete
 
@@ -1021,11 +1021,11 @@ cpx preview delete <name> [options]
 
 移除预览环境
 
-别名：`rm`
+也称： `rm`
 
 | 选项 | |
 | --- | --- |
-| `-a, --app <domain>` | Laravel 应用程序（CPX_APP；使用令牌时不需要） |
+| `-a, --app <域名>` | Laravel 应用（CPX_APP；使用令牌时无需指定） |
 
 ### cpx env
 
@@ -1033,21 +1033,21 @@ cpx preview delete <name> [options]
 cpx env [options]
 ```
 
-显示和更改应用程序的 .env 文件。保存时会刷新 config:cache 并重启工作进程；面板保留每个版本。
+查看并修改应用的 .env 文件。保存时会刷新 config:cache 并重启工作进程；面板会保留每个版本。
 
 | 命令 | |
 | --- | --- |
-| [`list`](#cpx-env-list) | 列出键及其值（机密被遮蔽） |
-| [`get`](#cpx-env-get) | 按原样打印一个值 |
-| [`set`](#cpx-env-set) | 更改或添加值 |
-| [`unset`](#cpx-env-unset) | 删除键 |
+| [`list`](#cpx-env-list) | 列出密钥及其值（敏感内容已脱敏） |
+| [`get`](#cpx-env-get) | 原样打印单个值 |
+| [`set`](#cpx-env-set) | 修改或添加值 |
+| [`unset`](#cpx-env-unset) | 删除密钥 |
 | [`pull`](#cpx-env-pull) | 下载 .env 文件 |
 | [`push`](#cpx-env-push) | 替换整个 .env 文件 |
 
 | 选项 | |
 | --- | --- |
-| `-a, --app <domain>` | Laravel 应用程序（CPX_APP；使用令牌时不需要） |
-| `--reveal` | 不遮蔽地显示密码和密钥 |
+| `-a, --app <域名>` | Laravel 应用（CPX_APP；使用令牌时无需指定） |
+| `--reveal` | 显示未脱敏的密码与密钥 |
 
 ### cpx env list
 
@@ -1055,14 +1055,14 @@ cpx env [options]
 cpx env list [options]
 ```
 
-列出键及其值（机密被遮蔽）
+列出密钥及其值（敏感内容已脱敏）
 
-别名：`ls`
+也称： `ls`
 
 | 选项 | |
 | --- | --- |
-| `-a, --app <domain>` | Laravel 应用程序（CPX_APP；使用令牌时不需要） |
-| `--reveal` | 不遮蔽地显示密码和密钥 |
+| `-a, --app <域名>` | Laravel 应用（CPX_APP；使用令牌时无需指定） |
+| `--reveal` | 显示未脱敏的密码与密钥 |
 
 ### cpx env get
 
@@ -1070,11 +1070,11 @@ cpx env list [options]
 cpx env get <KEY> [options]
 ```
 
-按原样打印一个值
+原样打印单个值
 
 | 选项 | |
 | --- | --- |
-| `-a, --app <domain>` | Laravel 应用程序（CPX_APP；使用令牌时不需要） |
+| `-a, --app <域名>` | Laravel 应用（CPX_APP；使用令牌时无需指定） |
 
 ### cpx env set
 
@@ -1082,16 +1082,16 @@ cpx env get <KEY> [options]
 cpx env set <KEY=value>… [options]
 ```
 
-更改或添加值
+修改或添加值
 
 | 选项 | |
 | --- | --- |
-| `-a, --app <domain>` | Laravel 应用程序（CPX_APP；使用令牌时不需要） |
+| `-a, --app <域名>` | Laravel 应用（CPX_APP；使用令牌时无需指定） |
 
 示例：
 
 ```sh
-cpx env set APP_DEBUG=false MAIL_FROM_NAME="Shipping"
+cpx env set APP_DEBUG=false MAIL_FROM_NAME="Cargo"
 ```
 
 ### cpx env unset
@@ -1100,11 +1100,11 @@ cpx env set APP_DEBUG=false MAIL_FROM_NAME="Shipping"
 cpx env unset <KEY>… [options]
 ```
 
-删除键
+删除密钥
 
 | 选项 | |
 | --- | --- |
-| `-a, --app <domain>` | Laravel 应用程序（CPX_APP；使用令牌时不需要） |
+| `-a, --app <域名>` | Laravel 应用（CPX_APP；使用令牌时无需指定） |
 
 ### cpx env pull
 
@@ -1116,8 +1116,8 @@ cpx env pull [options]
 
 | 选项 | |
 | --- | --- |
-| `-a, --app <domain>` | Laravel 应用程序（CPX_APP；使用令牌时不需要） |
-| `-o, --output <file>` | 要写入的文件（默认：标准输出） |
+| `-a, --app <域名>` | Laravel 应用（CPX_APP；使用令牌时无需指定） |
+| `-o, --output <文件>` | 写入的文件（默认：标准输出） |
 
 ### cpx env push
 
@@ -1129,7 +1129,7 @@ cpx env push <file> [options]
 
 | 选项 | |
 | --- | --- |
-| `-a, --app <domain>` | Laravel 应用程序（CPX_APP；使用令牌时不需要） |
+| `-a, --app <域名>` | Laravel 应用（CPX_APP；使用令牌时无需指定） |
 
 ### cpx artisan
 
@@ -1137,11 +1137,11 @@ cpx env push <file> [options]
 cpx artisan <command>… [options]
 ```
 
-以站点用户的身份在应用程序文件夹中运行 artisan 并显示其输出；退出码为命令的退出码。cpx 的选项（-a）放在命令之前。
+以站点用户身份在应用目录中运行 artisan 并显示输出；退出码即该命令的退出码。cpx 的选项（-a）须放在命令之前。
 
 | 选项 | |
 | --- | --- |
-| `-a, --app <domain>` | Laravel 应用程序（CPX_APP；使用令牌时不需要） |
+| `-a, --app <域名>` | Laravel 应用（CPX_APP；使用令牌时无需指定） |
 
 ### cpx composer
 
@@ -1149,11 +1149,11 @@ cpx artisan <command>… [options]
 cpx composer <command>… [options]
 ```
 
-以站点用户的身份在应用程序文件夹中运行 composer 并显示其输出；退出码为命令的退出码。cpx 的选项（-a）放在命令之前。
+以站点用户身份在应用目录中运行 composer 并显示输出；退出码即该命令的退出码。cpx 的选项（-a）须放在命令之前。
 
 | 选项 | |
 | --- | --- |
-| `-a, --app <domain>` | Laravel 应用程序（CPX_APP；使用令牌时不需要） |
+| `-a, --app <域名>` | Laravel 应用（CPX_APP；使用令牌时无需指定） |
 
 ### cpx npm
 
@@ -1161,11 +1161,11 @@ cpx composer <command>… [options]
 cpx npm <command>… [options]
 ```
 
-以站点用户的身份在应用程序文件夹中运行 npm 并显示其输出；退出码为命令的退出码。cpx 的选项（-a）放在命令之前。
+以站点用户身份在应用目录中运行 npm 并显示输出；退出码即该命令的退出码。cpx 的选项（-a）须放在命令之前。
 
 | 选项 | |
 | --- | --- |
-| `-a, --app <domain>` | Laravel 应用程序（CPX_APP；使用令牌时不需要） |
+| `-a, --app <域名>` | Laravel 应用（CPX_APP；使用令牌时无需指定） |
 
 ### cpx queues
 
@@ -1173,20 +1173,20 @@ cpx npm <command>… [options]
 cpx queues [options]
 ```
 
-队列工作进程和等待中的作业
+队列工作进程与等待中的任务
 
-别名：`queue`
+也称： `queue`
 
 | 命令 | |
 | --- | --- |
-| [`status`](#cpx-queues-status) | 显示工作进程和等待中的作业 |
-| [`failed`](#cpx-queues-failed) | 列出失败的作业 |
-| [`retry`](#cpx-queues-retry) | 再次排队一个或全部失败的作业 |
+| [`status`](#cpx-queues-status) | 显示工作进程与等待中的任务 |
+| [`failed`](#cpx-queues-failed) | 列出失败的任务 |
+| [`retry`](#cpx-queues-retry) | 将一个或全部失败任务重新入队 |
 | [`restart`](#cpx-queues-restart) | 重启工作进程 |
 
 | 选项 | |
 | --- | --- |
-| `-a, --app <domain>` | Laravel 应用程序（CPX_APP；使用令牌时不需要） |
+| `-a, --app <域名>` | Laravel 应用（CPX_APP；使用令牌时无需指定） |
 
 ### cpx queues status
 
@@ -1194,11 +1194,11 @@ cpx queues [options]
 cpx queues status [options]
 ```
 
-显示工作进程和等待中的作业
+显示工作进程与等待中的任务
 
 | 选项 | |
 | --- | --- |
-| `-a, --app <domain>` | Laravel 应用程序（CPX_APP；使用令牌时不需要） |
+| `-a, --app <域名>` | Laravel 应用（CPX_APP；使用令牌时无需指定） |
 
 ### cpx queues failed
 
@@ -1206,11 +1206,11 @@ cpx queues status [options]
 cpx queues failed [options]
 ```
 
-列出失败的作业
+列出失败的任务
 
 | 选项 | |
 | --- | --- |
-| `-a, --app <domain>` | Laravel 应用程序（CPX_APP；使用令牌时不需要） |
+| `-a, --app <域名>` | Laravel 应用（CPX_APP；使用令牌时无需指定） |
 
 ### cpx queues retry
 
@@ -1218,11 +1218,11 @@ cpx queues failed [options]
 cpx queues retry [job-id] [options]
 ```
 
-再次排队一个或全部失败的作业
+将一个或全部失败任务重新入队
 
 | 选项 | |
 | --- | --- |
-| `-a, --app <domain>` | Laravel 应用程序（CPX_APP；使用令牌时不需要） |
+| `-a, --app <域名>` | Laravel 应用（CPX_APP；使用令牌时无需指定） |
 
 ### cpx queues restart
 
@@ -1234,7 +1234,7 @@ cpx queues restart [options]
 
 | 选项 | |
 | --- | --- |
-| `-a, --app <domain>` | Laravel 应用程序（CPX_APP；使用令牌时不需要） |
+| `-a, --app <域名>` | Laravel 应用（CPX_APP；使用令牌时无需指定） |
 
 ### cpx maintenance
 
@@ -1244,17 +1244,17 @@ cpx maintenance [options]
 
 维护模式
 
-别名：`down`
+也称： `down`
 
 | 命令 | |
 | --- | --- |
-| [`status`](#cpx-maintenance-status) | 显示应用程序是否处于维护模式 |
+| [`status`](#cpx-maintenance-status) | 显示应用是否处于维护模式 |
 | [`on`](#cpx-maintenance-on) | 开启维护模式 |
 | [`off`](#cpx-maintenance-off) | 关闭维护模式 |
 
 | 选项 | |
 | --- | --- |
-| `-a, --app <domain>` | Laravel 应用程序（CPX_APP；使用令牌时不需要） |
+| `-a, --app <域名>` | Laravel 应用（CPX_APP；使用令牌时无需指定） |
 
 ### cpx maintenance status
 
@@ -1262,11 +1262,11 @@ cpx maintenance [options]
 cpx maintenance status [options]
 ```
 
-显示应用程序是否处于维护模式
+显示应用是否处于维护模式
 
 | 选项 | |
 | --- | --- |
-| `-a, --app <domain>` | Laravel 应用程序（CPX_APP；使用令牌时不需要） |
+| `-a, --app <域名>` | Laravel 应用（CPX_APP；使用令牌时无需指定） |
 
 ### cpx maintenance on
 
@@ -1278,12 +1278,12 @@ cpx maintenance on [options]
 
 | 选项 | |
 | --- | --- |
-| `-a, --app <domain>` | Laravel 应用程序（CPX_APP；使用令牌时不需要） |
-| `--mode <cpx\|custom\|app>` | Cpx 的页面（默认）、你自己的 HTML 或 php artisan down |
-| `--allow <ip>` | 仍可看到站点的 IP 或网络（可多次使用） |
-| `--secret <path>` | 绕过维护的机密路径（默认：随机） |
+| `-a, --app <域名>` | Laravel 应用（CPX_APP；使用令牌时无需指定） |
+| `--mode <cpx\|custom\|app>` | Cpx 页面（默认）、自定义 HTML 或 php artisan down |
+| `--allow <ip>` | 仍能访问站点的 IP 或网段（可多次） |
+| `--secret <path>` | 绕过维护模式的秘密路径（默认：随机） |
 | `--retry <seconds>` | Retry-After 头 |
-| `--html-file <file>` | 用于 --mode custom 的 HTML 文件 |
+| `--html-file <文件>` | --mode custom 所用的 HTML 文件 |
 
 ### cpx maintenance off
 
@@ -1295,7 +1295,7 @@ cpx maintenance off [options]
 
 | 选项 | |
 | --- | --- |
-| `-a, --app <domain>` | Laravel 应用程序（CPX_APP；使用令牌时不需要） |
+| `-a, --app <域名>` | Laravel 应用（CPX_APP；使用令牌时无需指定） |
 
 ### cpx logs
 
@@ -1303,16 +1303,16 @@ cpx maintenance off [options]
 cpx logs [options]
 ```
 
-应用程序的日志（storage/logs）
+应用的日志（storage/logs）
 
 | 选项 | |
 | --- | --- |
-| `-a, --app <domain>` | Laravel 应用程序（CPX_APP；使用令牌时不需要） |
-| `--level <level>` | 此级别及以上：debug、info、warning、error、critical |
-| `--file <file>` | 日志文件（默认：最新的） |
-| `--search <text>` | 包含此文本的条目 |
-| `-n, --lines <number>` | 多少条条目（默认：50） |
-| `-f, --follow` | 随新条目出现实时打印 |
+| `-a, --app <域名>` | Laravel 应用（CPX_APP；使用令牌时无需指定） |
+| `--level <level>` | 该级别及以上：debug、info、warning、error、critical |
+| `--file <文件>` | 日志文件（默认：最新的） |
+| `--search <text>` | 包含此文本的 |
+| `-n, --lines <number>` | 显示多少条记录（默认：50） |
+| `-f, --follow` | 实时打印新出现的记录 |
 | `--detail` | 同时打印错误详情（堆栈跟踪） |
 
 示例：
@@ -1330,7 +1330,7 @@ cpx logs -f
 cpx completion bash|zsh|fish
 ```
 
-打印 shell 补全脚本。命令、选项以及站点和应用程序等名称可通过 Tab 补全。
+打印 shell 补全脚本。命令、选项以及站点、应用等名称都可用 Tab 补全。
 
 示例：
 

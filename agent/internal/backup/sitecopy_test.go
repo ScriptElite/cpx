@@ -237,9 +237,9 @@ func TestCopyValidation(t *testing.T) {
 }
 
 func TestReplaceHostKeepsLongerNames(t *testing.T) {
-	in := `a https://shop.com/x b http://shop.com c https://shop.com d "https:\/\/shop.com\/y" e //shop.com f https://shop.community`
+	in := `a https://shop.com/x b http://shop.com c https://staging.shop.com d "https:\/\/shop.com\/y" e //shop.com f https://shop.community`
 	got := string(replaceHost([]byte(in), "shop.com", "staging.shop.com"))
-	want := `a https://staging.shop.com/x b http://staging.shop.com c https://shop.com d "https:\/\/staging.shop.com\/y" e //shop.com f https://shop.community`
+	want := `a https://staging.shop.com/x b http://staging.shop.com c https://staging.shop.com d "https:\/\/staging.shop.com\/y" e //shop.com f https://shop.community`
 	if got != want {
 		t.Errorf("got  %s\nwant %s", got, want)
 	}

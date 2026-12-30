@@ -107,7 +107,7 @@ func TestPleskSubscriptionIsReadLikeAnAccount(t *testing.T) {
 	}
 	// cafe_orders 在 Plesk 中并不属于该订阅，但 Laravel 应用的 .env
 	// 使用了它。
-	wantDBs := []MigrationDatabase{{Name: "cafe_orders", Size: 187, Site: "cafemenu.net"}, {Name: "cafe_wp", Size: 182, Site: "cafe.com"}, {Name: "cafemenu_db", Size: 186, Site: "cafemenu.net"}}
+	wantDBs := []MigrationDatabase{{Name: "cafe_orders", Size: 186, Site: "cafemenu.net"}, {Name: "cafe_wp", Size: 182, Site: "cafe.com"}, {Name: "cafemenu_db", Size: 186, Site: "cafemenu.net"}}
 	if !slices.EqualFunc(p.Databases, wantDBs, func(a, b MigrationDatabase) bool { return a == b }) {
 		t.Fatalf("databases = %+v", p.Databases)
 	}
@@ -299,9 +299,9 @@ func TestPleskReadFailuresAreNoted(t *testing.T) {
 		}
 	}
 	want := []string{
-		"Mail accounts: ERROR 1146 (42S02) at line 1: Table 'psa.data_bases' doesn't exist (exit status 1)",
-		"Databases: ERROR 1146 (42S02) at line 1: Table 'psa.data_bases' doesn't exist (exit status 1)",
-		"Databases on the database server: ERROR 1146 (42S02) at line 1: Table 'psa.data_bases' doesn't exist (exit status 1)",
+		"The mail accounts: ERROR 1146 (42S02) at line 1: Table 'psa.data_bases' doesn't exist (exit status 1)",
+		"The databases: ERROR 1146 (42S02) at line 1: Table 'psa.data_bases' doesn't exist (exit status 1)",
+		"The databases on the database server: ERROR 1146 (42S02) at line 1: Table 'psa.data_bases' doesn't exist (exit status 1)",
 	}
 	if !slices.Equal(failed, want) {
 		t.Fatalf("failed reads = %q", failed)

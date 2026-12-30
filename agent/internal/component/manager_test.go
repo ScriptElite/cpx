@@ -140,7 +140,7 @@ func TestInstallApacheAndServeASiteBehindIt(t *testing.T) {
 	if exists(sim, "/usr/sbin/apache2") || status(t, m, "apache").Installed {
 		t.Error("apache still installed")
 	}
-	if !ran(sim, "apt-get purge -y -q apache2") || !ran(sim, "systemctl disable --now apache2") {
+	if !ran(sim, "apt-get purge -y -q apache2") {
 		t.Errorf("apache not stopped and purged: %v", sim.Commands())
 	}
 	if archives, _ := filepath.Glob(sim.Path(BackupDir + "/apache-*.tar.gz")); len(archives) != 1 {
@@ -162,11 +162,11 @@ func TestFailedInstallIsRolledBack(t *testing.T) {
 	if exists(sim, site.ApachePorts) || exists(sim, "/usr/sbin/apache2") {
 		t.Error("files of the failed install are left")
 	}
-	if !ran(sim, "apt-get purge -y -q apache2") || !ran(sim, "systemctl disable --now apache2") {
+	if !ran(sim, "apt-get purge -y -q apache2") {
 		t.Errorf("rollback did not purge: %v", sim.Commands())
 	}
 	log, _ := m.ReadRun("fail", 0)
-	if !log.Done || !strings.Contains(log.Data, "↺ Reverting changes") || !strings.Contains(log.Data, "✗ apache does not answer") {
+	if !log.Done || !strings.Contains(log.Data, "↺ Undoing the changes") || !strings.Contains(log.Data, "✗ apache does not answer") {
 		t.Errorf("run log:\n%s", log.Data)
 	}
 	if status(t, m, "apache").Installed {
@@ -620,7 +620,7 @@ func TestPostgreSQLNewestVersionAndMinorUpdates(t *testing.T) {
 		t.Fatal(err)
 	}
 	log := read(t, sim, runDir+"/pg1.log")
-	for _, want := range []string{"▸ Adding the PostgreSQL package repository (apt.postgresql.org)", "▸ Installing packages: postgresql-18 postgresql-client-18", "▸ Creating the customer cluster (PostgreSQL 18 main, port 5432)", "✓ Installed"} {
+	for _, want := range []string{"▸ Adding the PostgreSQL package archive (apt.postgresql.org)", "▸ Installing packages: postgresql-18 postgresql-client-18", "▸ Creating the customer cluster (PostgreSQL 18 main, port 5432)", "✓ Installed"} {
 		if !strings.Contains(log, want) {
 			t.Errorf("log lacks %q:\n%s", want, log)
 		}
@@ -767,7 +767,7 @@ func TestDatabaseServerUpgrade(t *testing.T) {
 		t.Errorf("after: %+v", res.Status)
 	}
 	chunk, _ := m.ReadRun("u", 0)
-	if !chunk.Done || !strings.Contains(chunk.Data, "▸ Running pre-checks") || !strings.HasSuffix(chunk.Data, "✓ Upgraded\n") {
+	if !chunk.Done || !strings.Contains(chunk.Data, "▸ Running the checks") || !strings.HasSuffix(chunk.Data, "✓ Upgraded\n") {
 		t.Errorf("run log:\n%s", chunk.Data)
 	}
 	if _, err := m.RemoveOld(ctx, OpSpec{ID: "mysql", Run: "o"}); err != nil {

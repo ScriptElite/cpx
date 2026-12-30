@@ -196,6 +196,10 @@ unwrap:
 		} else {
 			err = s.aptGet(inner.Args)
 		}
+	case "dovecot":
+		if len(inner.Args) > 0 && inner.Args[0] == "--version" {
+			out = "2.3.19.1 (7d74c76d6)\n"
+		}
 	case "sqlite3":
 		// sqlite3 DB < schema：数据库文件会出现。
 		if len(inner.Args) == 1 {

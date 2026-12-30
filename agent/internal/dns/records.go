@@ -426,7 +426,7 @@ func quoteChunk(s string) string {
 			b.WriteByte('\\')
 			b.WriteByte(c)
 		case c < 0x20 || c > 0x7e:
-			fmt.Fprintf(&b, "\\%03d", c)
+			fmt.Fprintf(&b, "\\%03o", c)
 		default:
 			b.WriteByte(c)
 		}
@@ -447,7 +447,7 @@ func unquoteTXT(s string) string {
 		case !in:
 			// 字符串之间的空白
 		case c == '\\' && i+3 < len(s) && isDigit(s[i+1]) && isDigit(s[i+2]) && isDigit(s[i+3]):
-			n, _ := strconv.Atoi(s[i+1 : i+4])
+			n, _ := strconv.ParseInt(s[i+1:i+4], 8, 32)
 			b.WriteByte(byte(n))
 			i += 3
 		case c == '\\' && i+1 < len(s):

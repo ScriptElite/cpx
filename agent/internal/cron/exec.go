@@ -107,7 +107,7 @@ func execute(h host.Host, uid int, args []string, stderr io.Writer) int {
 	home := "/home/" + st.User
 	path := basePath
 	if st.PHP != "" {
-		if _, err := os.Stat(h.Path(ShimDir(st.PHP) + "/php")); err == nil {
+		if _, err := os.Lstat(h.Path(ShimDir(st.PHP) + "/php")); err == nil {
 			path = h.Path(ShimDir(st.PHP)) + ":" + path
 		}
 	}

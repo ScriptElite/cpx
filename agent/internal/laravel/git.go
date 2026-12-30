@@ -39,7 +39,7 @@ const gitStateDir = "/var/lib/cpx/git"
 // placeholderMark 出现在新站点的默认首页中
 // （site/placeholder.html）；首次部署连同其覆盖的文件一起
 // 把该页面移开。
-const placeholderMark = `<a class="btn btn-ghost" href="#cpx">`
+const placeholderMark = `<span class="lang-pick" id="zh">`
 
 var commitRe = regexp.MustCompile(`^[0-9a-f]{40}([0-9a-f]{24})?$`)
 

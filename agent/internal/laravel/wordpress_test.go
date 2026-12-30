@@ -359,7 +359,7 @@ func TestUpdateThatBreaksTheSiteIsUndone(t *testing.T) {
 	var state host.SimWP
 	_ = json.Unmarshal([]byte(read(t, sim, wpDir+"/"+host.SimWPState)), &state)
 	log, _ := m.ReadWordPressRun(target.Domain, "up1", 0)
-	if !strings.Contains(log.Data, "going back to the state before the update") || !strings.Contains(log.Data, "Putting the database back as it was before the update") {
+	if !strings.Contains(log.Data, "going back to before the update") || !strings.Contains(log.Data, "Putting the database back as it was before the update") {
 		t.Errorf("log:\n%s", log.Data)
 	}
 }

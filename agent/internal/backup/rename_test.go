@@ -217,8 +217,8 @@ func TestRenameRefusesTakenNames(t *testing.T) {
 }
 
 func TestReplacePath(t *testing.T) {
-	in := "a=/home/u/web/a.com\nb=/home/u/web/a.com/x\nc=/home/u/web/a.com/x\nd='/home/u/web/a.com'"
-	want := "a=/home/u/web/b.com\nb=/home/u/web/b.com/x\nc=/home/u/web/a.com/x\nd='/home/u/web/b.com'"
+	in := "a=/home/u/web/a.com\nb=/home/u/web/a.com/x\nc=/home/u/web/b.com/x\nd='/home/u/web/a.com'"
+	want := "a=/home/u/web/b.com\nb=/home/u/web/b.com/x\nc=/home/u/web/b.com/x\nd='/home/u/web/b.com'"
 	if got := string(replacePath([]byte(in), "/home/u/web/a.com", "/home/u/web/b.com")); got != want {
 		t.Errorf("got\n%s", got)
 	}

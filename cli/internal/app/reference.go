@@ -10,6 +10,7 @@ import (
 // Reference 以 Markdown 写出整棵命令树：docs/cli.md 就是此输出，
 // 由 TestReferenceIsCurrent 保持最新。
 func Reference() string {
+	SetLocale("zh")
 	root := tree()
 	root.link()
 	var b strings.Builder
