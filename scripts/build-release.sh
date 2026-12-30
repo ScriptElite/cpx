@@ -104,5 +104,23 @@ done
 
 cp "$root/scripts/install.sh" "$out/install.sh"
 cp "$cli"/cpx-cli-* "$cli/install-cli.sh" "$out/"
-(cd "$out" && sha256sum cpx-"$version"-linux-*.tar.gz cpx-cli-* install-cli.sh install.sh > SHA256SUMS)
+# 发布清单：更新类型供面板展示、供自动安全更新判断。
+# CPX_RELEASE_TYPE=security|feature|major，默认 feature。
+cat > "$out/manifest.json" <<MANIFEST
+{"version":"$version","type":"${CPX_RELEASE_TYPE:-feature}","channel":"${CPX_RELEASE_CHANNEL:-stable}","min_upgrade_from":"${CPX_MIN_UPGRADE_FROM:-0.2.0}","notes_url":"https://github.com/ScriptElite/cpx/releases/tag/v$version"}
+MANIFEST
+(cd "$out" && sha256sum cpx-"$version"-linux-*.tar.gz cpx-cli-* install-cli.sh install.sh manifest.json > SHA256SUMS)
+# 发布签名：CPX_SIGNING_KEY 为 Ed25519 私钥 PEM 内容（GitHub Actions
+# 受保护环境注入）。没有密钥时不签名，agent 会拒绝安装 0.2.6+。
+if [ -n "${CPX_SIGNING_KEY:-}" ]; then
+	keyfile=$(mktemp)
+	trap 'rm -rf "$work" "$keyfile"' EXIT
+	printf '%s' "$CPX_SIGNING_KEY" > "$keyfile"
+	openssl pkeyutl -sign -inkey "$keyfile" -rawin -in "$out/SHA256SUMS" | base64 -w0 > "$out/SHA256SUMS.sig"
+	echo >> "$out/SHA256SUMS.sig"
+	rm -f "$keyfile"
+	echo "✓ SHA256SUMS signed"
+else
+	echo "⚠ CPX_SIGNING_KEY not set; release is unsigned" >&2
+fi
 echo "✓ $(ls "$out" | tr '\n' ' ')"

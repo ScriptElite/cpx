@@ -31,6 +31,7 @@ type runSpec struct {
 	To      string `json:"to"`
 	Archive string `json:"archive,omitempty"`
 	Sums    string `json:"sums,omitempty"`
+	Sig     string `json:"sig,omitempty"`
 	// Batch 是回退时要撤销的迁移批次。
 	Batch int `json:"batch,omitempty"`
 	// Locale 是发起者的语言，用于日志。
@@ -333,6 +334,18 @@ func (x *execution) fetch(dir string) error {
 	sums := x.m.h.Path(dl + "/" + SumsAsset)
 	if _, _, err := x.download(s.Sums, sums); err != nil {
 		return fmt.Errorf("downloading %s: %w", SumsAsset, err)
+	}
+	if s.Sig != "" {
+		sig := x.m.h.Path(dl + "/" + SigAsset)
+		if _, _, err := x.download(s.Sig, sig); err != nil {
+			return fmt.Errorf("downloading %s: %w", SigAsset, err)
+		}
+		if err := verifySumsSignature(sums, sig); err != nil {
+			return err
+		}
+		fmt.Fprintln(x.w, "✓ Release signature verified.")
+	} else if versionAtLeast(s.To, signatureRequiredFrom) {
+		return fmt.Errorf("release %s has no signature; refusing to install", s.To)
 	}
 	want, err := sumFor(sums, name)
 	if err != nil {

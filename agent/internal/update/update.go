@@ -162,6 +162,7 @@ type Release struct {
 	Archive string `json:"archive"`
 	Size    int64  `json:"size"`
 	Sums    string `json:"sums"`
+	Sig     string `json:"sig,omitempty"`
 }
 
 // latest 是上一次检查的结果。
@@ -343,6 +344,8 @@ func (m *Manager) fetchReleases(ctx context.Context, cfg panel.Config, channel s
 				rel.Archive, rel.Size = a.URL, a.Size
 			case SumsAsset:
 				rel.Sums = a.URL
+			case SigAsset:
+				rel.Sig = a.URL
 			}
 		}
 		if rel.Archive != "" && rel.Sums != "" {
@@ -412,7 +415,7 @@ func (m *Manager) Start(ctx context.Context, spec StartSpec) (Started, error) {
 	if Compare(rel.Version, cur) <= 0 {
 		return Started{}, invalid("%s is not newer than the running %s", rel.Version, cur)
 	}
-	return m.begin(ctx, runSpec{Kind: "upgrade", Run: spec.Run, From: cur, To: rel.Version, Archive: rel.Archive, Sums: rel.Sums})
+	return m.begin(ctx, runSpec{Kind: "upgrade", Run: spec.Run, From: cur, To: rel.Version, Archive: rel.Archive, Sums: rel.Sums, Sig: rel.Sig})
 }
 
 // Rollback 开始返回到上一个发行版本。
