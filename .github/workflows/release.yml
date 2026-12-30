@@ -87,9 +87,9 @@ jobs:
           (cd panel && composer audit --locked --no-dev)
 
       - name: Build the release
-      env:
-      CPX_SIGNING_KEY: ${{ secrets.CPX_SIGNING_KEY }}
-      run: bash scripts/build-release.sh "$VERSION" dist
+        env:
+          CPX_SIGNING_KEY: ${{ secrets.CPX_SIGNING_KEY }}
+        run: bash scripts/build-release.sh "$VERSION" dist
 
       # 仅在构建干净完成后执行，失败的运行不会留下标签。
       # 使用工作流令牌推送的标签不会再次触发它。
