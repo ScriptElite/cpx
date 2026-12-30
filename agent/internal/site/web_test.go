@@ -157,7 +157,7 @@ func TestSuspended(t *testing.T) {
 		}
 	}
 	page := read(t, sim, "/var/lib/cpx/suspended/coffeeworkshop.example.html")
-	if !strings.Contains(page, `<html lang="zh-CN">`) || !strings.Contains(page, "网站暂时无法访问") || !strings.Contains(page, "coffeeworkshop.example") {
+	if !strings.Contains(page, `<html lang="zh-CN">`) || !strings.Contains(page, "网站已暂停") || !strings.Contains(page, "coffeeworkshop.example") {
 		t.Errorf("page:\n%s", page)
 	}
 	// 池会保留，因此解除暂停无需改动 PHP-FPM。

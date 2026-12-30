@@ -19,7 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['system_user_id', 'domain', 'aliases', 'php_version', 'document_root', 'web_root', 'certificate_id', 'https_redirect', 'web_server', 'status', 'last_error', 'provisioned_at', 'waf_mode', 'denied_paths', 'scan_whitelist', 'php_settings', 'error_pages', 'nginx_directives', 'apache_directives', 'disk_bytes', 'preferred_host', 'copy_of_id', 'noindex', 'copy_blocks_mail', 'copy_blocks_cron', 'cache', 'node_version', 'failed_action', 'redis_port', 'redis_password',
+#[Fillable(['system_user_id', 'domain', 'aliases', 'php_version', 'document_root', 'web_root', 'certificate_id', 'https_redirect', 'web_server', 'status', 'last_error', 'suspended_at', 'suspend_reason', 'suspended_by', 'provisioned_at', 'waf_mode', 'denied_paths', 'scan_whitelist', 'php_settings', 'error_pages', 'nginx_directives', 'apache_directives', 'disk_bytes', 'preferred_host', 'copy_of_id', 'noindex', 'copy_blocks_mail', 'copy_blocks_cron', 'cache', 'node_version', 'failed_action', 'redis_port', 'redis_password',
     'uptime_enabled', 'uptime_path', 'uptime_state', 'uptime_failures', 'uptime_checked_at', 'uptime_since', 'uptime_ms', 'uptime_error', 'uptime_cause'])]
 class Site extends Model
 {
@@ -71,6 +71,7 @@ class Site extends Model
             'php_settings' => 'array',
             'status' => SiteStatus::class,
             'provisioned_at' => 'datetime',
+            'suspended_at' => 'datetime',
             'https_redirect' => 'boolean',
             'denied_paths' => 'array',
             'scan_whitelist' => 'array',
@@ -242,9 +243,21 @@ class Site extends Model
     }
 
     /**
-     * 当所有者的账户被暂停（或正在删除）时为 true：站点显示暂停页面。
+     * 当站点自己被暂停，或所有者的账户被暂停时为 true：站点显示暂停页面。
      */
     public function isSuspended(): bool
+    {
+        return $this->suspendedBySite() || $this->customerSuspended();
+    }
+
+    /** 当站点自己的暂停开关被打开时为 true。 */
+    public function suspendedBySite(): bool
+    {
+        return $this->suspended_at !== null;
+    }
+
+    /** 当所有者的账户被暂停时为 true（账户下的所有站点都受影响）。 */
+    public function customerSuspended(): bool
     {
         return (bool) $this->customer()?->isSuspended();
     }
@@ -531,7 +544,13 @@ class Site extends Model
         if ($this->isSuspended()) {
             // 子域名也会显示暂停页面；重定向和管理员的
             // 指令会等待账户恢复。
-            return $spec + ['suspended' => true];
+            $spec['suspended'] = true;
+            if (filled($this->suspend_reason)) {
+                // 站点自己的暂停原因显示在暂停页上；账户暂停时没有原因。
+                $spec['suspend_reason'] = $this->suspend_reason;
+            }
+
+            return $spec;
         }
         if ($this->redirectsToPreferred()) {
             $spec['preferred_host'] = $this->preferredName();

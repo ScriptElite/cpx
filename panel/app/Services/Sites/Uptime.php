@@ -72,7 +72,8 @@ class Uptime
         return match (true) {
             ! $site->uptime_enabled => __('Monitoring off'),
             $site->status !== SiteStatus::Active => __('Site not ready'),
-            $site->isSuspended() => __('Customer suspended'),
+            $site->customerSuspended() => __('Customer suspended'),
+            $site->suspendedBySite() => __('Site suspended'),
             (bool) $site->laravelApp?->maintenance_on => __('Application in maintenance mode'),
             default => null,
         };

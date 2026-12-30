@@ -156,36 +156,8 @@ func pageContent(domain, html string) []byte {
 	return []byte("<!-- " + txn.Marker + ". Manual changes are overwritten. -->\n" + html)
 }
 
-// suspendedPage 是站点被暂停期间 Nginx 提供的文件。
-func suspendedPage(domain string) string { return SuspendedDir + "/" + domain + ".html" }
-
-var suspendedTmpl = template.Must(template.New("suspended").Parse(`<!-- {{.Marker}}. Manual changes are overwritten. -->
-<!doctype html>
-<html lang="zh-CN">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>服务不可用 · {{.Domain}}</title>
-<style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f6f8f8;color:#11191c}
-main{max-width:30rem;padding:2rem 1.5rem;text-align:center}
-h1{font-size:1.5rem;margin:0 0 .75rem}
-p{margin:.25rem 0;line-height:1.55;color:#4b5b60}
-@media (prefers-color-scheme:dark){body{background:#0f1719;color:#e3ecec}p{color:#9fb1b4}}
-</style>
-<main>
-<h1>网站暂时无法访问</h1>
-<p><strong>{{.Domain}}</strong> 的主机账户已被停用。</p>
-<p>如果你是网站所有者，请联系主机服务提供商。</p>
-</main>
-</html>
-`))
-
-func suspendedContent(domain string) []byte {
-	var b strings.Builder
-	_ = suspendedTmpl.Execute(&b, map[string]string{"Marker": txn.Marker, "Domain": domain})
-	return []byte(b.String())
-}
+// suspendedPage 与 suspendedContent 在 suspended.go 中，页面模板是
+// suspended.html。
 
 var wsConf = []byte(`# ` + txn.Marker + `. Manual changes are overwritten.
 # Connection header for vhosts that proxy WebSockets (Octane, Reverb).

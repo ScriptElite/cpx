@@ -71,11 +71,25 @@
                                 @endif
                             </td>
                             <td class="py-3 pr-5 pl-3">
-                                @if ($site->status === \App\Enums\SiteStatus::Active && $site->isDown())
-                                    <a href="{{ route('sites.show', $site) }}" wire:navigate title="{{ $site->uptime_error }}" class="inline-flex items-center gap-1.5 rounded-full bg-crit-soft px-2 py-0.5 text-2xs font-medium whitespace-nowrap text-crit"><i class="size-1.5 rounded-full bg-crit"></i>{{ __('Not responding') }}</a>
-                                @else
-                                    <x-status-badge :status="$site->status" />
-                                @endif
+                                <div class="flex items-center justify-end gap-2">
+                                    @if ($site->suspendedBySite())
+                                        <span class="rounded-full bg-warn-soft px-2 py-0.5 text-2xs font-medium whitespace-nowrap text-warn">{{ __('Suspended') }}</span>
+                                    @endif
+                                    @if ($site->status === \App\Enums\SiteStatus::Active && $site->isDown())
+                                        <a href="{{ route('sites.show', $site) }}" wire:navigate title="{{ $site->uptime_error }}" class="inline-flex items-center gap-1.5 rounded-full bg-crit-soft px-2 py-0.5 text-2xs font-medium whitespace-nowrap text-crit"><i class="size-1.5 rounded-full bg-crit"></i>{{ __('Not responding') }}</a>
+                                    @else
+                                        <x-status-badge :status="$site->status" />
+                                    @endif
+                                    @if ($site->status === \App\Enums\SiteStatus::Active)
+                                        @if ($site->suspendedBySite())
+                                            @if ($admin || $site->suspended_by === auth()->id())
+                                                <button type="button" wire:click="resume({{ $site->id }})" wire:confirm="{{ __('Serve :domain again? Visitors see the site instead of the suspension page.', ['domain' => $site->domain]) }}" class="h-7 rounded-md border border-line px-2.5 text-[12.5px] whitespace-nowrap hover:bg-surface-2">{{ __('Resume') }}</button>
+                                            @endif
+                                        @elseif (! $site->customerSuspended())
+                                            <button type="button" wire:click="openSuspend({{ $site->id }})" class="h-7 rounded-md border border-line px-2.5 text-[12.5px] whitespace-nowrap text-muted hover:bg-surface-2 hover:text-fg">{{ __('Suspend') }}</button>
+                                        @endif
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @empty
@@ -284,6 +298,25 @@
                 <button type="button" wire:click="$set('creating', false)" class="h-9 rounded-md border border-line px-3.5 text-[13.5px] hover:bg-surface-2">{{ __('Cancel') }}</button>
                 <button type="submit" @disabled($phpVersions === []) wire:loading.attr="disabled" wire:target="create"
                         class="h-9 rounded-md bg-accent px-3.5 text-[13.5px] font-medium text-accent-fg hover:brightness-110 disabled:opacity-40">{{ $picked ? __('Create site and install') : __('Create the site') }}</button>
+            </div>
+        </form>
+    </x-modal>
+
+    <x-modal :title="__('Suspend site')" show="suspending" size="max-w-md">
+        <form wire:submit="suspend" class="space-y-4 p-5">
+            <p class="text-[13.5px] text-muted">{{ __('Visitors see a suspension page; PHP, the application and the site\'s cron jobs stop until you resume it. The files and the database stay where they are.') }}</p>
+            @if ($admin)
+                <div>
+                    <label for="suspend-reason" class="mb-1.5 block text-[13px]">{{ __('Reason (shown on the page)') }}</label>
+                    <input id="suspend-reason" wire:model="suspendReason" maxlength="120" autocomplete="off"
+                           class="h-9 w-full rounded-md border border-line bg-surface px-2.5 text-[13.5px]" placeholder="{{ __('Optional, for example: unpaid invoice') }}">
+                    @error('suspendReason')<p class="mt-1.5 text-[13px] text-crit">{{ $message }}</p>@enderror
+                </div>
+            @endif
+            <div class="flex justify-end gap-2 border-t border-line pt-4">
+                <button type="button" wire:click="$set('suspending', false)" class="h-9 rounded-md border border-line px-3.5 text-[13.5px] hover:bg-surface-2">{{ __('Cancel') }}</button>
+                <button type="submit" wire:loading.attr="disabled" wire:target="suspend"
+                        class="h-9 rounded-md bg-warn px-3.5 text-[13.5px] font-medium text-on-warn hover:brightness-110 disabled:opacity-40">{{ __('Suspend site') }}</button>
             </div>
         </form>
     </x-modal>

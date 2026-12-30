@@ -20,7 +20,7 @@
     </div>
 
     @if ($site->isSuspended())
-        <p class="flex items-start gap-2 rounded-lg bg-warn-soft p-3 text-[13px]"><x-icon name="pause" class="mt-0.5 shrink-0 text-warn" />{{ __('The tasks are not running because the account is suspended; they continue where they left off when the account is active again.') }}</p>
+        <p class="flex items-start gap-2 rounded-lg bg-warn-soft p-3 text-[13px]"><x-icon name="pause" class="mt-0.5 shrink-0 text-warn" />{{ __('The tasks are not running while the site is suspended; they continue where they left off once it is online again.') }}</p>
     @endif
 
     <section class="min-w-0 rounded-xl border border-line bg-surface">

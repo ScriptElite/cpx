@@ -67,7 +67,7 @@
         </div>
         <div class="flex items-center gap-2">
             {{ $actions ?? '' }}
-            @if ($site->status === \App\Enums\SiteStatus::Active)
+            @if ($site->status === \App\Enums\SiteStatus::Active && ! $site->isSuspended())
                 <a href="{{ $site->hasHttps() ? 'https' : 'http' }}://{{ $site->primaryHost() }}" target="_blank" rel="noopener" class="flex h-9 items-center gap-2 rounded-md bg-accent px-3.5 text-[13.5px] font-medium text-accent-fg hover:brightness-110">
                     <x-icon name="external-link" />{{ __('Open site') }}
                 </a>
@@ -75,6 +75,19 @@
             {{ $menu ?? '' }}
         </div>
     </div>
+    @if ($site->isSuspended())
+        <div class="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-warn/30 bg-warn-soft px-3.5 py-2.5 text-[13px] text-warn" role="status">
+            <x-icon name="pause" class="size-4 shrink-0" />
+            @if ($site->suspendedBySite())
+                <span>{{ __('This site is suspended: visitors see a suspension page until you resume it.') }}</span>
+                @if (filled($site->suspend_reason))
+                    <span class="text-muted">· {{ __('Reason: :value', ['value' => $site->suspend_reason]) }}</span>
+                @endif
+            @else
+                <span>{{ __('The customer is suspended: this site shows a suspension page until the account is active again.') }}</span>
+            @endif
+        </div>
+    @endif
     <nav class="scroll-thin mt-5 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line text-[13.5px]" aria-label="{{ __('Site sections') }}">
         @foreach ($tabs as $key => [$icon, $label, $link])
             <a href="{{ $link }}" wire:navigate @if ($active === $key) aria-current="page" @endif

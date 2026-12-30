@@ -23,6 +23,7 @@ use App\Services\Cloudflare\CloudflareZones;
 use App\Services\Customers\Quotas;
 use App\Services\Dns\Zones;
 use App\Services\Php\PhpVersions;
+use App\Services\Sites\CronJobs;
 use App\Services\Sites\SiteCreator;
 use App\Support\Hostnames;
 use Illuminate\Contracts\View\View;
@@ -99,6 +100,15 @@ class SiteIndex extends Component
      * @var array{account_id: int, account: string, zone: array<string, mixed>, preview: ?array{zone: string, changes: list<array{name: string, type: string, from: list<string>, to: list<string>}>, kept: int}, error: ?string}|null
      */
     public ?array $cloudflare = null;
+
+    /** 暂停对话框：打开时为 true。 */
+    public bool $suspending = false;
+
+    /** 正在暂停的站点；对话框关闭后无意义。 */
+    public ?int $suspendId = null;
+
+    /** 显示在暂停页上的原因（仅管理员可以填写）。 */
+    public string $suspendReason = '';
 
     public function updatedSearch(): void
     {
@@ -450,6 +460,110 @@ class SiteIndex extends Component
         }
         $result = $restores->start($item, $item->restorable(), false, auth()->user());
         $this->dispatch('toast', message: is_string($result) ? $result : __(':domain is being restored from its backup; follow it on the Backups page.', ['domain' => $item->name]));
+    }
+
+    /**
+     * 打开暂停对话框；账户已被暂停的站点无需再单独暂停。
+     */
+    public function openSuspend(int $id): void
+    {
+        $site = $this->findSite($id);
+        if ($site === null || $site->status->isBusy() || $site->isSuspended()) {
+            return;
+        }
+        $this->resetValidation();
+        $this->suspendId = $site->id;
+        $this->suspendReason = '';
+        $this->suspending = true;
+    }
+
+    /**
+     * 暂停站点：vhost 改为只返回 503 和暂停页，站点的计划任务一并停下。
+     * 服务器拒绝时恢复原状。
+     */
+    public function suspend(AgentClient $agent, CronJobs $cron): void
+    {
+        $site = $this->suspendId === null ? null : $this->findSite($this->suspendId);
+        if ($site === null || $site->status->isBusy() || $site->isSuspended()) {
+            $this->suspending = false;
+
+            return;
+        }
+        if (! auth()->user()->is_admin) {
+            // 暂停页上的原因只有管理员可以写。
+            $this->suspendReason = '';
+        }
+        $this->validate(['suspendReason' => ['nullable', 'string', 'max:120']], [], ['suspendReason' => __('Reason (shown on the page)')]);
+
+        $before = ['suspended_at' => $site->suspended_at, 'suspend_reason' => $site->suspend_reason, 'suspended_by' => $site->suspended_by];
+        $site->update([
+            'suspended_at' => now(),
+            'suspend_reason' => trim($this->suspendReason) !== '' ? trim($this->suspendReason) : null,
+            'suspended_by' => auth()->id(),
+        ]);
+        try {
+            $agent->call('site.apply', $site->agentSpec(), config('cpx.agent.job_timeout'));
+        } catch (AgentException $e) {
+            $site->update($before);
+            $this->suspending = false;
+            $this->dispatch('toast', message: __('The site could not be suspended: :value', ['value' => $this->agentMessage($e)]));
+
+            return;
+        }
+        $this->syncCron($site, $cron);
+        $this->suspending = false;
+        $this->dispatch('toast',
+            message: __(':domain is suspended; visitors see the suspension page.', ['domain' => $site->domain]),
+            source: $this->getId(),
+            undo: ['method' => 'resume', 'args' => [$site->id]],
+        );
+    }
+
+    /**
+     * 恢复站点：把 vhost 写回正常状态，并重新启用它的计划任务。客户只能
+     * 恢复自己按下的暂停，管理员暂停的站点要由管理员恢复。
+     */
+    public function resume(int $id, AgentClient $agent, CronJobs $cron): void
+    {
+        $site = $this->findSite($id);
+        if ($site === null || $site->status->isBusy() || ! $site->suspendedBySite()) {
+            return;
+        }
+        if (! auth()->user()->is_admin && $site->suspended_by !== auth()->id()) {
+            $this->dispatch('toast', message: __('Only your hosting provider can resume this site.'));
+
+            return;
+        }
+        $before = ['suspended_at' => $site->suspended_at, 'suspend_reason' => $site->suspend_reason, 'suspended_by' => $site->suspended_by];
+        $site->update(['suspended_at' => null, 'suspend_reason' => null, 'suspended_by' => null]);
+        try {
+            $agent->call('site.apply', $site->agentSpec(), config('cpx.agent.job_timeout'));
+        } catch (AgentException $e) {
+            $site->update($before);
+            $this->dispatch('toast', message: __('The site could not be resumed: :value', ['value' => $this->agentMessage($e)]));
+
+            return;
+        }
+        $this->syncCron($site, $cron);
+        $this->dispatch('toast', message: __(':domain is online again.', ['domain' => $site->domain]));
+    }
+
+    /**
+     * 站点自己的暂停开关同时决定它的计划任务是否运行；这里把决定写进
+     * crontab。失败不阻塞暂停本身，下次保存任务时会再同步。
+     */
+    private function syncCron(Site $site, CronJobs $cron): void
+    {
+        try {
+            $cron->apply($site);
+        } catch (AgentException) {
+            // 计划任务仍是暂停前的状态；站点本身已经切换完成。
+        }
+    }
+
+    private function findSite(int $id): ?Site
+    {
+        return Site::visibleTo(auth()->user())->with('systemUser.customer')->find($id);
     }
 
     public function render(): View

@@ -70,6 +70,9 @@ type Spec struct {
 	//（Let's Encrypt 验证除外）。文件、数据库和 PHP-FPM 池保留；
 	// 不会向 PHP 或应用服务器传递任何内容。
 	Suspended bool `json:"suspended"`
+	// SuspendReason 是显示在暂停页上的一行说明（管理员填写）；为空时
+	// 暂停页只显示通用文案。
+	SuspendReason string `json:"suspend_reason"`
 	// WebServer 为 "nginx"（默认：Nginx 把 PHP 交给 PHP-FPM）或
 	// "apache"（Nginx 位于 Apache 之前，由 Apache 读取 .htaccess 文件）。
 	WebServer string `json:"web_server"`
@@ -438,7 +441,7 @@ func (m *Manager) apply(ctx context.Context, spec Spec) (res Result, err error) 
 		if err := t.RootDir(SuspendedDir, 0o755, 0, 0); err != nil {
 			return Result{}, err
 		}
-		if err := t.WriteFile(suspendedPage(spec.Domain), suspendedContent(spec.Domain)); err != nil {
+		if err := t.WriteFile(suspendedPage(spec.Domain), suspendedContent(spec.Domain, spec.SuspendReason)); err != nil {
 			return Result{}, err
 		}
 	} else if err := t.RemoveFile(suspendedPage(spec.Domain)); err != nil {

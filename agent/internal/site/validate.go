@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/ScriptElite/cpx/agent/internal/hostname"
 )
@@ -96,6 +98,16 @@ func (s Spec) validate() error {
 	if s.PanelURL != "" {
 		if err := validatePanelURL(s.PanelURL); err != nil {
 			return err
+		}
+	}
+	if s.SuspendReason != "" {
+		if utf8.RuneCountInString(s.SuspendReason) > 120 {
+			return invalid("suspend_reason must be shorter than 120 characters")
+		}
+		for _, r := range s.SuspendReason {
+			if unicode.IsControl(r) {
+				return invalid("suspend_reason must be a single line")
+			}
 		}
 	}
 	if err := s.validateWeb(); err != nil {

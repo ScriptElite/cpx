@@ -511,7 +511,7 @@ class SiteCopies
             return __(':domain is not ready right now; try again in a moment.', ['domain' => $site->domain]);
         }
         if ($site->isSuspended()) {
-            return __('The account is suspended.');
+            return $site->suspendedBySite() ? __('The site is suspended.') : __('The account is suspended.');
         }
         $busy = SiteCopy::where(fn ($q) => $q->where('source_id', $site->copy_of_id ?? $site->id)->orWhere('site_id', $site->id))
             ->whereIn('status', ['queued', 'running'])->exists();
