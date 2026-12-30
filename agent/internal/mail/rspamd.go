@@ -42,7 +42,7 @@ func (m *Manager) reloadRspamd(ctx context.Context) error {
 // waitRspamd 等待 Rspamd 的 milter 接受连接。超过时限后会安静放弃：
 // 邮件仍会流通，只是不签名。
 func (m *Manager) waitRspamd(ctx context.Context) error {
-	if _, sim := m.h.(*host.Simulator); sim {
+	if m.sim {
 		return nil
 	}
 	for end := time.Now().Add(rspamdListening); time.Now().Before(end); {

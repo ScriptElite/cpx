@@ -329,7 +329,7 @@ func TestSetAndReport(t *testing.T) {
 	if res.Set != 2 || !reflect.DeepEqual(res.Missing, []string{"full", "missing"}) {
 		t.Fatalf("result = %+v", res)
 	}
-	if got, want := h.stdin["setquota"], "tea 0 0 0 0\ncoffee 0 1048577 0 0\n"; got != want {
+	if got, want := h.stdin["setquota"], "coffee 0 1048577 0 0\ntea 0 0 0 0\n"; got != want {
 		t.Fatalf("setquota input = %q, want %q", got, want)
 	}
 	if !strings.Contains(strings.Join(h.ran, "\n"), "setquota -u -b /") {
