@@ -153,7 +153,7 @@ func installed(t *testing.T, src *fakeSource) (*host.Simulator, *Manager) {
 	if err := os.Symlink("releases/0.1.0", sim.Path(panel.CurrentLink)); err != nil {
 		t.Fatal(err)
 	}
-	cfg, _ := json.Marshal(panel.Config{PHP: "8.5", Source: src.srv.URL})
+	cfg, _ := json.Marshal(panel.Config{PHP: "8.5", Source: src.srv.URL + "/releases"})
 	write(panel.ConfigFile, string(cfg))
 	write(panel.EnvFile, "APP_NAME=Cpx\nDB_CONNECTION=pgsql\nDB_HOST=127.0.0.1\nDB_PORT=5433\nDB_DATABASE=cpx\nDB_USERNAME=cpx\nDB_PASSWORD=\"s3cret\"\n")
 	if err := os.MkdirAll(sim.Path(panel.StorageDir), 0o755); err != nil {

@@ -74,7 +74,7 @@ func TestMaintenance(t *testing.T) {
 	}
 	vhost := read(t, sim, res.NginxConfig)
 	for _, want := range []string{
-		"geo $cpx_maint_ip_coffeeworkshop_dcom_dtr {\n    default 1;\n    78.186.41.12/32 0;\n    10.0.0.0/24 0;\n    2001:db8::1/128 0;\n}",
+		"geo $cpx_maint_ip_coffeeworkshop_dexample {\n    default 1;\n    78.186.41.12/32 0;\n    10.0.0.0/24 0;\n    2001:db8::1/128 0;\n}",
 		`"weihu-a7f3k9x2" 0;`,
 		`"/weihu-a7f3k9x2" 0;`,
 		`"~^/\.well-known/acme-challenge/" 0;`,
@@ -82,7 +82,7 @@ func TestMaintenance(t *testing.T) {
 		"try_files /coffeeworkshop.example.html =503;",
 		"add_header Retry-After 60 always;",
 		"location = /weihu-a7f3k9x2 {",
-		"if ($cpx_maint_coffeeworkshop_dcom_dtr) {\n        return 503;",
+		"if ($cpx_maint_coffeeworkshop_dexample) {\n        return 503;",
 	} {
 		if !strings.Contains(vhost, want) {
 			t.Errorf("vhost lacks %q:\n%s", want, vhost)
@@ -103,7 +103,7 @@ func TestMaintenance(t *testing.T) {
 	if page := read(t, sim, maintenancePage(s.Domain)); !strings.HasSuffix(page, "<h1>即将上线</h1>") {
 		t.Errorf("custom page:\n%s", page)
 	}
-	if vhost := read(t, sim, res.NginxConfig); strings.Contains(vhost, "location = /") || !strings.Contains(vhost, "geo $cpx_maint_ip_coffeeworkshop_dcom_dtr {\n    default 1;\n}") {
+	if vhost := read(t, sim, res.NginxConfig); strings.Contains(vhost, "location = /") || !strings.Contains(vhost, "geo $cpx_maint_ip_coffeeworkshop_dexample {\n    default 1;\n}") {
 		t.Errorf("vhost without secret or addresses:\n%s", vhost)
 	}
 

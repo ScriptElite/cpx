@@ -21,17 +21,17 @@ func TestPageCache(t *testing.T) {
 	}
 	vhost := read(t, sim, res.NginxConfig)
 	for _, want := range []string{
-		"fastcgi_cache_path /var/cache/cpx/nginx/coffeeworkshop.example levels=1:2 keys_zone=cpx_coffeeworkshop_dcom_dtr:10m max_size=256m inactive=1d use_temp_path=off;",
-		"map $http_cookie $cpx_cache_cookie_coffeeworkshop_dcom_dtr {",
+		"fastcgi_cache_path /var/cache/cpx/nginx/coffeeworkshop.example levels=1:2 keys_zone=cpx_coffeeworkshop_dexample:10m max_size=256m inactive=1d use_temp_path=off;",
+		"map $http_cookie $cpx_cache_cookie_coffeeworkshop_dexample {",
 		`"~^/wp-admin/" 1;`,
 		`"~^/shop/cart" 1;`,
 		`"~^/wp-login\.php" 1;`,
-		"fastcgi_cache cpx_coffeeworkshop_dcom_dtr;",
+		"fastcgi_cache cpx_coffeeworkshop_dexample;",
 		"fastcgi_cache_valid 200 301 302 10m;",
-		"fastcgi_no_cache $cpx_cache_skip_coffeeworkshop_dcom_dtr;",
+		"fastcgi_no_cache $cpx_cache_skip_coffeeworkshop_dexample;",
 		"add_header X-Cpx-Cache $upstream_cache_status;",
 		`"~^image/" 30d;`,
-		"expires $cpx_expires_coffeeworkshop_dcom_dtr;",
+		"expires $cpx_expires_coffeeworkshop_dexample;",
 		"gzip_types text/plain text/css",
 		`add_header X-Robots-Tag "noindex, nofollow" always;`,
 	} {
@@ -52,7 +52,7 @@ func TestPageCache(t *testing.T) {
 		t.Fatal(err)
 	}
 	vhost = read(t, sim, res.NginxConfig)
-	if !strings.Contains(vhost, "proxy_cache_path /var/cache/cpx/nginx/") || strings.Count(vhost, "proxy_cache cpx_coffeeworkshop_dcom_dtr;") != 2 || strings.Contains(vhost, "fastcgi_cache") {
+	if !strings.Contains(vhost, "proxy_cache_path /var/cache/cpx/nginx/") || strings.Count(vhost, "proxy_cache cpx_coffeeworkshop_dexample;") != 2 || strings.Contains(vhost, "fastcgi_cache") {
 		t.Errorf("apache vhost:\n%s", vhost)
 	}
 	nginxCheck(t, sim, vhost)
