@@ -529,6 +529,9 @@ func (s *fakeFTPSession) openData() (net.Conn, error) {
 	if err != nil {
 		return nil, err
 	}
+	s.server.mu.Lock()
+	s.server.conns[conn] = struct{}{}
+	s.server.mu.Unlock()
 	if s.dataTLS {
 		_ = conn.SetDeadline(time.Now().Add(5 * time.Second))
 		if active {

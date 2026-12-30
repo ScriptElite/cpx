@@ -124,7 +124,16 @@ func (f *ftpTarget) run(ctx context.Context, action func(*goftp.Client, string) 
 	if !path.IsAbs(root) || strings.ContainsAny(root, "\r\n") {
 		return errors.New("the FTP server did not report a safe absolute login directory")
 	}
-	return action(conn, path.Clean(root))
+	// goftp 的 Close 偶尔无法打断挂起的数据传输（要等到 30 秒的
+	// I/O 时限），所以取消时不等待 action 返回。
+	actionErr := make(chan error, 1)
+	go func() { actionErr <- action(conn, path.Clean(root)) }()
+	select {
+	case err := <-actionErr:
+		return err
+	case <-ctx.Done():
+		return ctx.Err()
+	}
 }
 
 func ftpAbs(root, name string) string {
