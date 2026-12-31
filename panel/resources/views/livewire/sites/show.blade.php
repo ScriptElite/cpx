@@ -138,15 +138,15 @@
         </x-slot:menu>
     </x-site-header>
 
-    @if ($site->isSuspended())
+    @if ($site->customerSuspended())
         <div class="relative flex flex-wrap items-center gap-3 overflow-hidden rounded-xl border border-line bg-surface py-3 pr-4 pl-5 text-[13.5px]">
             <span class="absolute inset-y-0 left-0 w-1 bg-warn"></span>
             <x-icon name="circle-pause" class="text-warn" />
             <div class="min-w-0 flex-1">
                 <p class="font-medium">{{ __('The site is suspended: visitors see the "out of service" page.') }}</p>
-                <p class="mt-0.5 text-[13px] text-muted">{{ $user->is_admin ? __('The customer\'s account was suspended') : __('Your account was suspended') }}{{ $owner->suspend_reason ? ': '.$owner->suspend_reason : '' }}. {{ __('Files, mail and databases are kept.') }}</p>
+                <p class="mt-0.5 text-[13px] text-muted">{{ $user->is_admin ? __('The customer\'s account was suspended') : __('Your account was suspended') }}{{ $owner?->suspend_reason ? ': '.$owner->suspend_reason : '' }}. {{ __('Files, mail and databases are kept.') }}</p>
             </div>
-            @if ($user->is_admin)
+            @if ($user->is_admin && $owner !== null)
                 <a href="{{ route('customers.show', $owner) }}" wire:navigate class="flex h-8 items-center rounded-md border border-line bg-surface px-3 text-[13px] hover:bg-surface-2">{{ __('Go to the customer') }}</a>
             @endif
         </div>
